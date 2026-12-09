@@ -7,10 +7,11 @@ function seekSpots(k,i){const r=daily(700+i,k),a=[...Array(SEEK_N*SEEK_N).keys()
   for(let j=a.length-1;j>0;j--){const m=Math.floor(r()*(j+1));[a[j],a[m]]=[a[m],a[j]]}
   return a.slice(0,SEEK_ROUNDS[i])}
 const seekScore=st=>st.taps.reduce((s,t,i)=>s+t.filter(c=>st.spots[i].includes(c)).length,0);
-function seekReward(sc){
+function seekReward(raw){
+  const sc=hasSpecies('chameleon')?Math.min(SEEK_MAX,raw+3):raw; // Peekaleon: rewards count 3 more treats (not the leaf crown or the leaderboard)
   const rw={coins:5,xp:20+sc*2,items:sc>=22?{cake:1}:sc>=15?{cookie:2}:{cookie:1}};
-  if(sc===SEEK_MAX&&!S.owned.h_leaf)rw.cosm=['h_leaf'];
-  return rareRoll(rw,'seek',sc>=22);
+  if(raw===SEEK_MAX&&!S.owned.h_leaf)rw.cosm=['h_leaf'];
+  return rareRoll(rw,'seek',raw>=22);
 }
 
 GAMES.push({id:'seek',name:'Hide & Seek',icon:'🌳',blurb:'Watch where your pet hides the treats, then find them all. Same garden for everyone.',reward:'Lots of pet XP',great:'finding 22 or more',
@@ -45,7 +46,7 @@ function mountSeek(el){
     for(let c=0;c<SEEK_N*SEEK_N;c++){bush(c).className='bush';bush(c).firstChild.textContent=''}
     $('smsg').textContent='Watch…';await sleep(500);
     for(const c of st.spots[i]){if(gone)return;const b=bush(c);b.classList.add('peek');b.firstChild.textContent=SEEK_TREATS[i];tone(600+40*c%400,.1,'triangle',.05);
-      await sleep(SEEK_STEP+(hasSpecies('chameleon')?250:0));b.classList.remove('peek');b.firstChild.textContent='';await sleep(120)}
+      await sleep(SEEK_STEP);b.classList.remove('peek');b.firstChild.textContent='';await sleep(120)}
     if(gone)return;busy=false;st.taps[i]=st.taps[i]||[];G.days[k]=st;save();paint();
   }
   $('sGo').onclick=play;

@@ -29,7 +29,7 @@ function judge(g,a){const r=Array(5).fill('a'),left={};
   return r}
 const WORD_RW=[null,{sushi:2,cake:1},{sushi:1,cake:1},{pizza:2,cake:1},{pizza:1,rice:1},{rice:2},{apple:2}];
 function wordReward(won,n){
-  const rw={coins:10,xp:won?30:20,items:won?WORD_RW[n]:{berry:2}};
+  const rw={coins:10,xp:won?30:20,items:won?WORD_RW[n]:hasSpecies('owl')?WORD_RW[6]:{berry:2}}; // Hoot: a miss still pays like a 6-guess solve
   if(won&&n<=3&&!S.owned.h_grad)rw.cosm=['h_grad'];
   return rareRoll(rw,'word',won&&n<=3);
 }
@@ -43,7 +43,7 @@ function mountWord(el){
   const st=G.days[k]||{g:[]};
   let cur='',busy=false;
   el.innerHTML=`<section class="wgame"><p class="gintro">Guess today’s word in six tries. <span class="lg c">In place</span> <span class="lg p">Wrong spot</span> <span class="lg a">Not in word</span></p>
-  <div class="wgrid" id="wg" aria-live="polite"></div><p class="wmsg" id="wmsg" role="status"></p><p class="whint" id="wHint"></p><div class="kb" id="kb"></div><div id="wEnd"></div></section>`;
+  <div class="wgrid" id="wg" aria-live="polite"></div><p class="wmsg" id="wmsg" role="status"></p><div class="kb" id="kb"></div><div id="wEnd"></div></section>`;
   const rows=['qwertyuiop','asdfghjkl','⏎zxcvbnm⌫'];
   function keyState(){const m={};const rank={c:3,p:2,a:1};st.g.forEach(g=>judge(g,ans).forEach((r,i)=>{if((rank[r]||0)>(rank[m[g[i]]]||0))m[g[i]]=r}));return m}
   function draw(flipRow=-1){
@@ -51,9 +51,6 @@ function mountWord(el){
       const g=st.g[r],res=g?judge(g,ans):null,txt=g||(r===st.g.length?cur:'');
       return `<div class="wrow" id="wr${r}">${Array.from({length:5},(_,i)=>`<div class="wt ${res?res[i]:''} ${txt[i]?'f':''} ${r===flipRow?'flip':''}" style="animation-delay:${i*.18}s">${txt[i]||''}</div>`).join('')}</div>`}).join('');
     const ks=keyState();
-    // Hoot (owl): after the 3rd miss, name the first letter of the word you haven't found yet
-    const hl=!st.done&&st.g.length>=3&&hasSpecies('owl')?[...ans].find(c=>!ks[c]):null;
-    $('wHint').textContent=hl?`🦉 Hoot hoots: the word has the letter “${hl.toUpperCase()}” in it.`:'';
     $('kb').innerHTML=rows.map(r=>`<div class="kr">${[...r].map(c=>`<button class="key ${ks[c]||''} ${c==='⏎'||c==='⌫'?'wide':''}" data-key="${c}" aria-label="${c==='⏎'?'Enter':c==='⌫'?'Delete':c}">${c==='⏎'?'Enter':c}</button>`).join('')}</div>`).join('');
   }
   const msg=(t,ms=1600)=>{$('wmsg').textContent=t;if(ms)setTimeout(()=>{if($('wmsg')&&$('wmsg').textContent===t)$('wmsg').textContent=''},ms)};

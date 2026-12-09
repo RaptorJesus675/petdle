@@ -4,7 +4,7 @@ const fetchTarget=k=>1+Math.floor(daily(77,k)()*FETCH_MAX);
 const warmth=d=>d===0?['Found it!','#2ee6c5']:d<=5?['Scorching','#ff3d7f']:d<=20?['Hot','#ff8a00']:d<=60?['Warm','#ffc107']:d<=150?['Cool','#6cb8ff']:['Cold','#8a84a0'];
 const FETCH_RW=n=>n<=4?{console:1,bubble:1}:n<=6?{kite:1,soap:1}:n<=8?{yarn:1,soap:1}:{ball:1,soap:1};
 function fetchReward(won,n){
-  const rw={coins:10,xp:won?30:20,items:won?FETCH_RW(n):{ball:1}};
+  const rw={coins:10,xp:won?30:20,items:won?FETCH_RW(n):hasSpecies('mole')?FETCH_RW(9):{ball:1}}; // Digby: a miss still pays like a 9-dig find
   if(won&&n<=5&&!S.owned.a_bandana)rw.cosm=['a_bandana'];
   return rareRoll(rw,'fetch',won&&n<=5);
 }
@@ -16,8 +16,7 @@ GAMES.push({id:'fetch',name:'Fetch',icon:'🦴',blurb:`Your pet buried a bone at
 function mountFetch(el){
   const G=gs('fetch'),k=dkey(),T=fetchTarget(k);
   const st=G.days[k]||{g:[]};
-  // Digby (mole) gives 1 extra dig; fixed when the day starts
-  const TR=st.max||(st.g.length?FETCH_TRIES:FETCH_TRIES+(hasSpecies('mole')?1:0));st.max=TR;
+  const TR=FETCH_TRIES;
   el.innerHTML=`<section class="fgame"><p class="gintro">Your pet buried today’s bone somewhere from <b>1</b> to <b>${FETCH_MAX}</b>. Each dig tells you higher or lower, and how warm you are.</p>
   <div class="field" id="field" aria-hidden="true"></div>
   <div class="frange" id="frange"></div>
@@ -28,7 +27,7 @@ function mountFetch(el){
   function draw(){
     const [lo,hi]=bounds(),pc=v=>((v-1)/(FETCH_MAX-1))*100;
     $('field').innerHTML=`<div class="dirt"><i class="zone" style="left:${pc(lo)}%;width:${Math.max(.6,pc(hi)-pc(lo))}%"></i>${st.g.map(g=>`<span class="hole" style="left:${pc(g)}%;background:${warmth(Math.abs(g-T))[1]}" title="${g}"></span>`).join('')}${st.done?`<span class="bone" style="left:${pc(T)}%">🦴</span>`:''}</div><div class="ends"><span>1</span><span>${FETCH_MAX}</span></div>`;
-    $('frange').innerHTML=st.done?'':`It’s between <b>${lo}</b> and <b>${hi}</b> · <b>${TR-st.g.length}</b> digs left${TR>FETCH_TRIES?' (Digby helped: +1)':''}`;
+    $('frange').innerHTML=st.done?'':`It’s between <b>${lo}</b> and <b>${hi}</b> · <b>${TR-st.g.length}</b> digs left`;
     $('flist').innerHTML=st.g.map((g,i)=>{const d=Math.abs(g-T),w=warmth(d);return `<li><span class="fn">${g}</span><span class="fw" style="background:${w[1]}">${w[0]}</span><span class="fd">${d===0?'🦴':g<T?'⬆ Higher':'⬇ Lower'}</span></li>`}).reverse().join('');
     $('fForm').style.display=st.done?'none':'';
   }

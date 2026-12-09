@@ -27,15 +27,16 @@ Every daily game has two rare finds, shown on the **Shop → Pet store → Rare 
 | Game | Variant | Rare species and perk (works while you own one) |
 |---|---|---|
 | 🎰 Odds On | Lucky Kitty (clover coat, gold glow) | Tanoo (tanuki): daily roll pays +2 coins per badge hit, up to +8 |
-| 🔤 Snackword | Storybook Bunny (letter print) | Hoot (owl): after your 3rd miss, names a letter that's in the word |
-| 🦴 Fetch | Bonepatch Pup (bone print, paw trail) | Digby (mole): 1 extra dig |
+| 🔤 Snackword | Storybook Bunny (letter print) | Hoot (owl): a miss still pays the food for a 6-guess solve |
+| 🦴 Fetch | Bonepatch Pup (bone print, paw trail) | Digby (mole): a miss still pays the toys for a 9-dig find |
 | 🕹️ Claw Crane | Plushie Cub (patchwork stitches) | Pinchy (crab): 1 extra drop |
-| 😴 Nap Timer | Starlit Blobby (starry coat, moon) | Snoozle (sloth): rewards count you 0.5 s closer (not the mask or leaderboard) |
-| 🫧 Bubble Count | Bubbly Froggy (bubble rings) | Puffle (pufferfish): tubs stay open 0.4 s longer |
-| 🌳 Hide & Seek | Mossy Fuzzy (leaf camo) | Peekaleon (chameleon): treats stay out a little longer |
-| 🥊 Pet Rumble | Blaze Dragonet (flame stripes) | Pebblet (golem): every champion gets Rock Wall, blocking one hit |
+| 😴 Nap Timer | Starlit Blobby (starry coat, moon) | Snoozle (sloth): rewards count you 0.5 s closer |
+| 🫧 Bubble Count | Bubbly Froggy (bubble rings) | Puffle (pufferfish): rewards count your score 50 points higher |
+| 🌳 Hide & Seek | Mossy Fuzzy (leaf camo) | Peekaleon (chameleon): rewards count 3 more treats found |
+| 🥊 Pet Rumble | Blaze Dragonet (flame stripes) | Pebblet (golem): your champion earns 50% more XP, plus a cookie |
 | 🌾 Wild Friends | Aurora Boo (northern lights), wild-only | Lumoth (moth), wild-only: the heart zone is 30% wider |
 
+- Perks never change how a leaderboard game plays or what it scores: they only boost rewards (coins, items, XP), and never toward the exclusive cosmetics. Pinchy and Lumoth change play, but only in Claw Crane and Wild Friends, which have no leaderboard.
 - One roll per finished game (not Wild Friends): 1.5%, or 5% for a great result (Great roll, Snackword in ≤3, Fetch in ≤5, any claw prize, Nap ≤1.2 s off, 300+ bubbles, 22+ treats, beating all 3 rivals). The find is picked from that game's two finds you don't currently own, so once you own both the game stops dropping them.
 - Finds join your stable straight away with a random name. They show a 🌟 Rare tag in the Stable, their variant name everywhere (care screen, Hall of Fame), and they keep their look when retired.
 - Rare and wild pets sell for 10 coins plus 1 per 10 XP, so they can't be farmed for coins.
