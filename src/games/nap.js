@@ -5,13 +5,14 @@ const NAP_ROUNDS=3;
 const napTargets=k=>{const r=daily(313,k);return Array.from({length:NAP_ROUNDS},()=>Math.round(20+r()*60)/10)}; // 2.0–8.0 s
 const napSq=e=>e<=.2?'🟩':e<=.6?'🟨':e<=1.2?'🟧':'🟥';
 const napTotal=st=>st.r.reduce((s,x,i)=>s+Math.abs(x-st.t[i]),0);
-function napReward(err){
+function napReward(raw){
+  const err=hasSpecies('sloth')?Math.max(0,raw-.5):raw; // Snoozle's perk: rewards only, not the mask or the leaderboard
   const rw={coins:5,xp:err<=1.2?30:20,items:err<=.6?{milk:2,boba:1}:err<=1.5?{milk:1,boba:1}:err<=3?{milk:1}:{boba:1}};
-  if(err<=.3&&!S.owned.a_mask)rw.cosm=['a_mask'];
-  return rw;
+  if(raw<=.3&&!S.owned.a_mask)rw.cosm=['a_mask'];
+  return rareRoll(rw,'nap',err<=1.2);
 }
 
-GAMES.push({id:'nap',name:'Nap Timer',icon:'😴',blurb:`Hold to tuck your pet in, let go when the time is up. No clock. ${NAP_ROUNDS} naps, same for everyone.`,reward:'Energy treats',
+GAMES.push({id:'nap',name:'Nap Timer',icon:'😴',blurb:`Hold to tuck your pet in, let go when the time is up. No clock. ${NAP_ROUNDS} naps, same for everyone.`,reward:'Energy treats',great:'being 1.2s off or less',
   status(k){const d=gs('nap').days[k];return d&&d.done?{done:1,line:`Off by ${napTotal(d).toFixed(1)}s`}:null},
   mount:mountNap});
 

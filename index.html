@@ -379,6 +379,34 @@ input{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--
 .aerr{color:var(--pink);font-weight:600;margin:0;min-height:1em}
 .pick2{display:grid;gap:10px}.pick2 .btn.big{display:grid;gap:4px;text-align:left;padding:14px}.pick2 small{color:var(--mute)}
 .wag{animation:wag .8s ease-in-out infinite;transform-origin:150px 150px}@keyframes wag{50%{transform:rotate(-14deg)}}
+/* rare finds + variants */
+.vtw{animation:vtw 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.vtw:nth-of-type(2n){animation-delay:-1.2s}@keyframes vtw{50%{opacity:.35;transform:scale(.8)}}
+.rtag{display:inline-block;font:700 11px Rubik,sans-serif;background:#ffd23f;color:#1d1631;padding:1px 7px;border-radius:99px;vertical-align:middle}.rtag.w{background:#8bc34a}
+.spi small.perk{color:var(--pink);font-weight:600}
+.rfind{display:flex;gap:12px;align-items:center;background:var(--card);border:2px dashed #ffb300;border-radius:14px;padding:10px;margin-bottom:10px;animation:pop .4s ease-out both}
+.rfind .mini{flex:none;width:84px}.rfind p{margin:2px 0}.rfind small{color:var(--mute);font-size:12px}
+.sgrid.rare .si.unk .mini svg{filter:brightness(0) opacity(.3)}.sgrid.rare .si{border-style:dashed}
+.whint{text-align:center;font-weight:700;color:var(--pink);margin:-4px 0 8px;min-height:0}.whint:empty{display:none}
+/* Wild Friends */
+.wpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wcard{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 6px;display:grid;gap:4px;justify-items:center;text-align:center;align-content:start}
+.wcard:hover,.wcard:focus-visible{border-color:var(--pink)}.wcard small{color:var(--mute);font-size:12px;line-height:1.25}.wcard .mini.big{width:min(110px,100%)}
+.meadow{position:relative;height:clamp(210px,54vw,280px);border-radius:18px;overflow:hidden;border:3px solid var(--cab);background:linear-gradient(#a8e0ff,#d9f3ff 52%,#8fd16c 52%,#5fb847);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.meadow .tuft{position:absolute;bottom:6%;font-size:34px}
+.mpet{position:absolute;left:50%;bottom:4%;width:min(52%,230px);aspect-ratio:1;transform:translateX(-50%) scale(var(--s,.6));transform-origin:50% 92%;transition:transform .45s cubic-bezier(.3,1.4,.5,1),opacity .6s}
+.mpet svg{width:100%;height:100%;display:block;overflow:visible}
+.mpet.scared{animation:mscare .45s}@keyframes mscare{30%{margin-left:-14px}60%{margin-left:10px}}
+.mpet.gone{opacity:0;transform:translateX(60%) scale(.3)}
+.mtreat{position:absolute;left:50%;bottom:0;font-size:30px;opacity:0;pointer-events:none}
+.mtreat.fly{animation:mfly .5s ease-out}@keyframes mfly{0%{opacity:1;transform:translate(-50%,0) scale(1.3)}100%{opacity:0;transform:translate(-50%,-140px) scale(.6) rotate(200deg)}}
+.mbub{position:absolute;left:62%;top:12%;font-size:30px;opacity:0}.mbub.pop{animation:mbub .9s ease-out}@keyframes mbub{20%{opacity:1;transform:translateY(-6px) scale(1.2)}80%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
+.mname{text-align:center;margin:10px 0 0}
+.trust{position:relative;height:40px;max-width:440px;margin:12px auto 0;border-radius:99px;background:var(--card);border:3px solid var(--cab);overflow:hidden}
+.trust .zone{position:absolute;top:0;bottom:0;background:#ff3d7f44;border-left:3px solid var(--pink);border-right:3px solid var(--pink)}
+.trust .zone::after{content:'❤️';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:14px}
+.trust .paw{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:24px;filter:drop-shadow(0 1px 0 #fff)}
+.mstat{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;max-width:440px;margin:8px auto 0;font-size:14px;font-weight:600}
+.adoptw{display:grid;gap:8px;margin:10px 0}.adoptw label{font-weight:700}.adoptw .btn{justify-self:start}
 </style>
 
 <nav class="nav" aria-label="Main"><button data-go="pet"><span>🐾</span><span>Pet</span><i class="dot" id="navPet" hidden>!</i></button><button data-go="games"><span>🎲</span><span>Games</span><i class="dot" id="navGames" hidden></i></button><button data-go="shop"><span>🛍️</span><span>Shop</span></button><button data-go="stable"><span>🏡</span><span>Stable</span><i class="dot" id="navStable" hidden>✨</i></button><button data-go="ranks"><span>🏆</span><span>Ranks</span></button></nav>
@@ -675,6 +703,7 @@ function grant(rw){
   if(rw.xp)S.xp+=Math.round(rw.xp*((S.pet&&SPECIES[S.pet.species].xp)||1));
   for(const [k,n] of Object.entries(rw.items||{}))S.inv[k]=(S.inv[k]||0)+n;
   for(const c of rw.cosm||[])S.owned[c]=1;
+  if(rw.find&&!rw.find.pid)adoptFind(rw.find);
   save();updateChrome();
   const after=stageOf(S.xp);
   if(S.pet&&after!==before)setTimeout(()=>toast(`${S.pet.name} grew into a ${after[1]}!`),900);
@@ -685,7 +714,30 @@ function rewardCard(rw,title='You earned'){
   for(const [k,n] of Object.entries(rw.items||{}))chips.push(`<span class="rwc">${ITEMS[k].e} ${ITEMS[k].n}${n>1?' ×'+n:''}</span>`);
   for(const c of rw.cosm||[])chips.push(`<span class="rwc ex">✨ ${esc(cosm(c).n)} (exclusive)</span>`);
   if(rw.xp)chips.push(`<span class="rwc">⭐ ${rw.xp} XP</span>`);
-  return `<div class="rw"><h3>${title}</h3><div class="rwl">${chips.join('')}</div><button class="btn sm" data-go="pet">Visit your pet →</button></div>`;
+  const f=rw.find,fp=f&&S.pets.find(p=>p.id===f.pid);
+  const find=f?`<div class="rfind"><span class="mini">${petSVG(fp||f)}</span><div><b>🌟 Rare find!</b><p>${esc(f.name||'A rare pet')} the <b>${esc(petKindName(f))}</b> followed you home${fp?' and is in your stable':''}.</p><small>${esc(f.variant?VARIANTS[f.variant].say:SPECIES[f.species].perk)}</small></div></div>`:'';
+  return `<div class="rw"><h3>${title}</h3><div class="rwl">${chips.join('')}</div>${find}<div class="acts"><button class="btn sm" data-go="pet">Visit your pet →</button>${f?'<button class="btn sm" data-stab="pets">See it in the stable</button>':''}</div></div>`;
+}
+// ---------- rare finds ----------
+// Every daily game has two rare finds: a themed variant of an existing species (looks only) and a species
+// found only there (a small perk in that game). One roll per finished game: 1.5%, or 5% for a great result.
+// You can't find one you already own, so once you have both, that game stops dropping them.
+const RARE_P=.015,RARE_GREAT_P=.05;
+const rareFinds=game=>[...Object.keys(SPECIES).filter(id=>SPECIES[id].rare===game).map(id=>({species:id})),...Object.keys(VARIANTS).filter(id=>VARIANTS[id].game===game).map(id=>({species:VARIANTS[id].sp,variant:id}))];
+const ownsFind=f=>S.pets.some(p=>f.variant?p.variant===f.variant:p.species===f.species&&!p.variant);
+const hasSpecies=id=>S.pets.some(p=>p.species===id);
+function rareRoll(rw,game,great){
+  const opts=rareFinds(game).filter(f=>!ownsFind(f));
+  if(opts.length&&Math.random()<(great?RARE_GREAT_P:RARE_P))rw.find=Object.assign({},opts[Math.floor(Math.random()*opts.length)]);
+  return rw;
+}
+const FIND_NAMES=['Lucky','Pip','Mochi','Nova','Pebble','Sprout','Comet','Biscuit','Twinkle','Maple','Ziggy','Clover','Echo','Pudding','Juniper','Sunny'];
+function adoptFind(f,name){
+  const p=newPet(name||FIND_NAMES[Math.floor(Math.random()*FIND_NAMES.length)],f.species);
+  if(f.variant)p.variant=f.variant;if(f.color)p.color=f.color;if(f.wild)p.wild=1;
+  f.pid=p.id;f.name=p.name;S.finds=S.finds||{};const key=f.variant||f.species;S.finds[key]=(S.finds[key]||0)+1;
+  if(!f.wild)setTimeout(()=>{toast(`🌟 Rare find! ${p.name} the ${petKindName(p)} joined your stable.`);confetti(160,'#ffd23f')},1600);
+  save();return p;
 }
 const GAMES=[];
 const doneToday=(k=dkey())=>GAMES.filter(g=>{const s=g.status(k);return s&&s.done});
@@ -774,10 +826,12 @@ const feet=c=>[78,122].map(x=>`<ellipse cx="${x}" cy="168" rx="15" ry="8" fill="
 const mirror=svg=>`${svg}<g transform="translate(200 0) scale(-1 1)">${svg}</g>`;
 const mouthPath=(m,asleep)=>asleep?'M95 130Q100 133 105 130':m>70?'M86 126Q100 142 114 126':m>45?'M90 130Q100 136 110 130':m>22?'M90 133H110':'M88 138Q100 126 112 138';
 // eyes + mouth + cheeks. o: ex (eye x pair), ey, r, my (mouth y shift), noEyes, noCheeks
-function face({m,asleep},o={}){
+function face({m,asleep,eye},o={}){
   const [x1,x2]=o.ex||[80,120],y=o.ey||108,r=o.r||8;
+  // eye = iris colour (rare variants): coloured eye with a dark pupil
+  const ball=x=>eye?`<circle cx="${x}" cy="${y}" r="${r}" fill="${eye}"/><circle cx="${x}" cy="${y}" r="${r*.55}" fill="#1d1631"/>`:`<circle cx="${x}" cy="${y}" r="${r}" fill="#1d1631"/>`;
   const eyes=o.noEyes?'':asleep?`<path d="M${x1-8} ${y+2}Q${x1} ${y+8} ${x1+8} ${y+2}M${x2-8} ${y+2}Q${x2} ${y+8} ${x2+8} ${y+2}" stroke="#1d1631" stroke-width="4" fill="none" stroke-linecap="round"/>`
-    :`<g class="eyes"><circle cx="${x1}" cy="${y}" r="${r}" fill="#1d1631"/><circle cx="${x2}" cy="${y}" r="${r}" fill="#1d1631"/><circle cx="${x1+3}" cy="${y-3}" r="${r*.38}" fill="#fff"/><circle cx="${x2+3}" cy="${y-3}" r="${r*.38}" fill="#fff"/></g>`;
+    :`<g class="eyes">${ball(x1)}${ball(x2)}<circle cx="${x1+3}" cy="${y-3}" r="${r*.38}" fill="#fff"/><circle cx="${x2+3}" cy="${y-3}" r="${r*.38}" fill="#fff"/></g>`;
   const cheeks=o.noCheeks?'':`<ellipse cx="66" cy="124" rx="9" ry="5" fill="#ff3d7f" opacity=".35"/><ellipse cx="134" cy="124" rx="9" ry="5" fill="#ff3d7f" opacity=".35"/>`;
   return cheeks+eyes+`<path d="${mouthPath(m,asleep)}" transform="translate(0 ${o.my||0})" stroke="#1d1631" stroke-width="4" fill="none" stroke-linecap="round"/>`;
 }
@@ -799,7 +853,7 @@ const SPECIES={
   fuzzy:{n:'Fuzzy',kind:'Monster',price:200,c:'#a77bff',perk:'Hardy little monster: every need drops 15% slower.',rates:{full:.85,fun:.85,clean:.85,energy:.85},
     draw:(c,st)=>`<path d="M90 78L100 34L110 78Z" fill="#ffe9a8" stroke="#0002" stroke-width="2"/>${feet(c)}${bodyP(c)}${[[70,92,7],[136,104,9],[60,140,6],[140,146,7]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#000" opacity=".14"/>`).join('')}${belly}${face(st)}${st.asleep?'':'<path d="M89 130L92 139L95 131ZM105 131L108 139L111 130Z" fill="#fff"/>'}`},
   peepers:{n:'Peepers',kind:'Monster',price:220,c:'#ff8fb8',perk:'Wide awake: energy drains half as fast.',rates:{energy:.5},
-    draw:(c,st)=>`${mirror(`<path d="M84 72L72 38" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="72" cy="36" r="7" fill="#ffd23f"/>`)}${feet(c)}${bodyP(c)}${belly}${st.asleep?'<path d="M84 106Q100 118 116 106" stroke="#1d1631" stroke-width="4" fill="none" stroke-linecap="round"/>':'<g class="eyes"><circle cx="100" cy="104" r="23" fill="#fff" stroke="#0002" stroke-width="2"/><circle cx="100" cy="106" r="13" fill="#2f80ff"/><circle cx="100" cy="106" r="7" fill="#1d1631"/><circle cx="105" cy="100" r="4" fill="#fff"/></g>'}${face(st,{noEyes:1,my:6})}`},
+    draw:(c,st)=>`${mirror(`<path d="M84 72L72 38" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="72" cy="36" r="7" fill="#ffd23f"/>`)}${feet(c)}${bodyP(c)}${belly}${st.asleep?'<path d="M84 106Q100 118 116 106" stroke="#1d1631" stroke-width="4" fill="none" stroke-linecap="round"/>':`<g class="eyes"><circle cx="100" cy="104" r="23" fill="#fff" stroke="#0002" stroke-width="2"/><circle cx="100" cy="106" r="13" fill="${st.eye||'#2f80ff'}"/><circle cx="100" cy="106" r="7" fill="#1d1631"/><circle cx="105" cy="100" r="4" fill="#fff"/></g>`}${face(st,{noEyes:1,my:6})}`},
   ghost:{n:'Boo',kind:'Ghost',price:260,c:'#eef0ff',perk:'Barely eats and never poops.',rates:{full:.6,poop:0},
     draw:(c,st)=>`${bodyP(c,'M100 60C142 60 160 92 160 124V172L146 160L132 172L116 160L100 172L84 160L68 172L54 160L40 172V124C40 92 58 60 100 60Z')}${face(st)}${mirror('<path d="M42 128Q26 132 30 116" stroke="#0002" stroke-width="3" fill="none"/>')}`},
   dragon:{n:'Dragonet',kind:'Dragon',price:400,c:'#ff7043',perk:'Grows fast: earns 50% more XP. Always hungry.',rates:{full:1.5},xp:1.5,
@@ -807,22 +861,84 @@ const SPECIES={
   idol:{n:'Idol',kind:'Anime',price:500,c:'#ff8fb8',perk:'A cheerful anime-style pal. Loves to play, so fun drops a bit faster.',rates:{fun:1.2},
     draw:(c,st)=>{const skin='#ffe3d1';
       const eyes=st.asleep?'<path d="M74 114Q84 120 94 114M106 114Q116 120 126 114" stroke="#1d1631" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
-        :`<g class="eyes">${[84,116].map(x=>`<ellipse cx="${x}" cy="112" rx="8" ry="11" fill="#1d1631"/><ellipse cx="${x}" cy="114" rx="6" ry="8" fill="#9b5cff"/><circle cx="${x-2}" cy="108" r="3.2" fill="#fff"/><circle cx="${x+3}" cy="118" r="1.6" fill="#fff"/>`).join('')}<path d="M73 101Q84 95 95 101M105 101Q116 95 127 101" stroke="#1d1631" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+        :`<g class="eyes">${[84,116].map(x=>`<ellipse cx="${x}" cy="112" rx="8" ry="11" fill="#1d1631"/><ellipse cx="${x}" cy="114" rx="6" ry="8" fill="${st.eye||'#9b5cff'}"/><circle cx="${x-2}" cy="108" r="3.2" fill="#fff"/><circle cx="${x+3}" cy="118" r="1.6" fill="#fff"/>`).join('')}<path d="M73 101Q84 95 95 101M105 101Q116 95 127 101" stroke="#1d1631" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
       const mp=st.asleep?'M97 134Q100 136 103 134':st.m>70?'M93 132Q100 140 107 132':st.m>45?'M95 134Q100 137 105 134':st.m>22?'M95 135H105':'M94 138Q100 132 106 138';
       return `<path d="M100 44C148 44 164 84 162 122C160 152 154 170 150 178H50C46 170 40 152 38 122C36 84 52 44 100 44Z" fill="${c}"/>
 <path d="M54 178C56 160 76 150 100 150C124 150 144 160 146 178Z" fill="#2b2250"/><path d="M88 150L100 166L112 150Z" fill="#fff"/><path d="M95 158L100 165L105 158L100 154Z" fill="#ff3d7f"/>
 <rect x="92" y="136" width="16" height="18" fill="${skin}"/><ellipse cx="100" cy="110" rx="36" ry="38" fill="${skin}"/>
 <path d="M62 106C58 70 78 54 100 54C122 54 142 70 138 106C132 92 124 84 116 80L110 94L102 78L92 94L86 80C76 84 66 94 62 106Z" fill="${c}"/>
 <ellipse cx="74" cy="126" rx="7" ry="4" fill="#ff3d7f" opacity=".3"/><ellipse cx="126" cy="126" rx="7" ry="4" fill="#ff3d7f" opacity=".3"/>${eyes}<path d="${mp}" stroke="#1d1631" stroke-width="3" fill="none" stroke-linecap="round"/>`}},
+  // ---- rare species: never sold, found only through one daily game (rare = that game's id). Each helps in its game. ----
+  tanuki:{n:'Tanoo',kind:'Tanuki',price:0,rare:'slots',c:'#a98467',perk:'Odds On: your daily roll pays +2 coins per badge it hits (up to +8).',rates:{fun:.9},
+    draw:(c,st)=>`<g transform="rotate(-28 166 128)"><ellipse cx="166" cy="128" rx="15" ry="30" fill="${c}" stroke="#0002" stroke-width="2"/><path d="M152 118H180M152 134H180" stroke="#4a3426" stroke-width="6" opacity=".7"/></g>${mirror(`<circle cx="66" cy="78" r="15" fill="${c}" stroke="#0002" stroke-width="2"/><circle cx="66" cy="78" r="7" fill="#4a3426"/>`)}${feet(c)}${bodyP(c)}${belly}${mirror('<ellipse cx="80" cy="109" rx="18" ry="12" fill="#4a3426" opacity=".75" transform="rotate(-14 80 109)"/>')}<ellipse cx="100" cy="127" rx="18" ry="11" fill="#fff" opacity=".5"/>${face(st,{r:7,my:4})}<ellipse cx="100" cy="121" rx="6" ry="4.5" fill="#1d1631"/><g transform="translate(100 72) rotate(-20)"><path d="M0-14Q12-4 0 12Q-12-4 0-14Z" fill="#6cc04a" stroke="#2e9d4f" stroke-width="1.5"/><path d="M0-12V10" stroke="#2e9d4f" stroke-width="2"/></g>`},
+  owl:{n:'Hoot',kind:'Owl',price:0,rare:'word',c:'#8d6e63',perk:'Snackword: after your 3rd miss, Hoot hoots one letter that’s in the word.',rates:{energy:.8},
+    draw:(c,st)=>`${[78,122].map(x=>`<path d="M${x-10} 170h20M${x-6} 164l-4 8M${x+6} 164l4 8" stroke="#ff9f43" stroke-width="5" stroke-linecap="round"/>`).join('')}${mirror(`<path d="M68 84L58 50L90 72Z" fill="${c}" stroke="#0002" stroke-width="2"/>`)}${bodyP(c)}${mirror(`<path d="M42 116Q28 150 62 166Q50 140 56 114Z" fill="${c}" stroke="#0002" stroke-width="2"/>${shade('M42 116Q28 150 62 166Q50 140 56 114Z',.2)}`)}<ellipse cx="100" cy="148" rx="30" ry="19" fill="#fff" opacity=".35"/><path d="M88 142l4 4 4-4M104 142l4 4 4-4M96 154l4 4 4-4" stroke="#0003" stroke-width="2.5" fill="none"/>${mirror('<circle cx="80" cy="106" r="17" fill="#fff6e0" stroke="#0002" stroke-width="2"/>')}${face(st,{my:10,noCheeks:1})}<path d="M93 117L100 130L107 117Z" fill="#ffb02e" stroke="#0002" stroke-width="1.5"/>`},
+  mole:{n:'Digby',kind:'Mole',price:0,rare:'fetch',c:'#6d5a73',perk:'Fetch: Digby digs with you, so you get 1 extra dig.',rates:{clean:1.15},
+    draw:(c,st)=>`${feet('#ffb3c7')}${bodyP(c)}${belly}${face(st,{r:5,ey:104,my:12})}<g transform="translate(100 121)">${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cy="-7" rx="3" ry="5.5" fill="#ff8fb8" transform="rotate(${a})"/>`).join('')}<circle r="5" fill="#ff6f9f"/></g>${mirror('<g transform="translate(50 142) rotate(-25)"><ellipse rx="15" ry="11" fill="#ffb3c7" stroke="#0002" stroke-width="2"/><path d="M-13-5l-9-4M-14 1h-10M-12 7l-9 4" stroke="#ffb3c7" stroke-width="4.5" stroke-linecap="round"/></g>')}`},
+  crab:{n:'Pinchy',kind:'Crab',price:0,rare:'claw',c:'#ff6b5a',perk:'Claw Crane: Pinchy lends a claw, so you get 1 extra drop.',bath:10,
+    draw:(c,st)=>`${mirror(`<path d="M46 146L18 154M48 156L22 170M54 164L36 180" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M46 124Q22 104 30 76" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/><g transform="translate(30 64) rotate(-18)"><path d="M0 12C-18 10-20-14-4-20L0-6L7-22C20-14 16 10 0 12Z" fill="${c}" stroke="#0002" stroke-width="2"/></g><path d="M86 100V82" stroke="${c}" stroke-width="7" stroke-linecap="round"/><circle cx="86" cy="78" r="12" fill="#fff" stroke="#0002" stroke-width="2"/>`)}${bodyP(c,'M100 94C150 94 170 118 168 140C166 162 140 172 100 172C60 172 34 162 32 140C30 118 50 94 100 94Z')}<ellipse cx="100" cy="150" rx="38" ry="14" fill="#fff" opacity=".25"/>${face(st,{ex:[86,114],ey:78,r:6,my:4})}`},
+  sloth:{n:'Snoozle',kind:'Sloth',price:0,rare:'nap',c:'#b59a7a',perk:'Nap Timer: Snoozle knows naps, so rewards count you 0.5s closer.',rates:{energy:.7,full:.85},
+    draw:(c,st)=>`${feet(c)}${bodyP(c)}${belly}<ellipse cx="100" cy="114" rx="40" ry="30" fill="#f3e3c8"/>${mirror('<path d="M64 106Q76 96 94 108Q88 122 72 118Z" fill="#5a4636" opacity=".85"/>')}${face(st,{r:6,ey:109,my:2})}<ellipse cx="100" cy="121" rx="6" ry="4" fill="#3d2b1f"/>${mirror(`<path d="M44 118Q30 150 66 158" stroke="${c}" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M64 150l8 10M68 146l10 8" stroke="#f3e3c8" stroke-width="3.5" stroke-linecap="round"/>`)}`},
+  puffer:{n:'Puffle',kind:'Fish',price:0,rare:'bubbles',c:'#ffd166',perk:'Bubble Count: Puffle holds the curtain, so tubs stay open 0.4s longer.',bath:15,rates:{clean:.8},
+    draw:(c,st)=>`${Array.from({length:16},(_,i)=>{const a=i/16*Math.PI*2,x=100+Math.cos(a)*60,y=118+Math.sin(a)*54,x2=100+Math.cos(a)*72,y2=118+Math.sin(a)*66,p=.12;return `<path d="M${(100+Math.cos(a-p)*58).toFixed(1)} ${(118+Math.sin(a-p)*52).toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}L${(100+Math.cos(a+p)*58).toFixed(1)} ${(118+Math.sin(a+p)*52).toFixed(1)}Z" fill="#ff9f1c"/>`}).join('')}<path d="M88 66Q100 42 112 66Z" fill="#ff9f1c"/>${bodyP(c,'M100 64C134 64 160 90 160 120C160 152 134 172 100 172C66 172 40 152 40 120C40 90 66 64 100 64Z')}${[[70,90],[132,92],[58,138],[142,140],[100,78]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#000" opacity=".15"/>`).join('')}<ellipse cx="100" cy="148" rx="34" ry="18" fill="#fff" opacity=".4"/>${mirror('<path d="M42 124Q22 110 24 138Q34 142 44 134Z" fill="#ff9f1c"/>')}${face(st)}<circle cx="168" cy="58" r="6" fill="none" stroke="#9fd8ff" stroke-width="2.5"/><circle cx="178" cy="40" r="4" fill="none" stroke="#9fd8ff" stroke-width="2"/>`},
+  chameleon:{n:'Peekaleon',kind:'Lizard',price:0,rare:'seek',c:'#4cc9a0',perk:'Hide & Seek: Peekaleon slows the hiding, so treats stay out a little longer.',rates:{fun:.85},
+    draw:(c,st)=>`<path d="M148 156Q192 162 188 128Q184 106 166 114Q152 122 162 134Q170 140 174 130" stroke="${c}" stroke-width="11" fill="none" stroke-linecap="round"/>${feet(c)}<path d="M66 82Q100 34 134 82Q100 66 66 82Z" fill="${c}" stroke="#0002" stroke-width="2"/>${bodyP(c)}<path d="M54 128Q100 144 146 128M60 146Q100 160 140 146" stroke="#fff" opacity=".35" stroke-width="6" fill="none"/>${mirror(`<circle cx="80" cy="106" r="17" fill="${c}" stroke="#0002" stroke-width="2"/><circle cx="80" cy="106" r="17" fill="#000" opacity=".1"/>`)}${face(st,{r:7,my:6})}`},
+  golem:{n:'Pebblet',kind:'Golem',price:0,rare:'rumble',c:'#9e9e9e',perk:'Pet Rumble: every champion learns Rock Wall, which blocks one hit completely.',rates:{full:.8,clean:1.2},
+    draw:(c,st)=>{const B='M64 74L100 62L138 72L160 112L154 160L112 172L70 170L42 150L40 106Z';return `${[[70,166],[130,166]].map(([x,y])=>`<rect x="${x-14}" y="${y-6}" width="28" height="14" rx="4" fill="${c}"/><rect x="${x-14}" y="${y-6}" width="28" height="14" rx="4" fill="#000" opacity=".2"/>`).join('')}${bodyP(c,B)}${mirror(`<path d="M26 120L46 112L56 132L44 148L26 140Z" fill="${c}" stroke="#0002" stroke-width="2"/>${shade('M26 120L46 112L56 132L44 148L26 140Z',.15)}`)}<path d="M84 66Q90 50 100 62Q108 48 120 68Z" fill="#6cc04a"/><path d="M128 86L118 100L128 110M66 136L80 148" stroke="#0003" stroke-width="3" fill="none"/><path d="M100 142l9 9-9 9-9-9z" fill="#2ee6c5" stroke="#fff8" stroke-width="2"/>${face(st)}`}},
+  moth:{n:'Lumoth',kind:'Moth',price:0,rare:'wild',c:'#c9b6ff',perk:'Wild Friends: Lumoth’s glow calms wild pets, so the heart zone is 30% wider.',rates:{energy:.85},
+    draw:(c,st)=>`${mirror(`<path d="M62 110Q8 56 12 110Q14 142 58 134Z" fill="${c}" stroke="#0002" stroke-width="2"/><path d="M60 138Q20 148 28 174Q48 180 66 150Z" fill="${c}" stroke="#0002" stroke-width="2"/>${shade('M60 138Q20 148 28 174Q48 180 66 150Z',.12)}<circle cx="34" cy="106" r="10" fill="#fff59d"/><circle cx="34" cy="106" r="4.5" fill="#7e57c2"/><path d="M90 70Q78 42 62 34" stroke="#5e4b8b" stroke-width="3" fill="none"/><ellipse cx="64" cy="38" rx="7" ry="14" fill="#fff3c4" transform="rotate(-50 64 38)"/>`)}${feet(c)}${bodyP(c)}${belly}<path d="M58 148Q70 136 80 150Q90 136 100 150Q110 136 120 150Q130 136 142 148Q122 170 100 168Q78 170 58 148Z" fill="#fff" opacity=".8"/>${face(st)}`},
 };
 const STARTERS=['blob','cat','dog'];
+const isRare=id=>!!(SPECIES[id]&&SPECIES[id].rare);
 
-// look = {species, color, hat, acc}
+// ---- rare variants: a game-themed look for an existing species. Only found in that game. ----
+// tile = pattern drawn over the pet's colour (20x20 repeat), aura = glow behind, eye = iris colour, fx = sparkles drawn on top
+const twinkle=(x,y,s,c)=>`<path class="vtw" d="M${x} ${y-s}Q${x} ${y} ${x+s} ${y}Q${x} ${y} ${x} ${y+s}Q${x} ${y} ${x-s} ${y}Q${x} ${y} ${x} ${y-s}Z" fill="${c}"/>`;
+const two=f=>f(5,5)+f(15,15);
+const VARIANTS={
+  v_lucky:{n:'Lucky Kitty',sp:'cat',game:'slots',eye:'#2e9d4f',aura:'#ffd23f',say:'Clover coat, golden glow and emerald eyes',
+    tile:two((x,y)=>`<g fill="#2e9d4f" opacity=".42"><circle cx="${x}" cy="${y-2}" r="2.2"/><circle cx="${x}" cy="${y+2}" r="2.2"/><circle cx="${x-2}" cy="${y}" r="2.2"/><circle cx="${x+2}" cy="${y}" r="2.2"/></g>`),
+    fx:twinkle(30,60,9,'#ffd23f')+twinkle(172,84,7,'#ffd23f')+twinkle(160,30,5,'#fff')+twinkle(22,150,6,'#ffd23f')},
+  v_story:{n:'Storybook Bunny',sp:'bunny',game:'word',eye:'#7e57c2',aura:'#b388ff',say:'Letter-print fur, floating letters and violet eyes',
+    tile:two((x,y)=>`<text x="${x}" y="${y+3}" font-size="8" font-family="Georgia,serif" font-weight="700" text-anchor="middle" fill="#7e57c2" opacity=".4">${x<10?'a':'z'}</text>`),
+    fx:[[26,70,'A',-12],[172,96,'Z',10],[160,40,'?',8]].map(([x,y,t,r])=>`<g class="vtw" transform="translate(${x} ${y}) rotate(${r})"><rect x="-10" y="-10" width="20" height="20" rx="4" fill="#fff" stroke="#7e57c2" stroke-width="2"/><text y="6" font-size="15" font-weight="700" font-family="Georgia,serif" text-anchor="middle" fill="#7e57c2">${t}</text></g>`).join('')},
+  v_bone:{n:'Bonepatch Pup',sp:'dog',game:'fetch',eye:'#ff9f1c',aura:'#ffcf87',say:'Bone-print coat, a trail of paw prints and amber eyes',
+    tile:two((x,y)=>`<g fill="#fff" opacity=".55" transform="rotate(-30 ${x} ${y})"><rect x="${x-3.5}" y="${y-1}" width="7" height="2" rx="1"/><circle cx="${x-3.5}" cy="${y-1.3}" r="1.5"/><circle cx="${x-3.5}" cy="${y+1.3}" r="1.5"/><circle cx="${x+3.5}" cy="${y-1.3}" r="1.5"/><circle cx="${x+3.5}" cy="${y+1.3}" r="1.5"/></g>`),
+    fx:[[18,188,-20],[40,178,-10],[166,186,15],[188,174,25]].map(([x,y,r])=>`<g transform="translate(${x} ${y}) rotate(${r})" fill="#8d5a3b" opacity=".55"><ellipse rx="5" ry="4"/><circle cx="-5" cy="-6" r="2"/><circle cx="0" cy="-8" r="2"/><circle cx="5" cy="-6" r="2"/></g>`).join('')},
+  v_plush:{n:'Plushie Cub',sp:'bear',game:'claw',eye:'#ff3d7f',aura:'#ff8fb8',say:'Stitched patchwork fur, a heart patch and button-pink eyes',
+    tile:`<path d="M0 10H20M10 0V20" stroke="#fff" stroke-width="1.2" stroke-dasharray="2 2" opacity=".5"/><rect x="11.5" y="11.5" width="7" height="7" fill="#ff8fb8" opacity=".35"/>`,
+    fx:'<path d="M132 146C124 138 118 148 132 158C146 148 140 138 132 146Z" fill="#ff3d7f" stroke="#fff" stroke-width="2" stroke-dasharray="3 2"/><path d="M100 70V168" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" opacity=".55"/>'+twinkle(30,64,7,'#ff8fb8')+twinkle(174,70,6,'#fff')},
+  v_starlit:{n:'Starlit Blobby',sp:'blob',game:'nap',eye:'#6cb8ff',aura:'#7c6cff',say:'A starry-night coat, a moon halo and sky-blue eyes',
+    tile:two((x,y)=>`<path d="M${x} ${y-3}l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="#fff" opacity=".7"/>`)+'<rect width="20" height="20" fill="#1a1050" opacity=".25"/>',
+    fx:'<path d="M168 30A16 16 0 1 0 168 62A12 12 0 1 1 168 30Z" fill="#ffe58a"/>'+twinkle(30,50,6,'#fff')+twinkle(22,120,5,'#ffe58a')+'<text class="vtw" x="150" y="96" font-size="16" font-weight="700" fill="#b3a8ff">z</text>'},
+  v_bubbly:{n:'Bubbly Froggy',sp:'frog',game:'bubbles',eye:'#00bcd4',aura:'#9fd8ff',say:'Bubble-ring skin, rising bubbles and aqua eyes',
+    tile:two((x,y)=>`<circle cx="${x}" cy="${y}" r="3.2" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="1" opacity=".75"/>`),
+    fx:[[24,80,8],[34,54,5],[176,66,9],[166,36,5],[180,130,6]].map(([x,y,r])=>`<g class="vtw"><circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff55" stroke="#9fd8ff" stroke-width="2"/><circle cx="${x-r*.35}" cy="${y-r*.35}" r="${r*.25}" fill="#fff"/></g>`).join('')},
+  v_mossy:{n:'Mossy Fuzzy',sp:'fuzzy',game:'seek',eye:'#8bc34a',aura:'#8bc34a',say:'Leaf-camo fur, drifting leaves and moss-green eyes',
+    tile:two((x,y)=>`<path d="M${x-4} ${y+3}Q${x-3} ${y-4} ${x+4} ${y-3}Q${x+3} ${y+4} ${x-4} ${y+3}Z" fill="#2e7d32" opacity=".4"/>`),
+    fx:[[26,62,-30,'#6cc04a'],[176,90,40,'#2e9d4f'],[160,34,10,'#8bc34a']].map(([x,y,r,c])=>`<path class="vtw" transform="translate(${x} ${y}) rotate(${r})" d="M-9 5Q-7-8 9-6Q7 8-9 5Z" fill="${c}"/>`).join('')},
+  v_blaze:{n:'Blaze Dragonet',sp:'dragon',game:'rumble',eye:'#ff3d00',aura:'#ff6a3d',say:'Flame-striped scales, a fiery aura and ember eyes',
+    tile:two((x,y)=>`<path d="M${x-4} ${y+4}Q${x-3} ${y-1} ${x} ${y-5}Q${x+1} ${y} ${x+4} ${y+4}Z" fill="#ffd23f" opacity=".45"/>`),
+    fx:[[28,70,'#ffd23f'],[174,60,'#ff8a00'],[20,130,'#ff6a3d'],[184,110,'#ffd23f']].map(([x,y,c])=>`<circle class="vtw" cx="${x}" cy="${y}" r="3.5" fill="${c}"/>`).join('')},
+  v_aurora:{n:'Aurora Boo',sp:'ghost',game:'wild',eye:'#2ee6c5',aura:'#2ee6c5',say:'Shimmering northern-lights body and glowing teal eyes',
+    tile:'<path d="M0 6Q5 2 10 6T20 6" stroke="#2ee6c5" stroke-width="3" fill="none" opacity=".45"/><path d="M0 14Q5 10 10 14T20 14" stroke="#c77dff" stroke-width="3" fill="none" opacity=".4"/>',
+    fx:twinkle(28,58,7,'#2ee6c5')+twinkle(176,74,6,'#c77dff')+twinkle(164,30,5,'#fff')+twinkle(24,140,5,'#c77dff')},
+};
+// name of what a pet is, e.g. "Lucky Kitty" or "Kitty"
+const petKindName=p=>p.variant&&VARIANTS[p.variant]?VARIANTS[p.variant].n:SPECIES[p.species].n;
+const isFound=p=>!!(p.variant||isRare(p.species));
+
+// look = {species, color, hat, acc, variant}
 function petSVG(look,{m=80,asleep=false}={}){
-  const sp=SPECIES[look.species]||SPECIES.blob,cc=cosm(look.color),c=(cc&&cc.v)||sp.c;
-  return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="178" rx="54" ry="7" fill="#000" opacity=".15"/>${sp.draw(c,{m,asleep})}${ACCS[look.acc]||''}${HATS[look.hat]||''}</svg>`;
+  const sp=SPECIES[look.species]||SPECIES.blob,cc=cosm(look.color),c=(cc&&cc.v)||sp.c,V=VARIANTS[look.variant];
+  const top=`${ACCS[look.acc]||''}${HATS[look.hat]||''}`,shadow='<ellipse cx="100" cy="178" rx="54" ry="7" fill="#000" opacity=".15"/>';
+  if(!V)return `<svg viewBox="0 0 200 200" aria-hidden="true">${shadow}${sp.draw(c,{m,asleep})}${top}</svg>`;
+  // ids are shared by every copy of the same variant + colour, and those copies are identical, so reuse is safe
+  const id=look.variant+'-'+c.replace(/[^a-z0-9]/gi,'');
+  return `<svg viewBox="0 0 200 200" aria-hidden="true" class="vpet"><defs><pattern id="vp-${id}" patternUnits="userSpaceOnUse" width="20" height="20"><rect width="20" height="20" fill="${c}"/>${V.tile}</pattern><radialGradient id="va-${look.variant}"><stop offset=".35" stop-color="${V.aura}" stop-opacity=".55"/><stop offset="1" stop-color="${V.aura}" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="114" r="96" fill="url(#va-${look.variant})"/>${shadow}${sp.draw(`url(#vp-${id})`,{m,asleep,eye:V.eye})}${V.fx}${top}</svg>`;
 }
-const sellValue=p=>Math.max(10,Math.round(SPECIES[p.species].price*.5+p.xp*.1));
+// rare finds and wild friends sell for pocket change, so they can't be farmed for coins
+const sellValue=p=>Math.max(10,Math.round((isFound(p)||p.wild?10:SPECIES[p.species].price*.5)+p.xp*.1));
 
 // ===== src/pet.js =====
 // ---------- pet: simulation, drawing, care screen ----------
@@ -888,7 +1004,7 @@ function viewPet(el){
   function render(){
     const P=S.pet,st=stageOf(S.xp),nx=STAGES[STAGES.indexOf(st)+1];
     $('pName').textContent=P.name;
-    $('pLvl').textContent=`${SPECIES[P.species].kind} · ${stageLabel(S.xp)} · ${S.xp} XP`+(nx?` · ${nx[0]-S.xp} to ${nx[1]}`:` · ${ADULT_XP+adultLv(S.xp)*ADULT_STEP-S.xp} to Lv ${adultLv(S.xp)+1}`);
+    $('pLvl').textContent=`${P.variant?petKindName(P)+' 🌟':SPECIES[P.species].kind} · ${stageLabel(S.xp)} · ${S.xp} XP`+(nx?` · ${nx[0]-S.xp} to ${nx[1]}`:` · ${ADULT_XP+adultLv(S.xp)*ADULT_STEP-S.xp} to Lv ${adultLv(S.xp)+1}`);
     $('xpI').style.width=(nx?(S.xp-st[0])/(nx[0]-st[0])*100:100)+'%';
     const stage=$('stage');stage.className=`stage ${P.room} ${P.asleep?'asleep':''}`;
     $('petWrap').style.setProperty('--sc',st[2]);
@@ -989,7 +1105,7 @@ function viewShop(el){
         const have=S.pets.filter(p=>p.species===id).length;
         const act=adopting===id?`<form class="adopt" data-adopt="${id}"><input maxlength="14" placeholder="Name" aria-label="Name your new ${sp.n}" required autocomplete="off"><button class="buy">Adopt</button></form>`
           :`<button class="buy" data-pick="${id}" ${S.coins<sp.price?'disabled':''}>🪙 ${sp.price}</button>`;
-        return `<div class="si pet"><span class="mini big">${petSVG({species:id})}</span><b>${sp.n}</b><small class="kind">${sp.kind}${have?` · you have ${have}`:''}</small><small>${sp.perk}</small>${act}</div>`}).join('')}</div>`;
+        return `<div class="si pet"><span class="mini big">${petSVG({species:id})}</span><b>${sp.n}</b><small class="kind">${sp.kind}${have?` · you have ${have}`:''}</small><small>${sp.perk}</small>${act}</div>`}).join('')}</div>`+rareShelf();
     }
     el.innerHTML=`<section class="shop"><div class="shophead"><h2>Shop</h2><span class="chip">🪙 <b>${S.coins}</b></span></div>${tabs}${body}<p class="note">Earn coins in Odds On and as a bonus in the other games.</p></section>`;
     const f=el.querySelector('.adopt input');if(f)f.focus();
@@ -1013,6 +1129,17 @@ function viewShop(el){
   render();
 }
 
+// Pet store shelf of rare finds: not for sale, just shows where each one is found. Unfound ones are silhouettes.
+function rareShelf(){
+  const seen=S.finds||{},tot=GAMES.reduce((a,g)=>a+rareFinds(g.id).length,0),got=GAMES.reduce((a,g)=>a+rareFinds(g.id).filter(f=>seen[f.variant||f.species]).length,0);
+  return `<h3 class="sh">Rare finds <small class="cnt">${got}/${tot} found</small></h3>
+  <p class="note">Not for sale. Every daily game hides two: a 🌟 variant with a look nobody else can get, and a species found only there that helps you in that game. Finishing a game gives a ${Math.round(RARE_P*1000)/10}% chance (${RARE_GREAT_P*100}% for a great result). Wild Friends ones show up in the meadow instead.</p>
+  <div class="sgrid pets rare">${GAMES.map(g=>rareFinds(g.id).map(f=>{
+    const key=f.variant||f.species,ever=seen[key],own=ownsFind(f),sp=SPECIES[f.species];
+    const how=g.id==='wild'?`Sometimes wanders into ${g.icon} ${g.name}`:`${g.icon} ${g.name} · best odds for ${g.great}`;
+    return `<div class="si pet ${ever?'':'unk'}"><span class="mini big">${petSVG(f)}</span><b>${esc(petKindName(f))}</b><small class="kind">${f.variant?'🌟 Variant':'Rare species'} · ${sp.kind}</small><small>${esc(f.variant?VARIANTS[f.variant].say:sp.perk)}</small><small>${how}</small>${own?'<span class="owned">In your stable</span>':ever?'<span class="owned">Found before</span>':'<span class="lock">🔒 Not found yet</span>'}</div>`}).join('')).join('')}</div>`;
+}
+
 // ===== src/work.js =====
 // ---------- work: pet jobs, Stardust and Workshop upgrades (the idle layer) ----------
 // Earnings are worked out from elapsed time when you collect, like pet needs, so nothing runs while the app is closed.
@@ -1029,6 +1156,15 @@ const JOBS={
   ghost:{n:'Spooky tour guide',e:'🕯️',lines:['Spooking tourists…','Floating through walls…','Telling ghost stories…'],drops:['cookie','boba']},
   dragon:{n:'Treasure keeper',e:'💎',lines:['Hoarding gems…','Polishing gold…','Counting coins twice…'],drops:[],mult:1.25},
   idol:{n:'Pop star',e:'🎤',lines:['Rehearsing a show…','Signing autographs…','Practising a dance…'],drops:['boba','guitar']},
+  tanuki:{n:'Shopkeeper',e:'🏮',lines:['Counting the till…','Haggling politely…','Polishing lucky coins…'],drops:['rice','cookie']},
+  owl:{n:'Librarian',e:'📚',lines:['Shelving books…','Shushing the crowd…','Reading by moonlight…'],drops:['puzzle','milk']},
+  mole:{n:'Tunnel digger',e:'⛏️',lines:['Digging a tunnel…','Finding buried treasure…','Sniffing the soil…'],drops:['carrot','ball']},
+  crab:{n:'Beachcomber',e:'🐚',lines:['Combing the shore…','Collecting shells…','Pinching seaweed…'],drops:['fish','sushi']},
+  sloth:{n:'Hammock tester',e:'🛌',lines:['Testing a hammock…','Still testing…','Thorough testing (asleep)…'],drops:['milk','boba']},
+  puffer:{n:'Bubble maker',e:'🫧',lines:['Blowing bubbles…','Puffing up proudly…','Testing the bath…'],drops:['bubble','soap']},
+  chameleon:{n:'Secret agent',e:'🕵️',lines:['Blending in…','Spying on snacks…','Hiding in plain sight…'],drops:['berry','apple']},
+  golem:{n:'Stonemason',e:'🧱',lines:['Stacking stones…','Building a wall…','Chiselling a statue…'],drops:[],mult:1.15},
+  moth:{n:'Lamplighter',e:'💡',lines:['Lighting lanterns…','Glowing softly…','Dancing round a lamp…'],drops:[],mult:1.2},
 };
 const STAGE_RATE={Baby:1,Kid:2,Teen:3,Adult:5};
 const UPG={
@@ -1167,7 +1303,7 @@ const legacyFor=p=>p.xp>=ADULT_XP?1+Math.floor((p.xp-ADULT_XP)/800):0;
 function retire(p){
   const n=legacyFor(p);if(!n)return 0;
   if(p.work)collect([p]);
-  S.hall=S.hall||[];S.hall.unshift({name:p.name,species:p.species,color:p.color,hat:p.hat,acc:p.acc,room:p.room,xp:p.xp,stars:n,when:dkey()});
+  S.hall=S.hall||[];S.hall.unshift({name:p.name,species:p.species,variant:p.variant||null,color:p.color,hat:p.hat,acc:p.acc,room:p.room,xp:p.xp,stars:n,when:dkey()});
   S.stars=(S.stars||0)+n;S.retired=(S.retired||0)+1;
   S.pets=S.pets.filter(x=>x!==p);
   if(S.active===p.id){const next=S.pets.find(x=>!x.trip)||S.pets[0];S.active=next?next.id:null;if(S.pet)S.pet.last=Date.now()}
@@ -1216,7 +1352,8 @@ const GOALS=[
   ['m_retire','Hall of Famer','Retire a pet',()=>[S.retired||0,1],{perk:'+1 expedition slot, forever'}],
   ['m_exp10','Globetrotter','Finish 10 expeditions',()=>[S.trips||0,10],{perk:'Expeditions bring back 25% more'}],
   ['m_dust1000','Stardust storm','Earn 1,000 Stardust all-time',()=>[Math.floor(S.dustTotal||0),1000],{perk:'+10% Stardust, forever'}],
-  ['m_species11','Zookeeper','Own all 11 species (ever)',()=>[Object.keys(S.seen||{}).length,Object.keys(SPECIES).length],{dust:300}],
+  ['m_species11','Zookeeper',`Own all ${Object.keys(SPECIES).filter(id=>!isRare(id)).length} pet store species (ever)`,()=>{const all=Object.keys(SPECIES).filter(id=>!isRare(id));return [all.filter(id=>(S.seen||{})[id]).length,all.length]},{dust:300}],
+  ['m_rare','Lucky find','Find a rare pet in a daily game or befriend a wild one',()=>[Object.keys(S.finds||{}).length?1:0,1],{dust:50}],
   ['m_streak30','Devoted','Play 30 days in a row',()=>[streak(),30],{cosm:'h_laurel'}],
 ];
 const goalDone=id=>!!(S.claimed&&S.claimed[id]);
@@ -1262,7 +1399,7 @@ function hallSection(){
   const ready=S.pets.filter(p=>legacyFor(p));
   return `<h3 class="sh">Hall of Fame <small class="cnt">⭐ ${S.stars||0} Legacy star${(S.stars||0)===1?'':'s'} · +${(S.stars||0)*5}% Stardust</small></h3>
   <p class="note">Retire an Adult pet and it moves into the Hall of Fame for good, wearing its favorite outfit. You earn ⭐ Legacy stars (1, plus 1 for every 800 XP past Adult). Each star gives +5% Stardust forever.${ready.length?'':' None of your pets is an Adult yet.'}</p>
-  ${H.length?`<div class="hall">${H.map(h=>`<div class="hof"><span class="mini big ${h.room}">${petSVG(h)}</span><b>${esc(h.name)}</b><small>${SPECIES[h.species].n} · ${stageLabel(h.xp)}</small><small>⭐ ${h.stars} · retired ${fmtDay(h.when)}</small></div>`).join('')}</div>`:'<p class="none">No legends yet.</p>'}`;
+  ${H.length?`<div class="hall">${H.map(h=>`<div class="hof"><span class="mini big ${h.room}">${petSVG(h)}</span><b>${esc(h.name)}</b><small>${esc(petKindName(h))}${h.variant?' 🌟':''} · ${stageLabel(h.xp)}</small><small>⭐ ${h.stars} · retired ${fmtDay(h.when)}</small></div>`).join('')}</div>`:'<p class="none">No legends yet.</p>'}`;
 }
 
 // ===== src/stable.js =====
@@ -1275,15 +1412,15 @@ function viewStable(el,arg){
     box.innerHTML=`<p class="note">Your active pet lives in your room. Pets resting here are looked after, so their needs don’t drop.</p>
     <div class="slist">${S.pets.map(p=>{
       const sp=SPECIES[p.species],st=stageOf(p.xp),on=p.id===S.active,v=sellValue(p);
-      if(p.trip)return `<div class="sp"><span class="mini big">${petSVG(p)}</span><div class="spi"><b>${esc(p.name)}</b><small>${sp.n} (${sp.kind}) · ${stageLabel(p.xp)}</small><small>${DEST[p.trip.d].e} Away at ${DEST[p.trip.d].n}</small><div class="acts"><button class="btn sm" data-st="trips">See trip</button></div></div></div>`;
+      if(p.trip)return `<div class="sp"><span class="mini big">${petSVG(p)}</span><div class="spi"><b>${esc(p.name)}</b><small>${esc(petKindName(p))} (${sp.kind}) · ${stageLabel(p.xp)}</small><small>${DEST[p.trip.d].e} Away at ${DEST[p.trip.d].n}</small><div class="acts"><button class="btn sm" data-st="trips">See trip</button></div></div></div>`;
       const ls=legacyFor(p),canRetire=ls&&S.pets.length>1;
       const ret=!canRetire?'':confirmRetire===p.id?`<button class="btn sm gold" data-retire="${p.id}">Retire for ⭐ ${ls}? Tap to confirm</button><button class="btn sm" data-cancel="1">Not yet</button>`:`<button class="btn sm gold" data-askr="${p.id}">Retire · ⭐ ${ls}</button>`;
       const sell=on?'':confirmSell===p.id?`<button class="btn sm danger" data-sell="${p.id}">Sell for 🪙 ${v}? Tap to confirm</button><button class="btn sm" data-cancel="1">Keep</button>`:`<button class="btn sm" data-ask="${p.id}">Sell · 🪙 ${v}</button>`;
       return `<div class="sp ${on?'on':''}"><span class="mini big ${p.room}">${petSVG(p,{m:on?mood(p):80,asleep:on&&p.asleep})}</span>
-        <div class="spi"><b>${esc(p.name)}</b><small>${sp.n} (${sp.kind}) · ${stageLabel(p.xp)} · ${p.xp} XP</small><small>${on?'Active · mood '+Math.round(mood(p))+'%':'Resting in the stable'}${p.work?` · ${JOBS[p.species].e} working`:''}</small>
+        <div class="spi"><b>${esc(p.name)}${isFound(p)?' <span class="rtag">🌟 Rare</span>':p.wild?' <span class="rtag w">🌾 Wild</span>':''}</b><small>${esc(petKindName(p))} (${sp.kind}) · ${stageLabel(p.xp)} · ${p.xp} XP</small>${sp.rare?`<small class="perk">${esc(sp.perk)}</small>`:''}<small>${on?'Active · mood '+Math.round(mood(p))+'%':'Resting in the stable'}${p.work?` · ${JOBS[p.species].e} working`:''}</small>
         <div class="acts">${on?'<span class="tag">★ Active</span><button class="btn sm" data-go="pet">Visit</button>':`<button class="btn sm" data-use="${p.id}">Bring out</button>`}${sell}${ret}</div></div></div>`}).join('')}</div>
     <div class="acts"><button class="btn" data-shop="pets">Adopt more pets</button></div>
-    <p class="note">Selling returns half the adoption price plus 1 coin per 10 XP, and collects any Stardust it earned. Your active pet can’t be sold: bring out another first.</p>${hallSection()}`;
+    <p class="note">Selling returns half the adoption price plus 1 coin per 10 XP (rare and wild pets: 10 coins plus XP), and collects any Stardust it earned. Your active pet can’t be sold: bring out another first.</p>${hallSection()}`;
   }
   function render(){
     clearInterval(iv);iv=null;sim();
@@ -1345,11 +1482,12 @@ function slotReward(R,newCount){
   // coins follow the roll's percentile, so adding badges never inflates payouts.
   // new-badge bonus is capped so the first few rolls of a big collection don't flood the shop
   const rw={coins:R.t[3]+3*Math.min(newCount,5),xp:20+(R.pct>=75?10:0)};
+  if(hasSpecies('tanuki'))rw.coins+=Math.min(8,2*R.hits.length); // Tanoo's perk
   if(R.pct>=97&&!S.owned.h_clover)rw.cosm=['h_clover'];
-  return rw;
+  return rareRoll(rw,'slots',R.pct>=90);
 }
 
-GAMES.push({id:'slots',name:'Odds On',icon:'🎰',blurb:'Pull the lever once. Rare number patterns pay out big.',reward:'Coins',
+GAMES.push({id:'slots',name:'Odds On',icon:'🎰',blurb:'Pull the lever once. Rare number patterns pay out big.',reward:'Coins',great:'a Great roll or better',
   status(k){const d=gs('slots').days[k];return d?{done:1,line:`${score(d.n).t[1]} · ${score(d.n).s}`}:null},
   mount:mountSlots});
 
@@ -1491,10 +1629,10 @@ const WORD_RW=[null,{sushi:2,cake:1},{sushi:1,cake:1},{pizza:2,cake:1},{pizza:1,
 function wordReward(won,n){
   const rw={coins:10,xp:won?30:20,items:won?WORD_RW[n]:{berry:2}};
   if(won&&n<=3&&!S.owned.h_grad)rw.cosm=['h_grad'];
-  return rw;
+  return rareRoll(rw,'word',won&&n<=3);
 }
 
-GAMES.push({id:'word',name:'Snackword',icon:'🔤',blurb:'Guess the five-letter word in six tries.',reward:'Food',
+GAMES.push({id:'word',name:'Snackword',icon:'🔤',blurb:'Guess the five-letter word in six tries.',reward:'Food',great:'solving in 3 or fewer',
   status(k){const d=gs('word').days[k];return d&&d.done?{done:1,line:d.won?`Solved in ${d.g.length}/6`:'Missed it'}:null},
   mount:mountWord});
 
@@ -1503,7 +1641,7 @@ function mountWord(el){
   const st=G.days[k]||{g:[]};
   let cur='',busy=false;
   el.innerHTML=`<section class="wgame"><p class="gintro">Guess today’s word in six tries. <span class="lg c">In place</span> <span class="lg p">Wrong spot</span> <span class="lg a">Not in word</span></p>
-  <div class="wgrid" id="wg" aria-live="polite"></div><p class="wmsg" id="wmsg" role="status"></p><div class="kb" id="kb"></div><div id="wEnd"></div></section>`;
+  <div class="wgrid" id="wg" aria-live="polite"></div><p class="wmsg" id="wmsg" role="status"></p><p class="whint" id="wHint"></p><div class="kb" id="kb"></div><div id="wEnd"></div></section>`;
   const rows=['qwertyuiop','asdfghjkl','⏎zxcvbnm⌫'];
   function keyState(){const m={};const rank={c:3,p:2,a:1};st.g.forEach(g=>judge(g,ans).forEach((r,i)=>{if((rank[r]||0)>(rank[m[g[i]]]||0))m[g[i]]=r}));return m}
   function draw(flipRow=-1){
@@ -1511,6 +1649,9 @@ function mountWord(el){
       const g=st.g[r],res=g?judge(g,ans):null,txt=g||(r===st.g.length?cur:'');
       return `<div class="wrow" id="wr${r}">${Array.from({length:5},(_,i)=>`<div class="wt ${res?res[i]:''} ${txt[i]?'f':''} ${r===flipRow?'flip':''}" style="animation-delay:${i*.18}s">${txt[i]||''}</div>`).join('')}</div>`}).join('');
     const ks=keyState();
+    // Hoot (owl): after the 3rd miss, name the first letter of the word you haven't found yet
+    const hl=!st.done&&st.g.length>=3&&hasSpecies('owl')?[...ans].find(c=>!ks[c]):null;
+    $('wHint').textContent=hl?`🦉 Hoot hoots: the word has the letter “${hl.toUpperCase()}” in it.`:'';
     $('kb').innerHTML=rows.map(r=>`<div class="kr">${[...r].map(c=>`<button class="key ${ks[c]||''} ${c==='⏎'||c==='⌫'?'wide':''}" data-key="${c}" aria-label="${c==='⏎'?'Enter':c==='⌫'?'Delete':c}">${c==='⏎'?'Enter':c}</button>`).join('')}</div>`).join('');
   }
   const msg=(t,ms=1600)=>{$('wmsg').textContent=t;if(ms)setTimeout(()=>{if($('wmsg')&&$('wmsg').textContent===t)$('wmsg').textContent=''},ms)};
@@ -1554,16 +1695,18 @@ const FETCH_RW=n=>n<=4?{console:1,bubble:1}:n<=6?{kite:1,soap:1}:n<=8?{yarn:1,so
 function fetchReward(won,n){
   const rw={coins:10,xp:won?30:20,items:won?FETCH_RW(n):{ball:1}};
   if(won&&n<=5&&!S.owned.a_bandana)rw.cosm=['a_bandana'];
-  return rw;
+  return rareRoll(rw,'fetch',won&&n<=5);
 }
 
-GAMES.push({id:'fetch',name:'Fetch',icon:'🦴',blurb:`Your pet buried a bone at a number from 1 to ${FETCH_MAX}. Dig it up in ${FETCH_TRIES} tries.`,reward:'Toys & soap',
-  status(k){const d=gs('fetch').days[k];return d&&d.done?{done:1,line:d.won?`Found in ${d.g.length}/${FETCH_TRIES}`:'Bone stayed buried'}:null},
+GAMES.push({id:'fetch',name:'Fetch',icon:'🦴',blurb:`Your pet buried a bone at a number from 1 to ${FETCH_MAX}. Dig it up in ${FETCH_TRIES} tries.`,reward:'Toys & soap',great:'finding it in 5 digs or fewer',
+  status(k){const d=gs('fetch').days[k];return d&&d.done?{done:1,line:d.won?`Found in ${d.g.length}/${d.max||FETCH_TRIES}`:'Bone stayed buried'}:null},
   mount:mountFetch});
 
 function mountFetch(el){
   const G=gs('fetch'),k=dkey(),T=fetchTarget(k);
   const st=G.days[k]||{g:[]};
+  // Digby (mole) gives 1 extra dig; fixed when the day starts
+  const TR=st.max||(st.g.length?FETCH_TRIES:FETCH_TRIES+(hasSpecies('mole')?1:0));st.max=TR;
   el.innerHTML=`<section class="fgame"><p class="gintro">Your pet buried today’s bone somewhere from <b>1</b> to <b>${FETCH_MAX}</b>. Each dig tells you higher or lower, and how warm you are.</p>
   <div class="field" id="field" aria-hidden="true"></div>
   <div class="frange" id="frange"></div>
@@ -1574,7 +1717,7 @@ function mountFetch(el){
   function draw(){
     const [lo,hi]=bounds(),pc=v=>((v-1)/(FETCH_MAX-1))*100;
     $('field').innerHTML=`<div class="dirt"><i class="zone" style="left:${pc(lo)}%;width:${Math.max(.6,pc(hi)-pc(lo))}%"></i>${st.g.map(g=>`<span class="hole" style="left:${pc(g)}%;background:${warmth(Math.abs(g-T))[1]}" title="${g}"></span>`).join('')}${st.done?`<span class="bone" style="left:${pc(T)}%">🦴</span>`:''}</div><div class="ends"><span>1</span><span>${FETCH_MAX}</span></div>`;
-    $('frange').innerHTML=st.done?'':`It’s between <b>${lo}</b> and <b>${hi}</b> · <b>${FETCH_TRIES-st.g.length}</b> digs left`;
+    $('frange').innerHTML=st.done?'':`It’s between <b>${lo}</b> and <b>${hi}</b> · <b>${TR-st.g.length}</b> digs left${TR>FETCH_TRIES?' (Digby helped: +1)':''}`;
     $('flist').innerHTML=st.g.map((g,i)=>{const d=Math.abs(g-T),w=warmth(d);return `<li><span class="fn">${g}</span><span class="fw" style="background:${w[1]}">${w[0]}</span><span class="fd">${d===0?'🦴':g<T?'⬆ Higher':'⬇ Lower'}</span></li>`}).reverse().join('');
     $('fForm').style.display=st.done?'none':'';
   }
@@ -1583,10 +1726,10 @@ function mountFetch(el){
     if(fresh){st.done=1;st.won=won;st.rw=fetchReward(won,st.g.length);G.days[k]=st;grant(st.rw);gameFinished();
       if(won){chord([523,659,784,1047]);confetti(100,'#ff8a00')}else tone(160,.5,'sawtooth',.05);draw()}
     $('fEnd').innerHTML=`<div class="res show"><div class="tier"><h2>${st.won?(st.g.length<=4?'Super sniffer!':'Good dog-gone job!'):'Still buried…'}</h2></div>
-      <p class="pct">${st.won?`Found the bone in ${st.g.length}/${FETCH_TRIES} digs.`:`The bone was at <b class="ans">${T}</b>.`}</p>${rewardCard(st.rw)}
+      <p class="pct">${st.won?`Found the bone in ${st.g.length}/${TR} digs.`:`The bone was at <b class="ans">${T}</b>.`}</p>${rewardCard(st.rw)}
       <div class="acts"><button class="btn" id="fShare">Copy result</button></div><p class="note">A new bone gets buried in ${untilMidnight()}.</p></div>`;
     const em={Scorching:'🟥',Hot:'🟧',Warm:'🟨',Cool:'🟦',Cold:'⬜','Found it!':'🦴'};
-    $('fShare').onclick=()=>copyText(`Petdle · Fetch · ${fmtDay(k)}\n${st.won?st.g.length:'X'}/${FETCH_TRIES}\n${st.g.map(g=>em[warmth(Math.abs(g-T))[0]]).join('')}`,$('fShare'));
+    $('fShare').onclick=()=>copyText(`Petdle · Fetch · ${fmtDay(k)}\n${st.won?st.g.length:'X'}/${TR}\n${st.g.map(g=>em[warmth(Math.abs(g-T))[0]]).join('')}`,$('fShare'));
   }
   $('fForm').onsubmit=e=>{
     e.preventDefault();if(st.done)return;
@@ -1596,7 +1739,7 @@ function mountFetch(el){
     $('fmsg').textContent='';st.g.push(v);G.days[k]=st;save();$('fIn').value='';
     const d=Math.abs(v-T);tone(d===0?1047:d<=20?784:d<=60?587:330,.12,'triangle',.07);
     draw();
-    if(d===0||st.g.length>=FETCH_TRIES)end(true);else $('fIn').focus();
+    if(d===0||st.g.length>=TR)end(true);else $('fIn').focus();
   };
   draw();if(st.done)end(false);else setTimeout(()=>$('fIn')&&$('fIn').focus({preventScroll:true}),50);
 }
@@ -1623,7 +1766,8 @@ const clawName=p=>p==='jp'?'Prize plushie hat (exclusive)':p.startsWith('c:')?`$
 // grip chance from how far off the slot's centre the claw dropped (0 = dead centre, 1 = slot edge)
 const clawGrip=(off,p)=>clamp((.92-.72*Math.pow(off,1.5))*(p==='jp'?.6:1),0,1);
 const clawAim=off=>off<.25?'Dead centre!':off<.55?'Good aim.':'Right on the edge…';
-function clawReward(p){
+const clawReward=p=>rareRoll(clawPrize(p),'claw',!!p);
+function clawPrize(p){
   if(!p)return {coins:10,xp:20,items:{ball:1}};
   const rw={coins:10,xp:30};
   if(p==='jp'){rw.cosm=['h_claw'];rw.items={plush:1}}
@@ -1632,15 +1776,16 @@ function clawReward(p){
   return rw;
 }
 
-GAMES.push({id:'claw',name:'Claw Crane',icon:'🕹️',blurb:`Your own prize machine each day. Time the drop: ${CLAW_DROPS} tries to grab something.`,reward:'Toys & cosmetics',
+GAMES.push({id:'claw',name:'Claw Crane',icon:'🕹️',blurb:`Your own prize machine each day. Time the drop: ${CLAW_DROPS} tries to grab something.`,reward:'Toys & cosmetics',great:'grabbing a prize',
   status(k){const d=gs('claw').days[k];return d&&d.done?{done:1,line:d.won?`Grabbed ${clawEmoji(d.won)}`:'Came up empty'}:null},
   mount:mountClaw});
 
 function mountClaw(el){
   const G=gs('claw'),k=dkey();
-  const st=G.days[k]||(G.days[k]={board:clawBoard(),d:[]});save();
+  const st=G.days[k]||(G.days[k]={board:clawBoard(),d:[],drops:CLAW_DROPS+(hasSpecies('crab')?1:0)});save();
+  const DR=st.drops||CLAW_DROPS; // Pinchy (crab) gives 1 extra drop
   const W=100/CLAW_SLOTS,ctr=i=>(i+.5)*W,quick=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  el.innerHTML=`<section class="cgame"><p class="gintro">The claw slides back and forth. Tap <b>Drop</b> when it’s right over a prize. Dead centre grips best; near the edge it often slips. You get <b>${CLAW_DROPS}</b> drops.</p>
+  el.innerHTML=`<section class="cgame"><p class="gintro">The claw slides back and forth. Tap <b>Drop</b> when it’s right over a prize. Dead centre grips best; near the edge it often slips. You get <b>${DR}</b> drops${DR>CLAW_DROPS?' (Pinchy lent a claw: +1)':''}.</p>
   <div class="crane" id="crane"><div class="rail"></div>
     <div class="claw" id="claw" style="left:50%"><i class="cable" id="cable"></i><span class="hand"><span class="held" id="held"></span><svg viewBox="0 0 40 30" aria-hidden="true"><rect x="14" y="0" width="12" height="8" rx="2" fill="#c9c3e0"/><path d="M16 8L6 26M24 8L34 26M20 8V28" stroke="#c9c3e0" stroke-width="4" stroke-linecap="round" fill="none"/></svg></span></div>
     <div class="pile">${st.board.map((p,i)=>`<span class="prize ${p==='jp'?'jp':''}" id="cp${i}" style="left:${ctr(i)}%" title="${esc(clawName(p))}">${clawEmoji(p)}</span>`).join('')}</div>
@@ -1655,7 +1800,7 @@ function mountClaw(el){
   function tick(t){if(gone)return;const dt=t0?Math.min(.05,(t-t0)/1000):0;t0=t;
     ph+=dt*(.42+.18*Math.sin(t/650));x=4+92*tri(ph);claw.style.left=x+'%';raf=requestAnimationFrame(tick)}
   const wait=ms=>sleep(quick?Math.min(ms,80):ms);
-  const left=()=>CLAW_DROPS-st.d.length;
+  const left=()=>DR-st.d.length;
   function btn(){const b=$('cDrop');b.style.display=st.done?'none':'';b.disabled=busy;b.textContent=busy?'…':`Drop (${left()} left)`}
   async function drop(){
     if(busy||st.done||gone)return;busy=true;cancelAnimationFrame(raf);btn();
@@ -1681,7 +1826,7 @@ function mountClaw(el){
     if(st.won)$('cp'+st.d[st.d.length-1].i).classList.add('taken');
     const slips=st.d.filter(d=>!d.ok).length;
     $('cEnd').innerHTML=`<div class="res show"><div class="tier"><h2>${st.won==='jp'?'JACKPOT!':st.won?'Got it!':'So close…'}</h2></div>
-      <p class="pct">${st.won?`You grabbed the <b>${esc(clawName(st.won))}</b>${slips?` after ${slips} slip`:' on the first try'}.`:'Both drops slipped. Here’s a consolation ball.'}</p>${rewardCard(st.rw)}
+      <p class="pct">${st.won?`You grabbed the <b>${esc(clawName(st.won))}</b>${slips?` after ${slips} slip`:' on the first try'}.`:'Every drop slipped. Here’s a consolation ball.'}</p>${rewardCard(st.rw)}
       <div class="acts"><button class="btn" id="cShare">Copy result</button></div><p class="note">The machine restocks in ${untilMidnight()}.</p></div>`;
     $('cShare').onclick=()=>copyText(`Petdle · Claw Crane · ${fmtDay(k)}\n${st.d.map(d=>d.ok?clawEmoji(st.board[d.i]):'💨').join('')} ${st.won?`${clawEmoji(st.won)} grabbed${slips?` (slipped ${slips}×)`:' first try'}`:'came up empty'}`,$('cShare'));
   }
@@ -1701,13 +1846,14 @@ const NAP_ROUNDS=3;
 const napTargets=k=>{const r=daily(313,k);return Array.from({length:NAP_ROUNDS},()=>Math.round(20+r()*60)/10)}; // 2.0–8.0 s
 const napSq=e=>e<=.2?'🟩':e<=.6?'🟨':e<=1.2?'🟧':'🟥';
 const napTotal=st=>st.r.reduce((s,x,i)=>s+Math.abs(x-st.t[i]),0);
-function napReward(err){
+function napReward(raw){
+  const err=hasSpecies('sloth')?Math.max(0,raw-.5):raw; // Snoozle's perk: rewards only, not the mask or the leaderboard
   const rw={coins:5,xp:err<=1.2?30:20,items:err<=.6?{milk:2,boba:1}:err<=1.5?{milk:1,boba:1}:err<=3?{milk:1}:{boba:1}};
-  if(err<=.3&&!S.owned.a_mask)rw.cosm=['a_mask'];
-  return rw;
+  if(raw<=.3&&!S.owned.a_mask)rw.cosm=['a_mask'];
+  return rareRoll(rw,'nap',err<=1.2);
 }
 
-GAMES.push({id:'nap',name:'Nap Timer',icon:'😴',blurb:`Hold to tuck your pet in, let go when the time is up. No clock. ${NAP_ROUNDS} naps, same for everyone.`,reward:'Energy treats',
+GAMES.push({id:'nap',name:'Nap Timer',icon:'😴',blurb:`Hold to tuck your pet in, let go when the time is up. No clock. ${NAP_ROUNDS} naps, same for everyone.`,reward:'Energy treats',great:'being 1.2s off or less',
   status(k){const d=gs('nap').days[k];return d&&d.done?{done:1,line:`Off by ${napTotal(d).toFixed(1)}s`}:null},
   mount:mountNap});
 
@@ -1778,10 +1924,10 @@ const bubSq=(g,n)=>g===n?'🫧':Math.abs(g-n)/n<=.1?'🟩':Math.abs(g-n)/n<=.25?
 function bubReward(p){
   const rw={coins:5,xp:p>=300?30:20,items:p>=400?{bubble:1,shampoo:1}:p>=300?{shampoo:1,soap:1}:p>=150?{soap:2}:{soap:1}};
   if(p>=450&&!S.owned.h_duck)rw.cosm=['h_duck'];
-  return rw;
+  return rareRoll(rw,'bubbles',p>=300);
 }
 
-GAMES.push({id:'bubbles',name:'Bubble Count',icon:'🫧',blurb:'A tub of bubbles flashes up for a moment. How many were there? 5 tubs, same for everyone.',reward:'Soap & bath items',
+GAMES.push({id:'bubbles',name:'Bubble Count',icon:'🫧',blurb:'A tub of bubbles flashes up for a moment. How many were there? 5 tubs, same for everyone.',reward:'Soap & bath items',great:'scoring 300 or more',
   status(k){const d=gs('bubbles').days[k];return d&&d.done?{done:1,line:`${d.g.reduce((s,g,i)=>s+bubPts(g,d.n[i]),0)}/500 points`}:null},
   mount:mountBubbles});
 
@@ -1807,7 +1953,7 @@ function mountBubbles(el){
     const i=st.g.length;if(st.seen>i||gone)return;
     st.seen=i+1;G.days[k]=st;save();draw();
     $('tubSvg').innerHTML=svg(i);$('curtain').classList.add('open');tone(660,.08,'sine',.05);
-    await sleep(BUB_SHOW);if(gone)return;
+    await sleep(BUB_SHOW+(hasSpecies('puffer')?400:0));if(gone)return;
     $('curtain').classList.remove('open');tone(330,.08,'sine',.05);
     $('bIn').focus();
   }
@@ -1849,10 +1995,10 @@ const seekScore=st=>st.taps.reduce((s,t,i)=>s+t.filter(c=>st.spots[i].includes(c
 function seekReward(sc){
   const rw={coins:5,xp:20+sc*2,items:sc>=22?{cake:1}:sc>=15?{cookie:2}:{cookie:1}};
   if(sc===SEEK_MAX&&!S.owned.h_leaf)rw.cosm=['h_leaf'];
-  return rw;
+  return rareRoll(rw,'seek',sc>=22);
 }
 
-GAMES.push({id:'seek',name:'Hide & Seek',icon:'🌳',blurb:'Watch where your pet hides the treats, then find them all. Same garden for everyone.',reward:'Lots of pet XP',
+GAMES.push({id:'seek',name:'Hide & Seek',icon:'🌳',blurb:'Watch where your pet hides the treats, then find them all. Same garden for everyone.',reward:'Lots of pet XP',great:'finding 22 or more',
   status(k){const d=gs('seek').days[k];return d&&d.done?{done:1,line:`Found ${seekScore(d)}/${SEEK_MAX}`}:null},
   mount:mountSeek});
 
@@ -1884,7 +2030,7 @@ function mountSeek(el){
     for(let c=0;c<SEEK_N*SEEK_N;c++){bush(c).className='bush';bush(c).firstChild.textContent=''}
     $('smsg').textContent='Watch…';await sleep(500);
     for(const c of st.spots[i]){if(gone)return;const b=bush(c);b.classList.add('peek');b.firstChild.textContent=SEEK_TREATS[i];tone(600+40*c%400,.1,'triangle',.05);
-      await sleep(SEEK_STEP);b.classList.remove('peek');b.firstChild.textContent='';await sleep(120)}
+      await sleep(SEEK_STEP+(hasSpecies('chameleon')?250:0));b.classList.remove('peek');b.firstChild.textContent='';await sleep(120)}
     if(gone)return;busy=false;st.taps[i]=st.taps[i]||[];G.days[k]=st;save();paint();
   }
   $('sGo').onclick=play;
@@ -1919,8 +2065,8 @@ function mountSeek(el){
 // ---------- game: Pet Rumble (daily turn-based battle vs a rival trainer's 3 pets) -> coins, treats, XP ----------
 // Element triangle: Spark beats Sprout, Sprout beats Splash, Splash beats Spark.
 const ELEM={spark:{n:'Spark',e:'🔥',beats:'sprout',move:'Ember Puff',c:'#ff6a3d'},splash:{n:'Splash',e:'💧',beats:'spark',move:'Bubble Burst',c:'#3da2ff'},sprout:{n:'Sprout',e:'🌱',beats:'splash',move:'Leaf Flurry',c:'#3ecf6e'}};
-const PET_ELEM={blob:'splash',cat:'spark',dog:'sprout',bunny:'sprout',bear:'sprout',frog:'splash',fuzzy:'spark',peepers:'splash',ghost:'spark',dragon:'spark',idol:'splash'};
-const SIG={blob:'Jelly Bounce',cat:'Pounce',dog:'Zoomies',bunny:'Thump',bear:'Bear Hug',frog:'Tongue Snap',fuzzy:'Fluff Storm',peepers:'Stare Down',ghost:'Boo!',dragon:'Hoard Slam',idol:'Encore'};
+const PET_ELEM={blob:'splash',cat:'spark',dog:'sprout',bunny:'sprout',bear:'sprout',frog:'splash',fuzzy:'spark',peepers:'splash',ghost:'spark',dragon:'spark',idol:'splash',tanuki:'sprout',owl:'splash',mole:'sprout',crab:'splash',sloth:'sprout',puffer:'splash',chameleon:'sprout',golem:'spark',moth:'spark'};
+const SIG={blob:'Jelly Bounce',cat:'Pounce',dog:'Zoomies',bunny:'Thump',bear:'Bear Hug',frog:'Tongue Snap',fuzzy:'Fluff Storm',peepers:'Stare Down',ghost:'Boo!',dragon:'Hoard Slam',idol:'Encore',tanuki:'Lucky Leaf',owl:'Night Swoop',mole:'Burrow Burst',crab:'Pinch Grip',sloth:'Lazy Slam',puffer:'Puff Up',chameleon:'Sneak Snap',golem:'Boulder Bash',moth:'Dust Glow'};
 const elemOf=sp=>PET_ELEM[sp]||'splash';
 const typeMult=(a,d)=>ELEM[a].beats===d?1.5:ELEM[d].beats===a?.67:1;
 const powerOf=xp=>Math.round(10+Math.sqrt(Math.max(0,xp)));
@@ -1932,7 +2078,7 @@ const RUMBLE_SNACKS=2,RUMBLE_SIGS=2;
 
 function rumbleRival(k){
   const r=daily(91,k),pick=a=>a[Math.floor(r()*a.length)];
-  const sp=Object.keys(SPECIES),cols=COSM.filter(c=>c.slot==='color'&&c.v),hats=COSM.filter(c=>c.slot==='hat');
+  const sp=Object.keys(SPECIES).filter(id=>!isRare(id)),cols=COSM.filter(c=>c.slot==='color'&&c.v),hats=COSM.filter(c=>c.slot==='hat');
   const names=FOE_NAMES.slice();
   return {name:pick(RIVALS),team:FOE_SCALE.map(sc=>{const s=pick(sp);const i=Math.floor(r()*names.length);
     return {species:s,name:names.splice(i,1)[0],color:pick(cols).id,hat:r()<.4?pick(hats).id:null,acc:null,sc}})};
@@ -1940,10 +2086,10 @@ function rumbleRival(k){
 function rumbleReward(kos,flawless){
   const rw={coins:[10,25,40,60][kos],xp:15+15*kos,items:kos>=3?{burger:1,cookie:1}:kos>=2?{cookie:1}:{berry:1}};
   if(kos===3&&flawless&&!S.owned.a_medal)rw.cosm=['a_medal'];
-  return rw;
+  return rareRoll(rw,'rumble',kos===3);
 }
 
-GAMES.push({id:'rumble',name:'Pet Rumble',icon:'🥊',blurb:'Pick a champion and battle today’s rival trainer and their 3 pets. Fire beats leaf, leaf beats water, water beats fire.',reward:'Coins, treats & XP',
+GAMES.push({id:'rumble',name:'Pet Rumble',icon:'🥊',blurb:'Pick a champion and battle today’s rival trainer and their 3 pets. Fire beats leaf, leaf beats water, water beats fire.',reward:'Coins, treats & XP',great:'beating all 3',
   status(k){const d=gs('rumble').days[k];return d&&d.done?{done:1,line:d.kos===3?'Beat the whole team!':`${d.kos}/3 knocked out`}:null},
   mount:mountRumble});
 
@@ -1963,7 +2109,7 @@ function mountRumble(el){
       <p class="note">Pets grow stronger with XP. Your active pet fights 10% harder when it’s happy (mood 70%+).</p>`:'<p class="note">All your pets are away on trips. Come back when one is home!</p>'}</section>`;
     el.onclick=e=>{const b=e.target.closest('[data-champ]');if(!b)return;const p=S.pets.find(x=>x.id===b.dataset.champ);if(!p||p.trip)return;
       const P=powerOf(p.xp),happy=p.id===S.active&&mood(p)>=70;
-      st={pick:p.id,cxp:p.xp,P,happy:happy?1:0,hp:maxHp(P),max:maxHp(P),foe:0,fhp:0,snacks:RUMBLE_SNACKS,sigs:RUMBLE_SIGS,fsigs:1,guard:0,fguard:0,kos:0,log:[`${R.name} sends out ${R.team[0].name}!`],marks:[]};
+      st={pick:p.id,cxp:p.xp,P,happy:happy?1:0,hp:maxHp(P),max:maxHp(P),foe:0,fhp:0,snacks:RUMBLE_SNACKS,sigs:RUMBLE_SIGS,fsigs:1,guard:0,fguard:0,kos:0,walls:hasSpecies('golem')?1:0,log:[`${R.name} sends out ${R.team[0].name}!`],marks:[]};
       st.fhp=foeStats(0).hp;G.days[k]=st;save();tone(523,.1,'square',.05);battle()};
   }
 
@@ -1971,7 +2117,7 @@ function mountRumble(el){
     const p=champ()||{name:'Champion',species:'blob'},f=R.team[st.foe],fs=foeStats(Math.min(st.foe,2)),pe=elemOf(p.species),fe=fs.el;
     const bar=(v,m)=>{const pc=Math.max(0,v/m*100);return `<div class="hpb"><i style="width:${pc}%;background:${pc>50?'#2ee6c5':pc>20?'#ffc107':'#ff3d7f'}"></i></div><small>${Math.max(0,Math.ceil(v))}/${m} HP</small>`};
     const moves=[['tackle','Tackle','Reliable hit',''],['elem',ELEM[pe].move,`${ELEM[pe].n} move · ${typeMult(pe,fe)>1?'super effective!':typeMult(pe,fe)<1?'not very effective':'normal'}`,''],
-      ['sig',SIG[p.species],`Big hit, can miss · ${st.sigs} left`,st.sigs?'':'disabled'],['guard','Guard','Halve the next hit, heal a little',''],['snack','Snack 🍪',`Heal 40% · ${st.snacks} left`,st.snacks&&st.hp<st.max?'':'disabled']];
+      ['sig',SIG[p.species],`Big hit, can miss · ${st.sigs} left`,st.sigs?'':'disabled'],['guard','Guard','Halve the next hit, heal a little',''],...(st.walls!=null&&(st.walls||st.wallUsed)?[['wall','Rock Wall 🪨',`Block the next hit completely · ${st.walls} left`,st.walls?'':'disabled']]:[]),['snack','Snack 🍪',`Heal 40% · ${st.snacks} left`,st.snacks&&st.hp<st.max?'':'disabled']];
     el.innerHTML=`<section class="rgame"><div class="arena">
       <div class="rside foe" id="rFoe"><div class="rinfo"><b>${f.name}</b> ${elTag(fe)}<small class="rnum">${st.foe+1}/3 · Power ${fs.P}</small>${bar(st.fhp,fs.hp)}</div><span class="rpet">${petSVG(f)}</span><span class="dmg" id="dFoe"></span></div>
       <div class="rside me" id="rMe"><span class="rpet">${petSVG(p,{m:80})}</span><span class="dmg" id="dMe"></span><div class="rinfo"><b>${esc(p.name)}</b> ${elTag(pe)}${st.happy?'<small>😊 Happy +10%</small>':''}${bar(st.hp,st.max)}</div></div>
@@ -1997,11 +2143,13 @@ function mountRumble(el){
     const atkP=me?st.P*(st.happy?1.1:1):fs.P,aName=me?p.name:f.name,tgt=me?'rFoe':'rMe',dTgt=me?'dFoe':'dMe';
     if(mv==='guard'){if(me){st.guard=1;st.hp=Math.min(st.max,st.hp+Math.round(st.max*.08))}else{st.fguard=1;st.fhp=Math.min(fs.hp,st.fhp+Math.round(fs.hp*.08))}
       tone(440,.12,'triangle',.05);return `${aName} braces for impact! 🛡️`}
+    if(mv==='wall'){st.walls=0;st.wallUsed=1;st.guard=2;tone(196,.2,'square',.05);return `${aName} raises a Rock Wall! 🪨`}
     if(mv==='snack'){const h=Math.round(st.max*.4);st.hp=Math.min(st.max,st.hp+h);st.snacks--;chord([659,880],.15);float('dMe','+'+h,'heal');return `${aName} munches a snack and heals ${h} HP 🍪`}
     const name=mv==='tackle'?'Tackle':mv==='elem'?ELEM[aEl].move:SIG[me?p.species:f.species];
     const pow=mv==='tackle'?8:mv==='elem'?10:15,acc=mv==='tackle'?1:mv==='elem'?.95:.75,typed=mv!=='tackle';
     if(mv==='sig'){if(me)st.sigs--;else st.fsigs--}
     if(Math.random()>acc){tone(200,.15,'sine',.04);float(dTgt,'Miss','miss');return `${aName} used ${name}… but missed!`}
+    if(!me&&st.guard===2){st.guard=0;shake(tgt);float(dTgt,'Blocked','miss');tone(150,.15,'square',.05);return `${aName} used ${name}… the Rock Wall blocks it! 🪨`}
     const guarded=me?st.fguard:st.guard;
     const r=hit(atkP,pow,typed?aEl:'_',typed?dEl:'_',guarded);
     if(me){st.fhp-=r.d;st.fguard=0}else{st.hp-=r.d;st.guard=0}
@@ -2042,6 +2190,122 @@ function mountRumble(el){
 
   if(!S.pets.length){el.innerHTML='<section class="rgame"><p class="note">Hatch a pet first, then come back to battle!</p><button class="btn" data-go="pet">Get a pet</button></section>';return}
   if(!st)pickScreen();else if(st.done)finish();else battle();
+}
+
+// ===== src/games/wild.js =====
+// ---------- game: Wild Friends (daily timing game) -> befriend a wild pet ----------
+// Three wild pets wander into the meadow each day (the same three for everyone). Pick one and win its trust:
+// a paw slides along the trust bar; toss a treat while it's over the heart. 3 good tosses befriend it,
+// 3 bad ones scare it off. The shyer the pet, the smaller the heart and the faster the paw.
+// Some days the third pet is a wild-only find (Lumoth or Aurora Boo) that no other game gives.
+const WILD_TREATS=5,WILD_NEED=3,WILD_SCARE=3;
+const WILD_TIERS=[{n:'Friendly',e:'🟢',zone:24,speed:.6,c:'#1fbf8f'},{n:'Shy',e:'🔵',zone:16,speed:.9,c:'#2f80ff'},{n:'Rare',e:'🌟',zone:10,speed:1.3,c:'#ff3d7f'}];
+const WILD_NAMES=['Bramble','Dewdrop','Thistle','Pipkin','Fern','Puddle','Willow','Acorn','Clover','Breeze','Hazel','Moss','Sorrel','Bracken','Tansy','Rowan','Nettle','Juniper'];
+function wildSlate(k){
+  const r=daily(4243,k),pick=a=>a[Math.floor(r()*a.length)];
+  const store=Object.keys(SPECIES).filter(id=>!isRare(id)),cheap=store.filter(id=>SPECIES[id].price<=150),dear=store.filter(id=>SPECIES[id].price>150);
+  const cols=COSM.filter(c=>c.slot==='color'&&c.v&&c.price&&c.price<=100).map(c=>c.id);
+  const names=WILD_NAMES.slice(),nm=()=>names.splice(Math.floor(r()*names.length),1)[0];
+  const a={species:pick(cheap),color:r()<.5?pick(cols):'c_natural',name:nm()};
+  const b={species:pick(dear),color:r()<.6?pick(cols):'c_natural',name:nm()};
+  const roll=r();
+  // the rare slot: 15% Lumoth, 20% Aurora Boo, otherwise a pricey species in a coat you can't normally get on a wild pet
+  const c=roll<.15?{species:'moth',color:'c_natural',name:nm(),only:1}:roll<.35?{species:'ghost',variant:'v_aurora',color:'c_natural',name:nm(),only:1}
+    :{species:pick(dear),color:pick(['c_gold','c_galaxy','c_shadow']),name:nm()};
+  return [a,b,c];
+}
+const wildLabel=w=>`${w.color&&w.color!=='c_natural'&&!w.variant?cosm(w.color).n+' ':''}${petKindName(w)}${w.only?' (wild-only)':''}`;
+const wildZone=t=>WILD_TIERS[t].zone*(hasSpecies('moth')?1.3:1); // Lumoth's perk
+function wildReward(won,tier){
+  return {coins:won?10+5*tier:5,xp:won?25:15,items:won?{berry:1,cookie:1}:{berry:1}};
+}
+
+GAMES.push({id:'wild',name:'Wild Friends',icon:'🌾',blurb:'Three wild pets wander into the meadow. Toss treats with good timing to win one over and take it home.',reward:'A new pet',
+  status(k){const d=gs('wild').days[k];if(!d||!d.done)return null;const w=wildSlate(k)[d.pick];return {done:1,line:d.won?`Befriended ${w.name}`:`${w.name} ran off`}},
+  mount:mountWild});
+
+function mountWild(el){
+  const G=gs('wild'),k=dkey(),W=wildSlate(k);
+  let st=G.days[k]||null,raf=0,gone=false,busy=false,x=0,ph=Math.random()*2,t0=0,zc=50;
+  const hits=()=>st.t.filter(Boolean).length,miss=()=>st.t.filter(h=>!h).length;
+  const tierTag=i=>`<span class="etag" style="background:${WILD_TIERS[i].c}">${WILD_TIERS[i].e} ${WILD_TIERS[i].n}</span>`;
+
+  function pickScreen(){
+    el.innerHTML=`<section class="mgame"><p class="gintro">Three wild pets wandered into the meadow today. Pick one to befriend. A paw slides along the trust bar: toss a treat when it’s over the ❤️. <b>${WILD_NEED}</b> good tosses and it’s yours; <b>${WILD_SCARE}</b> bad ones and it runs off. You get one try a day.</p>
+    <div class="wpick">${W.map((w,i)=>`<button class="wcard" data-w="${i}"><span class="mini big">${petSVG(w)}</span><b>${esc(w.name)}</b><small>${esc(wildLabel(w))}</small>${tierTag(i)}<small>Heart ${Math.round(wildZone(i))}% wide</small></button>`).join('')}</div>
+    <p class="note">Friendly pets are easy to win over; rare ones have a tiny heart and a fast paw. ${hasSpecies('moth')?'Your Lumoth’s glow makes every heart 30% wider.':'Same three pets for everyone today.'}</p></section>`;
+    el.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;st={pick:+b.dataset.w,t:[]};G.days[k]=st;save();tone(523,.1,'triangle',.05);meadow()};
+  }
+
+  function meadow(){
+    const w=W[st.pick];
+    el.innerHTML=`<section class="mgame"><div class="meadow" id="mdw"><span class="tuft" style="left:6%">🌿</span><span class="tuft" style="right:8%">🌾</span><span class="tuft" style="left:30%;bottom:2%">🌱</span>
+      <div class="mpet" id="mPet">${petSVG(w,{m:60})}</div><span class="mtreat" id="mTreat">🍪</span><span class="mbub" id="mBub"></span></div>
+      <p class="mname"><b>${esc(w.name)}</b> · ${esc(wildLabel(w))} ${tierTag(st.pick)}</p>
+      <div class="trust" id="trust" aria-hidden="true"><i class="zone" id="mZone"></i><span class="paw" id="mPaw">🐾</span></div>
+      <div class="mstat"><span id="mTrust"></span><span id="mLeft"></span></div>
+      <button class="go" id="mToss">Toss a treat 🍪</button>
+      <p class="wmsg" id="mmsg" role="status"></p><div id="mEnd"></div></section>`;
+    el.onclick=null;
+    $('mToss').onclick=toss;$('mdw').onclick=toss;
+    newZone();paint();
+    if(st.done)return end(false);
+    t0=0;raf=requestAnimationFrame(tick);
+  }
+  function newZone(){const z=wildZone(st.pick);zc=z/2+4+Math.random()*(92-z);$('mZone').style.left=(zc-z/2)+'%';$('mZone').style.width=z+'%'}
+  function paint(){
+    const h=hits();
+    $('mPet').style.setProperty('--s',(.6+.13*h).toFixed(2));
+    $('mTrust').innerHTML=`Trust ${'❤️'.repeat(h)}${'🤍'.repeat(Math.max(0,WILD_NEED-h))}`;
+    $('mLeft').innerHTML=`Treats ${'🍪'.repeat(WILD_TREATS-st.t.length)}${'·'.repeat(st.t.length)} · Scares ${miss()}/${WILD_SCARE}`;
+    $('mToss').style.display=st.done?'none':'';$('mToss').disabled=busy;
+    $('trust').style.display=st.done?'none':'';
+  }
+  // triangle wave whose speed wobbles a little, so you have to watch it rather than count
+  const tri=p=>{p=((p%2)+2)%2;return p<1?p:2-p};
+  function tick(t){if(gone)return;const dt=t0?Math.min(.05,(t-t0)/1000):0;t0=t;
+    ph+=dt*WILD_TIERS[st.pick].speed*(1+.15*Math.sin(t/500));x=2+96*tri(ph);$('mPaw').style.left=x+'%';raf=requestAnimationFrame(tick)}
+  async function toss(){
+    if(busy||!st||st.done||gone)return;
+    const z=wildZone(st.pick),ok=Math.abs(x-zc)<=z/2;
+    busy=true;st.t.push(ok?1:0);G.days[k]=st;save();paint();
+    const tr=$('mTreat');tr.classList.remove('fly');void tr.offsetWidth;tr.classList.add('fly');
+    const bub=$('mBub'),pet=$('mPet');
+    if(ok){tone(784,.1,'triangle',.07);tone(988,.12,'triangle',.07,.1);bub.textContent='❤️';$('mmsg').textContent=['Nom! It inches closer.','It likes you!','Crunch! Its tail wiggles.'][hits()-1]||'Nom!'}
+    else{tone(180,.2,'sawtooth',.05);bub.textContent='❗';pet.classList.remove('scared');void pet.offsetWidth;pet.classList.add('scared');$('mmsg').textContent=Math.abs(x-zc)<=z?'Just missed! It flinches.':'Whoosh, wide of the mark. It backs away.'}
+    bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop');
+    await sleep(500);if(gone)return;busy=false;
+    if(hits()>=WILD_NEED||miss()>=WILD_SCARE||st.t.length>=WILD_TREATS)return end(true);
+    newZone();paint();
+  }
+  function end(fresh){
+    cancelAnimationFrame(raf);
+    const w=W[st.pick];
+    if(fresh){st.done=1;st.won=hits()>=WILD_NEED?1:0;st.rw=wildReward(st.won,st.pick);G.days[k]=st;grant(st.rw);gameFinished();
+      if(st.won){chord([523,659,784,1047]);confetti(110,'#8bc34a')}else tone(150,.5,'sawtooth',.05)}
+    paint();
+    if(!st.won)$('mPet').classList.add('gone');
+    const ask=st.won&&!st.choice;
+    const kept=st.choice==='adopt'&&S.pets.find(p=>p.id===st.pid);
+    $('mEnd').innerHTML=`<div class="res show"><div class="tier"><h2>${st.won?(w.only?'A rare friend!':'New friend!'):'It ran off…'}</h2></div>
+      <p class="pct">${st.won?`${esc(w.name)} the ${esc(petKindName(w))} trusts you.`:`${esc(w.name)} scampered back into the long grass.`}</p>
+      ${ask?`<form class="adoptw" id="mAdopt"><label for="mName">Take ${esc(w.name)} home? You can rename them.</label><div class="row"><input id="mName" maxlength="14" value="${esc(w.name)}" autocomplete="off" required><button class="go sm">Take home</button></div><button type="button" class="btn sm" id="mFree">Wave goodbye instead (+2 berries)</button></form>`
+        :st.choice==='adopt'?`<p class="note">${kept?`${esc(kept.name)} is settling into your stable.`:'They went home with you.'}</p><div class="acts"><button class="btn sm" data-stab="pets">See them in the stable</button></div>`
+        :st.choice==='free'?'<p class="note">You waved goodbye. They left you some berries as thanks.</p>':''}
+      ${rewardCard(st.rw)}
+      <div class="acts"><button class="btn" id="mShare">Copy result</button></div><p class="note">New visitors in the meadow in ${untilMidnight()}.</p></div>`;
+    $('mShare').onclick=()=>copyText(`Petdle · Wild Friends · ${fmtDay(k)}\n${WILD_TIERS[st.pick].e} ${st.t.map(h=>h?'💚':'💨').join('')} ${st.won?'befriended!':'ran off'}`,$('mShare'));
+    if(ask){
+      $('mAdopt').onsubmit=e=>{e.preventDefault();if(st.choice)return;const n=$('mName').value.trim();if(!n)return;
+        const p=adoptFind({species:w.species,variant:w.variant,color:w.color,wild:1},n);st.choice='adopt';st.pid=p.id;G.days[k]=st;save();
+        chord([523,659,784,1047]);confetti(120,SPECIES[w.species].c);toast(`${p.name} joined your stable!`);end(false)};
+      $('mFree').onclick=()=>{if(st.choice)return;st.choice='free';G.days[k]=st;grant({items:{berry:2}});tone(660,.12,'triangle',.06);end(false)};
+    }
+  }
+  if(!st)pickScreen();else meadow();
+  const kd=e=>{if((e.code==='Space'||e.key===' ')&&st&&!st.done&&!(e.target.closest&&e.target.closest('input,textarea,button'))){e.preventDefault();toss()}};
+  addEventListener('keydown',kd);
+  return ()=>{gone=true;cancelAnimationFrame(raf);removeEventListener('keydown',kd)};
 }
 
 // ===== src/cloud.js =====

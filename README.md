@@ -15,12 +15,34 @@ A virtual pet you care for with rewards from daily games. Each game can be playe
 | 🫧 Bubble Count | A tub of bubbles shows for 1.6 s, then the curtain closes: guess how many. Five tubs, 5–45 bubbles, same for everyone. Exact = 100, a quarter off = 0. | Soap and bath items by score (out of 500). 450+: exclusive Rubber duck hat. |
 | 🌳 Hide & Seek | Treats pop out of a 5×5 garden one at a time, then hide; tap every bush that had one. Rounds of 3–7 treats (25 total), same spots for everyone. | Pet XP (20 + 2 per treat found, up to 70) and a cookie or cake. All 25: exclusive Leaf crown. |
 | 🥊 Pet Rumble | Pick one of your pets as champion and battle the day's rival trainer's 3 pets in a row (same rival for everyone). Elements: 🔥 Spark beats 🌱 Sprout beats 💧 Splash beats 🔥 Spark. Moves: Tackle, element move, species signature (2 uses), Guard; 2 snacks heal. Rivals scale to your champion's strength. | 10/25/40/60 coins for 0–3 KOs, a treat, 15 + 15 per KO XP to the champion. Win all 3 with half HP left: exclusive Rumble medal. |
+| 🌾 Wild Friends | Three wild pets wander into the meadow (same three for everyone each day): Friendly, Shy and Rare. Pick one; a paw slides along a trust bar and you toss a treat when it's over the ❤️. 3 good tosses befriend it, 3 bad ones scare it off (5 treats). Shyer pets have a smaller heart and a faster paw. About 1 day in 3 the Rare slot is a wild-only find (Lumoth or Aurora Boo). | Take the pet home (rename it) or wave goodbye for 2 berries. 10/15/20 coins by tier, 25 XP, berry + cookie; 5 coins if it runs off. Not on the leaderboards. |
 
-Every game also gives 10+ coins and XP. Finishing all games in a day pays a 25-coin bonus.
+Every game also gives 5+ coins and XP. Finishing all games in a day pays a 25-coin bonus.
+
+## Rare finds
+Every daily game has two rare finds, shown on the **Shop → Pet store → Rare finds** shelf (silhouettes until found):
+- a 🌟 **variant**: a themed look for an existing species that nobody can buy: its own coat pattern, glow, eye colour and sparkles (`VARIANTS` in `src/species.js`, stored as `pet.variant`);
+- a **rare species** found only in that game, with a small perk in that game (`SPECIES[id].rare = game id`).
+
+| Game | Variant | Rare species and perk (works while you own one) |
+|---|---|---|
+| 🎰 Odds On | Lucky Kitty (clover coat, gold glow) | Tanoo (tanuki): daily roll pays +2 coins per badge hit, up to +8 |
+| 🔤 Snackword | Storybook Bunny (letter print) | Hoot (owl): after your 3rd miss, names a letter that's in the word |
+| 🦴 Fetch | Bonepatch Pup (bone print, paw trail) | Digby (mole): 1 extra dig |
+| 🕹️ Claw Crane | Plushie Cub (patchwork stitches) | Pinchy (crab): 1 extra drop |
+| 😴 Nap Timer | Starlit Blobby (starry coat, moon) | Snoozle (sloth): rewards count you 0.5 s closer (not the mask or leaderboard) |
+| 🫧 Bubble Count | Bubbly Froggy (bubble rings) | Puffle (pufferfish): tubs stay open 0.4 s longer |
+| 🌳 Hide & Seek | Mossy Fuzzy (leaf camo) | Peekaleon (chameleon): treats stay out a little longer |
+| 🥊 Pet Rumble | Blaze Dragonet (flame stripes) | Pebblet (golem): every champion gets Rock Wall, blocking one hit |
+| 🌾 Wild Friends | Aurora Boo (northern lights), wild-only | Lumoth (moth), wild-only: the heart zone is 30% wider |
+
+- One roll per finished game (not Wild Friends): 1.5%, or 5% for a great result (Great roll, Snackword in ≤3, Fetch in ≤5, any claw prize, Nap ≤1.2 s off, 300+ bubbles, 22+ treats, beating all 3 rivals). The find is picked from that game's two finds you don't currently own, so once you own both the game stops dropping them.
+- Finds join your stable straight away with a random name. They show a 🌟 Rare tag in the Stable, their variant name everywhere (care screen, Hall of Fame), and they keep their look when retired.
+- Rare and wild pets sell for 10 coins plus 1 per 10 XP, so they can't be farmed for coins.
 
 ## Pets
 - Start by choosing a free Blobby, Kitty or Puppy. Each pet grows Baby → Kid (120 XP) → Teen (350) → Adult (800).
-- **Pet store** (Shop → Pet store): Bunny 120, Froggy 120, Kitty 150, Puppy 150, Cub 180, Fuzzy 200, Peepers 220, Boo 260, Dragonet 400, Idol 500. Each species has a perk, e.g. Boo never poops, Dragonet earns 50% more XP, Puppy gets double fun from pats.
+- **Pet store** (Shop → Pet store): Bunny 120, Froggy 120, Kitty 150, Puppy 150, Cub 180, Fuzzy 200, Peepers 220, Boo 260, Dragonet 400, Idol 500. Each species has a perk, e.g. Boo never poops, Dragonet earns 50% more XP, Puppy gets double fun from pats. Nine more species can't be bought: see Rare finds.
 - **Stable**: all your pets. One is active; the rest rest in the stable and their needs don't drop. Sell any non-active pet for half its price plus 1 coin per 10 XP.
 - Species art lives in `src/species.js`; all species share one frame so every hat and accessory fits.
 - Four needs (0–100) that drop in real time, even with the app closed (capped at 72 h): Food −5/h, Fun −4/h, Energy −3/h awake (+20/h asleep), Clean −1.5/h plus −4/h per uncleaned poop. It poops about every 4 h; tap a poop to clean it.
@@ -39,11 +61,11 @@ Every game also gives 10+ coins and XP. Finishing all games in a day pays a 25-c
 - **Adult levels**: XP past Adult keeps leveling (every 400 XP), +10% job earnings per level.
 - **Retirement + Legacy stars**: retire an Adult into the Hall of Fame for ⭐ stars (+5% Stardust each, forever).
 - **Room decor** (Workshop): up to 6 Stardust furnishings shown in the room, each with a small boost.
-- **Goals** (Stable → Goals): 16 milestones paying Stardust, exclusive cosmetics or permanent perks.
+- **Goals** (Stable → Goals): 17 milestones (Zookeeper counts only the pet store species; Lucky find = your first rare or wild pet) paying Stardust, exclusive cosmetics or permanent perks.
 
 ## Accounts and leaderboards
 - **🏆 Ranks** tab: sign up with a player name, email and password; progress syncs to every device you sign in on (newest save wins; the first sign-in on a device with its own progress asks which to keep, and an empty save never replaces real progress).
-- **Today** boards for Odds On, Snackword, Fetch, Nap Timer, Bubble Count, Hide & Seek and Pet Rumble (Claw Crane is left out: every player's machine is different). **All-time** boards: streak, Stardust earned, Legacy stars, badges, games played.
+- **Today** boards for Odds On, Snackword, Fetch, Nap Timer, Bubble Count, Hide & Seek and Pet Rumble (Claw Crane and Wild Friends are left out: Claw machines differ per player, and Wild Friends has no score). **All-time** boards: streak, Stardust earned, Legacy stars, badges, games played.
 - Backend: a free Supabase project. `supabase/setup.sql` creates the tables and rules (saves private, scores insert-only and range-checked, only today's/yesterday's games). The project URL and publishable key live in `src/cloud.js`; they're public by design.
 - Supabase Auth → Confirm email is off (the free plan sends very few emails), so there's no password-reset email: reset a player's password from the Supabase dashboard (Authentication → Users) if needed.
 - Without a connection the game works exactly as before, on the device's own save.

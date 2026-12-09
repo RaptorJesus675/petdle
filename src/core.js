@@ -151,6 +151,7 @@ function grant(rw){
   if(rw.xp)S.xp+=Math.round(rw.xp*((S.pet&&SPECIES[S.pet.species].xp)||1));
   for(const [k,n] of Object.entries(rw.items||{}))S.inv[k]=(S.inv[k]||0)+n;
   for(const c of rw.cosm||[])S.owned[c]=1;
+  if(rw.find&&!rw.find.pid)adoptFind(rw.find);
   save();updateChrome();
   const after=stageOf(S.xp);
   if(S.pet&&after!==before)setTimeout(()=>toast(`${S.pet.name} grew into a ${after[1]}!`),900);
@@ -161,7 +162,30 @@ function rewardCard(rw,title='You earned'){
   for(const [k,n] of Object.entries(rw.items||{}))chips.push(`<span class="rwc">${ITEMS[k].e} ${ITEMS[k].n}${n>1?' ×'+n:''}</span>`);
   for(const c of rw.cosm||[])chips.push(`<span class="rwc ex">✨ ${esc(cosm(c).n)} (exclusive)</span>`);
   if(rw.xp)chips.push(`<span class="rwc">⭐ ${rw.xp} XP</span>`);
-  return `<div class="rw"><h3>${title}</h3><div class="rwl">${chips.join('')}</div><button class="btn sm" data-go="pet">Visit your pet →</button></div>`;
+  const f=rw.find,fp=f&&S.pets.find(p=>p.id===f.pid);
+  const find=f?`<div class="rfind"><span class="mini">${petSVG(fp||f)}</span><div><b>🌟 Rare find!</b><p>${esc(f.name||'A rare pet')} the <b>${esc(petKindName(f))}</b> followed you home${fp?' and is in your stable':''}.</p><small>${esc(f.variant?VARIANTS[f.variant].say:SPECIES[f.species].perk)}</small></div></div>`:'';
+  return `<div class="rw"><h3>${title}</h3><div class="rwl">${chips.join('')}</div>${find}<div class="acts"><button class="btn sm" data-go="pet">Visit your pet →</button>${f?'<button class="btn sm" data-stab="pets">See it in the stable</button>':''}</div></div>`;
+}
+// ---------- rare finds ----------
+// Every daily game has two rare finds: a themed variant of an existing species (looks only) and a species
+// found only there (a small perk in that game). One roll per finished game: 1.5%, or 5% for a great result.
+// You can't find one you already own, so once you have both, that game stops dropping them.
+const RARE_P=.015,RARE_GREAT_P=.05;
+const rareFinds=game=>[...Object.keys(SPECIES).filter(id=>SPECIES[id].rare===game).map(id=>({species:id})),...Object.keys(VARIANTS).filter(id=>VARIANTS[id].game===game).map(id=>({species:VARIANTS[id].sp,variant:id}))];
+const ownsFind=f=>S.pets.some(p=>f.variant?p.variant===f.variant:p.species===f.species&&!p.variant);
+const hasSpecies=id=>S.pets.some(p=>p.species===id);
+function rareRoll(rw,game,great){
+  const opts=rareFinds(game).filter(f=>!ownsFind(f));
+  if(opts.length&&Math.random()<(great?RARE_GREAT_P:RARE_P))rw.find=Object.assign({},opts[Math.floor(Math.random()*opts.length)]);
+  return rw;
+}
+const FIND_NAMES=['Lucky','Pip','Mochi','Nova','Pebble','Sprout','Comet','Biscuit','Twinkle','Maple','Ziggy','Clover','Echo','Pudding','Juniper','Sunny'];
+function adoptFind(f,name){
+  const p=newPet(name||FIND_NAMES[Math.floor(Math.random()*FIND_NAMES.length)],f.species);
+  if(f.variant)p.variant=f.variant;if(f.color)p.color=f.color;if(f.wild)p.wild=1;
+  f.pid=p.id;f.name=p.name;S.finds=S.finds||{};const key=f.variant||f.species;S.finds[key]=(S.finds[key]||0)+1;
+  if(!f.wild)setTimeout(()=>{toast(`🌟 Rare find! ${p.name} the ${petKindName(p)} joined your stable.`);confetti(160,'#ffd23f')},1600);
+  save();return p;
 }
 const GAMES=[];
 const doneToday=(k=dkey())=>GAMES.filter(g=>{const s=g.status(k);return s&&s.done});

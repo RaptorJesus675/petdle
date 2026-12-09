@@ -31,7 +31,7 @@ const legacyFor=p=>p.xp>=ADULT_XP?1+Math.floor((p.xp-ADULT_XP)/800):0;
 function retire(p){
   const n=legacyFor(p);if(!n)return 0;
   if(p.work)collect([p]);
-  S.hall=S.hall||[];S.hall.unshift({name:p.name,species:p.species,color:p.color,hat:p.hat,acc:p.acc,room:p.room,xp:p.xp,stars:n,when:dkey()});
+  S.hall=S.hall||[];S.hall.unshift({name:p.name,species:p.species,variant:p.variant||null,color:p.color,hat:p.hat,acc:p.acc,room:p.room,xp:p.xp,stars:n,when:dkey()});
   S.stars=(S.stars||0)+n;S.retired=(S.retired||0)+1;
   S.pets=S.pets.filter(x=>x!==p);
   if(S.active===p.id){const next=S.pets.find(x=>!x.trip)||S.pets[0];S.active=next?next.id:null;if(S.pet)S.pet.last=Date.now()}
@@ -80,7 +80,8 @@ const GOALS=[
   ['m_retire','Hall of Famer','Retire a pet',()=>[S.retired||0,1],{perk:'+1 expedition slot, forever'}],
   ['m_exp10','Globetrotter','Finish 10 expeditions',()=>[S.trips||0,10],{perk:'Expeditions bring back 25% more'}],
   ['m_dust1000','Stardust storm','Earn 1,000 Stardust all-time',()=>[Math.floor(S.dustTotal||0),1000],{perk:'+10% Stardust, forever'}],
-  ['m_species11','Zookeeper','Own all 11 species (ever)',()=>[Object.keys(S.seen||{}).length,Object.keys(SPECIES).length],{dust:300}],
+  ['m_species11','Zookeeper',`Own all ${Object.keys(SPECIES).filter(id=>!isRare(id)).length} pet store species (ever)`,()=>{const all=Object.keys(SPECIES).filter(id=>!isRare(id));return [all.filter(id=>(S.seen||{})[id]).length,all.length]},{dust:300}],
+  ['m_rare','Lucky find','Find a rare pet in a daily game or befriend a wild one',()=>[Object.keys(S.finds||{}).length?1:0,1],{dust:50}],
   ['m_streak30','Devoted','Play 30 days in a row',()=>[streak(),30],{cosm:'h_laurel'}],
 ];
 const goalDone=id=>!!(S.claimed&&S.claimed[id]);
@@ -126,5 +127,5 @@ function hallSection(){
   const ready=S.pets.filter(p=>legacyFor(p));
   return `<h3 class="sh">Hall of Fame <small class="cnt">⭐ ${S.stars||0} Legacy star${(S.stars||0)===1?'':'s'} · +${(S.stars||0)*5}% Stardust</small></h3>
   <p class="note">Retire an Adult pet and it moves into the Hall of Fame for good, wearing its favorite outfit. You earn ⭐ Legacy stars (1, plus 1 for every 800 XP past Adult). Each star gives +5% Stardust forever.${ready.length?'':' None of your pets is an Adult yet.'}</p>
-  ${H.length?`<div class="hall">${H.map(h=>`<div class="hof"><span class="mini big ${h.room}">${petSVG(h)}</span><b>${esc(h.name)}</b><small>${SPECIES[h.species].n} · ${stageLabel(h.xp)}</small><small>⭐ ${h.stars} · retired ${fmtDay(h.when)}</small></div>`).join('')}</div>`:'<p class="none">No legends yet.</p>'}`;
+  ${H.length?`<div class="hall">${H.map(h=>`<div class="hof"><span class="mini big ${h.room}">${petSVG(h)}</span><b>${esc(h.name)}</b><small>${esc(petKindName(h))}${h.variant?' 🌟':''} · ${stageLabel(h.xp)}</small><small>⭐ ${h.stars} · retired ${fmtDay(h.when)}</small></div>`).join('')}</div>`:'<p class="none">No legends yet.</p>'}`;
 }

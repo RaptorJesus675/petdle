@@ -17,10 +17,10 @@ const bubSq=(g,n)=>g===n?'🫧':Math.abs(g-n)/n<=.1?'🟩':Math.abs(g-n)/n<=.25?
 function bubReward(p){
   const rw={coins:5,xp:p>=300?30:20,items:p>=400?{bubble:1,shampoo:1}:p>=300?{shampoo:1,soap:1}:p>=150?{soap:2}:{soap:1}};
   if(p>=450&&!S.owned.h_duck)rw.cosm=['h_duck'];
-  return rw;
+  return rareRoll(rw,'bubbles',p>=300);
 }
 
-GAMES.push({id:'bubbles',name:'Bubble Count',icon:'🫧',blurb:'A tub of bubbles flashes up for a moment. How many were there? 5 tubs, same for everyone.',reward:'Soap & bath items',
+GAMES.push({id:'bubbles',name:'Bubble Count',icon:'🫧',blurb:'A tub of bubbles flashes up for a moment. How many were there? 5 tubs, same for everyone.',reward:'Soap & bath items',great:'scoring 300 or more',
   status(k){const d=gs('bubbles').days[k];return d&&d.done?{done:1,line:`${d.g.reduce((s,g,i)=>s+bubPts(g,d.n[i]),0)}/500 points`}:null},
   mount:mountBubbles});
 
@@ -46,7 +46,7 @@ function mountBubbles(el){
     const i=st.g.length;if(st.seen>i||gone)return;
     st.seen=i+1;G.days[k]=st;save();draw();
     $('tubSvg').innerHTML=svg(i);$('curtain').classList.add('open');tone(660,.08,'sine',.05);
-    await sleep(BUB_SHOW);if(gone)return;
+    await sleep(BUB_SHOW+(hasSpecies('puffer')?400:0));if(gone)return;
     $('curtain').classList.remove('open');tone(330,.08,'sine',.05);
     $('bIn').focus();
   }

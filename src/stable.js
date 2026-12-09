@@ -7,15 +7,15 @@ function viewStable(el,arg){
     box.innerHTML=`<p class="note">Your active pet lives in your room. Pets resting here are looked after, so their needs don’t drop.</p>
     <div class="slist">${S.pets.map(p=>{
       const sp=SPECIES[p.species],st=stageOf(p.xp),on=p.id===S.active,v=sellValue(p);
-      if(p.trip)return `<div class="sp"><span class="mini big">${petSVG(p)}</span><div class="spi"><b>${esc(p.name)}</b><small>${sp.n} (${sp.kind}) · ${stageLabel(p.xp)}</small><small>${DEST[p.trip.d].e} Away at ${DEST[p.trip.d].n}</small><div class="acts"><button class="btn sm" data-st="trips">See trip</button></div></div></div>`;
+      if(p.trip)return `<div class="sp"><span class="mini big">${petSVG(p)}</span><div class="spi"><b>${esc(p.name)}</b><small>${esc(petKindName(p))} (${sp.kind}) · ${stageLabel(p.xp)}</small><small>${DEST[p.trip.d].e} Away at ${DEST[p.trip.d].n}</small><div class="acts"><button class="btn sm" data-st="trips">See trip</button></div></div></div>`;
       const ls=legacyFor(p),canRetire=ls&&S.pets.length>1;
       const ret=!canRetire?'':confirmRetire===p.id?`<button class="btn sm gold" data-retire="${p.id}">Retire for ⭐ ${ls}? Tap to confirm</button><button class="btn sm" data-cancel="1">Not yet</button>`:`<button class="btn sm gold" data-askr="${p.id}">Retire · ⭐ ${ls}</button>`;
       const sell=on?'':confirmSell===p.id?`<button class="btn sm danger" data-sell="${p.id}">Sell for 🪙 ${v}? Tap to confirm</button><button class="btn sm" data-cancel="1">Keep</button>`:`<button class="btn sm" data-ask="${p.id}">Sell · 🪙 ${v}</button>`;
       return `<div class="sp ${on?'on':''}"><span class="mini big ${p.room}">${petSVG(p,{m:on?mood(p):80,asleep:on&&p.asleep})}</span>
-        <div class="spi"><b>${esc(p.name)}</b><small>${sp.n} (${sp.kind}) · ${stageLabel(p.xp)} · ${p.xp} XP</small><small>${on?'Active · mood '+Math.round(mood(p))+'%':'Resting in the stable'}${p.work?` · ${JOBS[p.species].e} working`:''}</small>
+        <div class="spi"><b>${esc(p.name)}${isFound(p)?' <span class="rtag">🌟 Rare</span>':p.wild?' <span class="rtag w">🌾 Wild</span>':''}</b><small>${esc(petKindName(p))} (${sp.kind}) · ${stageLabel(p.xp)} · ${p.xp} XP</small>${sp.rare?`<small class="perk">${esc(sp.perk)}</small>`:''}<small>${on?'Active · mood '+Math.round(mood(p))+'%':'Resting in the stable'}${p.work?` · ${JOBS[p.species].e} working`:''}</small>
         <div class="acts">${on?'<span class="tag">★ Active</span><button class="btn sm" data-go="pet">Visit</button>':`<button class="btn sm" data-use="${p.id}">Bring out</button>`}${sell}${ret}</div></div></div>`}).join('')}</div>
     <div class="acts"><button class="btn" data-shop="pets">Adopt more pets</button></div>
-    <p class="note">Selling returns half the adoption price plus 1 coin per 10 XP, and collects any Stardust it earned. Your active pet can’t be sold: bring out another first.</p>${hallSection()}`;
+    <p class="note">Selling returns half the adoption price plus 1 coin per 10 XP (rare and wild pets: 10 coins plus XP), and collects any Stardust it earned. Your active pet can’t be sold: bring out another first.</p>${hallSection()}`;
   }
   function render(){
     clearInterval(iv);iv=null;sim();

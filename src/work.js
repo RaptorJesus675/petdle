@@ -13,6 +13,15 @@ const JOBS={
   ghost:{n:'Spooky tour guide',e:'🕯️',lines:['Spooking tourists…','Floating through walls…','Telling ghost stories…'],drops:['cookie','boba']},
   dragon:{n:'Treasure keeper',e:'💎',lines:['Hoarding gems…','Polishing gold…','Counting coins twice…'],drops:[],mult:1.25},
   idol:{n:'Pop star',e:'🎤',lines:['Rehearsing a show…','Signing autographs…','Practising a dance…'],drops:['boba','guitar']},
+  tanuki:{n:'Shopkeeper',e:'🏮',lines:['Counting the till…','Haggling politely…','Polishing lucky coins…'],drops:['rice','cookie']},
+  owl:{n:'Librarian',e:'📚',lines:['Shelving books…','Shushing the crowd…','Reading by moonlight…'],drops:['puzzle','milk']},
+  mole:{n:'Tunnel digger',e:'⛏️',lines:['Digging a tunnel…','Finding buried treasure…','Sniffing the soil…'],drops:['carrot','ball']},
+  crab:{n:'Beachcomber',e:'🐚',lines:['Combing the shore…','Collecting shells…','Pinching seaweed…'],drops:['fish','sushi']},
+  sloth:{n:'Hammock tester',e:'🛌',lines:['Testing a hammock…','Still testing…','Thorough testing (asleep)…'],drops:['milk','boba']},
+  puffer:{n:'Bubble maker',e:'🫧',lines:['Blowing bubbles…','Puffing up proudly…','Testing the bath…'],drops:['bubble','soap']},
+  chameleon:{n:'Secret agent',e:'🕵️',lines:['Blending in…','Spying on snacks…','Hiding in plain sight…'],drops:['berry','apple']},
+  golem:{n:'Stonemason',e:'🧱',lines:['Stacking stones…','Building a wall…','Chiselling a statue…'],drops:[],mult:1.15},
+  moth:{n:'Lamplighter',e:'💡',lines:['Lighting lanterns…','Glowing softly…','Dancing round a lamp…'],drops:[],mult:1.2},
 };
 const STAGE_RATE={Baby:1,Kid:2,Teen:3,Adult:5};
 const UPG={

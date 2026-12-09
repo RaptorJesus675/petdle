@@ -13,11 +13,12 @@ function slotReward(R,newCount){
   // coins follow the roll's percentile, so adding badges never inflates payouts.
   // new-badge bonus is capped so the first few rolls of a big collection don't flood the shop
   const rw={coins:R.t[3]+3*Math.min(newCount,5),xp:20+(R.pct>=75?10:0)};
+  if(hasSpecies('tanuki'))rw.coins+=Math.min(8,2*R.hits.length); // Tanoo's perk
   if(R.pct>=97&&!S.owned.h_clover)rw.cosm=['h_clover'];
-  return rw;
+  return rareRoll(rw,'slots',R.pct>=90);
 }
 
-GAMES.push({id:'slots',name:'Odds On',icon:'🎰',blurb:'Pull the lever once. Rare number patterns pay out big.',reward:'Coins',
+GAMES.push({id:'slots',name:'Odds On',icon:'🎰',blurb:'Pull the lever once. Rare number patterns pay out big.',reward:'Coins',great:'a Great roll or better',
   status(k){const d=gs('slots').days[k];return d?{done:1,line:`${score(d.n).t[1]} · ${score(d.n).s}`}:null},
   mount:mountSlots});
 

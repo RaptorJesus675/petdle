@@ -19,7 +19,8 @@ const clawName=p=>p==='jp'?'Prize plushie hat (exclusive)':p.startsWith('c:')?`$
 // grip chance from how far off the slot's centre the claw dropped (0 = dead centre, 1 = slot edge)
 const clawGrip=(off,p)=>clamp((.92-.72*Math.pow(off,1.5))*(p==='jp'?.6:1),0,1);
 const clawAim=off=>off<.25?'Dead centre!':off<.55?'Good aim.':'Right on the edge…';
-function clawReward(p){
+const clawReward=p=>rareRoll(clawPrize(p),'claw',!!p);
+function clawPrize(p){
   if(!p)return {coins:10,xp:20,items:{ball:1}};
   const rw={coins:10,xp:30};
   if(p==='jp'){rw.cosm=['h_claw'];rw.items={plush:1}}
@@ -28,15 +29,16 @@ function clawReward(p){
   return rw;
 }
 
-GAMES.push({id:'claw',name:'Claw Crane',icon:'🕹️',blurb:`Your own prize machine each day. Time the drop: ${CLAW_DROPS} tries to grab something.`,reward:'Toys & cosmetics',
+GAMES.push({id:'claw',name:'Claw Crane',icon:'🕹️',blurb:`Your own prize machine each day. Time the drop: ${CLAW_DROPS} tries to grab something.`,reward:'Toys & cosmetics',great:'grabbing a prize',
   status(k){const d=gs('claw').days[k];return d&&d.done?{done:1,line:d.won?`Grabbed ${clawEmoji(d.won)}`:'Came up empty'}:null},
   mount:mountClaw});
 
 function mountClaw(el){
   const G=gs('claw'),k=dkey();
-  const st=G.days[k]||(G.days[k]={board:clawBoard(),d:[]});save();
+  const st=G.days[k]||(G.days[k]={board:clawBoard(),d:[],drops:CLAW_DROPS+(hasSpecies('crab')?1:0)});save();
+  const DR=st.drops||CLAW_DROPS; // Pinchy (crab) gives 1 extra drop
   const W=100/CLAW_SLOTS,ctr=i=>(i+.5)*W,quick=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  el.innerHTML=`<section class="cgame"><p class="gintro">The claw slides back and forth. Tap <b>Drop</b> when it’s right over a prize. Dead centre grips best; near the edge it often slips. You get <b>${CLAW_DROPS}</b> drops.</p>
+  el.innerHTML=`<section class="cgame"><p class="gintro">The claw slides back and forth. Tap <b>Drop</b> when it’s right over a prize. Dead centre grips best; near the edge it often slips. You get <b>${DR}</b> drops${DR>CLAW_DROPS?' (Pinchy lent a claw: +1)':''}.</p>
   <div class="crane" id="crane"><div class="rail"></div>
     <div class="claw" id="claw" style="left:50%"><i class="cable" id="cable"></i><span class="hand"><span class="held" id="held"></span><svg viewBox="0 0 40 30" aria-hidden="true"><rect x="14" y="0" width="12" height="8" rx="2" fill="#c9c3e0"/><path d="M16 8L6 26M24 8L34 26M20 8V28" stroke="#c9c3e0" stroke-width="4" stroke-linecap="round" fill="none"/></svg></span></div>
     <div class="pile">${st.board.map((p,i)=>`<span class="prize ${p==='jp'?'jp':''}" id="cp${i}" style="left:${ctr(i)}%" title="${esc(clawName(p))}">${clawEmoji(p)}</span>`).join('')}</div>
@@ -51,7 +53,7 @@ function mountClaw(el){
   function tick(t){if(gone)return;const dt=t0?Math.min(.05,(t-t0)/1000):0;t0=t;
     ph+=dt*(.42+.18*Math.sin(t/650));x=4+92*tri(ph);claw.style.left=x+'%';raf=requestAnimationFrame(tick)}
   const wait=ms=>sleep(quick?Math.min(ms,80):ms);
-  const left=()=>CLAW_DROPS-st.d.length;
+  const left=()=>DR-st.d.length;
   function btn(){const b=$('cDrop');b.style.display=st.done?'none':'';b.disabled=busy;b.textContent=busy?'…':`Drop (${left()} left)`}
   async function drop(){
     if(busy||st.done||gone)return;busy=true;cancelAnimationFrame(raf);btn();
@@ -77,7 +79,7 @@ function mountClaw(el){
     if(st.won)$('cp'+st.d[st.d.length-1].i).classList.add('taken');
     const slips=st.d.filter(d=>!d.ok).length;
     $('cEnd').innerHTML=`<div class="res show"><div class="tier"><h2>${st.won==='jp'?'JACKPOT!':st.won?'Got it!':'So close…'}</h2></div>
-      <p class="pct">${st.won?`You grabbed the <b>${esc(clawName(st.won))}</b>${slips?` after ${slips} slip`:' on the first try'}.`:'Both drops slipped. Here’s a consolation ball.'}</p>${rewardCard(st.rw)}
+      <p class="pct">${st.won?`You grabbed the <b>${esc(clawName(st.won))}</b>${slips?` after ${slips} slip`:' on the first try'}.`:'Every drop slipped. Here’s a consolation ball.'}</p>${rewardCard(st.rw)}
       <div class="acts"><button class="btn" id="cShare">Copy result</button></div><p class="note">The machine restocks in ${untilMidnight()}.</p></div>`;
     $('cShare').onclick=()=>copyText(`Petdle · Claw Crane · ${fmtDay(k)}\n${st.d.map(d=>d.ok?clawEmoji(st.board[d.i]):'💨').join('')} ${st.won?`${clawEmoji(st.won)} grabbed${slips?` (slipped ${slips}×)`:' first try'}`:'came up empty'}`,$('cShare'));
   }

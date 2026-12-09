@@ -61,7 +61,7 @@ function viewPet(el){
   function render(){
     const P=S.pet,st=stageOf(S.xp),nx=STAGES[STAGES.indexOf(st)+1];
     $('pName').textContent=P.name;
-    $('pLvl').textContent=`${SPECIES[P.species].kind} · ${stageLabel(S.xp)} · ${S.xp} XP`+(nx?` · ${nx[0]-S.xp} to ${nx[1]}`:` · ${ADULT_XP+adultLv(S.xp)*ADULT_STEP-S.xp} to Lv ${adultLv(S.xp)+1}`);
+    $('pLvl').textContent=`${P.variant?petKindName(P)+' 🌟':SPECIES[P.species].kind} · ${stageLabel(S.xp)} · ${S.xp} XP`+(nx?` · ${nx[0]-S.xp} to ${nx[1]}`:` · ${ADULT_XP+adultLv(S.xp)*ADULT_STEP-S.xp} to Lv ${adultLv(S.xp)+1}`);
     $('xpI').style.width=(nx?(S.xp-st[0])/(nx[0]-st[0])*100:100)+'%';
     const stage=$('stage');stage.className=`stage ${P.room} ${P.asleep?'asleep':''}`;
     $('petWrap').style.setProperty('--sc',st[2]);

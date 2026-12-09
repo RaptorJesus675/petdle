@@ -26,7 +26,7 @@ function viewShop(el){
         const have=S.pets.filter(p=>p.species===id).length;
         const act=adopting===id?`<form class="adopt" data-adopt="${id}"><input maxlength="14" placeholder="Name" aria-label="Name your new ${sp.n}" required autocomplete="off"><button class="buy">Adopt</button></form>`
           :`<button class="buy" data-pick="${id}" ${S.coins<sp.price?'disabled':''}>🪙 ${sp.price}</button>`;
-        return `<div class="si pet"><span class="mini big">${petSVG({species:id})}</span><b>${sp.n}</b><small class="kind">${sp.kind}${have?` · you have ${have}`:''}</small><small>${sp.perk}</small>${act}</div>`}).join('')}</div>`;
+        return `<div class="si pet"><span class="mini big">${petSVG({species:id})}</span><b>${sp.n}</b><small class="kind">${sp.kind}${have?` · you have ${have}`:''}</small><small>${sp.perk}</small>${act}</div>`}).join('')}</div>`+rareShelf();
     }
     el.innerHTML=`<section class="shop"><div class="shophead"><h2>Shop</h2><span class="chip">🪙 <b>${S.coins}</b></span></div>${tabs}${body}<p class="note">Earn coins in Odds On and as a bonus in the other games.</p></section>`;
     const f=el.querySelector('.adopt input');if(f)f.focus();
@@ -48,4 +48,15 @@ function viewShop(el){
     chord([523,659,784,1047]);confetti(100,sp.c);toast(`Welcome, ${p.name}! Find them in your stable.`);render();updateChrome();
   };
   render();
+}
+
+// Pet store shelf of rare finds: not for sale, just shows where each one is found. Unfound ones are silhouettes.
+function rareShelf(){
+  const seen=S.finds||{},tot=GAMES.reduce((a,g)=>a+rareFinds(g.id).length,0),got=GAMES.reduce((a,g)=>a+rareFinds(g.id).filter(f=>seen[f.variant||f.species]).length,0);
+  return `<h3 class="sh">Rare finds <small class="cnt">${got}/${tot} found</small></h3>
+  <p class="note">Not for sale. Every daily game hides two: a 🌟 variant with a look nobody else can get, and a species found only there that helps you in that game. Finishing a game gives a ${Math.round(RARE_P*1000)/10}% chance (${RARE_GREAT_P*100}% for a great result). Wild Friends ones show up in the meadow instead.</p>
+  <div class="sgrid pets rare">${GAMES.map(g=>rareFinds(g.id).map(f=>{
+    const key=f.variant||f.species,ever=seen[key],own=ownsFind(f),sp=SPECIES[f.species];
+    const how=g.id==='wild'?`Sometimes wanders into ${g.icon} ${g.name}`:`${g.icon} ${g.name} · best odds for ${g.great}`;
+    return `<div class="si pet ${ever?'':'unk'}"><span class="mini big">${petSVG(f)}</span><b>${esc(petKindName(f))}</b><small class="kind">${f.variant?'🌟 Variant':'Rare species'} · ${sp.kind}</small><small>${esc(f.variant?VARIANTS[f.variant].say:sp.perk)}</small><small>${how}</small>${own?'<span class="owned">In your stable</span>':ever?'<span class="owned">Found before</span>':'<span class="lock">🔒 Not found yet</span>'}</div>`}).join('')).join('')}</div>`;
 }

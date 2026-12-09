@@ -55,10 +55,12 @@ const feet=c=>[78,122].map(x=>`<ellipse cx="${x}" cy="168" rx="15" ry="8" fill="
 const mirror=svg=>`${svg}<g transform="translate(200 0) scale(-1 1)">${svg}</g>`;
 const mouthPath=(m,asleep)=>asleep?'M95 130Q100 133 105 130':m>70?'M86 126Q100 142 114 126':m>45?'M90 130Q100 136 110 130':m>22?'M90 133H110':'M88 138Q100 126 112 138';
 // eyes + mouth + cheeks. o: ex (eye x pair), ey, r, my (mouth y shift), noEyes, noCheeks
-function face({m,asleep},o={}){
+function face({m,asleep,eye},o={}){
   const [x1,x2]=o.ex||[80,120],y=o.ey||108,r=o.r||8;
+  // eye = iris colour (rare variants): coloured eye with a dark pupil
+  const ball=x=>eye?`<circle cx="${x}" cy="${y}" r="${r}" fill="${eye}"/><circle cx="${x}" cy="${y}" r="${r*.55}" fill="#1d1631"/>`:`<circle cx="${x}" cy="${y}" r="${r}" fill="#1d1631"/>`;
   const eyes=o.noEyes?'':asleep?`<path d="M${x1-8} ${y+2}Q${x1} ${y+8} ${x1+8} ${y+2}M${x2-8} ${y+2}Q${x2} ${y+8} ${x2+8} ${y+2}" stroke="#1d1631" stroke-width="4" fill="none" stroke-linecap="round"/>`
-    :`<g class="eyes"><circle cx="${x1}" cy="${y}" r="${r}" fill="#1d1631"/><circle cx="${x2}" cy="${y}" r="${r}" fill="#1d1631"/><circle cx="${x1+3}" cy="${y-3}" r="${r*.38}" fill="#fff"/><circle cx="${x2+3}" cy="${y-3}" r="${r*.38}" fill="#fff"/></g>`;
+    :`<g class="eyes">${ball(x1)}${ball(x2)}<circle cx="${x1+3}" cy="${y-3}" r="${r*.38}" fill="#fff"/><circle cx="${x2+3}" cy="${y-3}" r="${r*.38}" fill="#fff"/></g>`;
   const cheeks=o.noCheeks?'':`<ellipse cx="66" cy="124" rx="9" ry="5" fill="#ff3d7f" opacity=".35"/><ellipse cx="134" cy="124" rx="9" ry="5" fill="#ff3d7f" opacity=".35"/>`;
   return cheeks+eyes+`<path d="${mouthPath(m,asleep)}" transform="translate(0 ${o.my||0})" stroke="#1d1631" stroke-width="4" fill="none" stroke-linecap="round"/>`;
 }
@@ -80,7 +82,7 @@ const SPECIES={
   fuzzy:{n:'Fuzzy',kind:'Monster',price:200,c:'#a77bff',perk:'Hardy little monster: every need drops 15% slower.',rates:{full:.85,fun:.85,clean:.85,energy:.85},
     draw:(c,st)=>`<path d="M90 78L100 34L110 78Z" fill="#ffe9a8" stroke="#0002" stroke-width="2"/>${feet(c)}${bodyP(c)}${[[70,92,7],[136,104,9],[60,140,6],[140,146,7]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#000" opacity=".14"/>`).join('')}${belly}${face(st)}${st.asleep?'':'<path d="M89 130L92 139L95 131ZM105 131L108 139L111 130Z" fill="#fff"/>'}`},
   peepers:{n:'Peepers',kind:'Monster',price:220,c:'#ff8fb8',perk:'Wide awake: energy drains half as fast.',rates:{energy:.5},
-    draw:(c,st)=>`${mirror(`<path d="M84 72L72 38" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="72" cy="36" r="7" fill="#ffd23f"/>`)}${feet(c)}${bodyP(c)}${belly}${st.asleep?'<path d="M84 106Q100 118 116 106" stroke="#1d1631" stroke-width="4" fill="none" stroke-linecap="round"/>':'<g class="eyes"><circle cx="100" cy="104" r="23" fill="#fff" stroke="#0002" stroke-width="2"/><circle cx="100" cy="106" r="13" fill="#2f80ff"/><circle cx="100" cy="106" r="7" fill="#1d1631"/><circle cx="105" cy="100" r="4" fill="#fff"/></g>'}${face(st,{noEyes:1,my:6})}`},
+    draw:(c,st)=>`${mirror(`<path d="M84 72L72 38" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="72" cy="36" r="7" fill="#ffd23f"/>`)}${feet(c)}${bodyP(c)}${belly}${st.asleep?'<path d="M84 106Q100 118 116 106" stroke="#1d1631" stroke-width="4" fill="none" stroke-linecap="round"/>':`<g class="eyes"><circle cx="100" cy="104" r="23" fill="#fff" stroke="#0002" stroke-width="2"/><circle cx="100" cy="106" r="13" fill="${st.eye||'#2f80ff'}"/><circle cx="100" cy="106" r="7" fill="#1d1631"/><circle cx="105" cy="100" r="4" fill="#fff"/></g>`}${face(st,{noEyes:1,my:6})}`},
   ghost:{n:'Boo',kind:'Ghost',price:260,c:'#eef0ff',perk:'Barely eats and never poops.',rates:{full:.6,poop:0},
     draw:(c,st)=>`${bodyP(c,'M100 60C142 60 160 92 160 124V172L146 160L132 172L116 160L100 172L84 160L68 172L54 160L40 172V124C40 92 58 60 100 60Z')}${face(st)}${mirror('<path d="M42 128Q26 132 30 116" stroke="#0002" stroke-width="3" fill="none"/>')}`},
   dragon:{n:'Dragonet',kind:'Dragon',price:400,c:'#ff7043',perk:'Grows fast: earns 50% more XP. Always hungry.',rates:{full:1.5},xp:1.5,
@@ -88,19 +90,81 @@ const SPECIES={
   idol:{n:'Idol',kind:'Anime',price:500,c:'#ff8fb8',perk:'A cheerful anime-style pal. Loves to play, so fun drops a bit faster.',rates:{fun:1.2},
     draw:(c,st)=>{const skin='#ffe3d1';
       const eyes=st.asleep?'<path d="M74 114Q84 120 94 114M106 114Q116 120 126 114" stroke="#1d1631" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
-        :`<g class="eyes">${[84,116].map(x=>`<ellipse cx="${x}" cy="112" rx="8" ry="11" fill="#1d1631"/><ellipse cx="${x}" cy="114" rx="6" ry="8" fill="#9b5cff"/><circle cx="${x-2}" cy="108" r="3.2" fill="#fff"/><circle cx="${x+3}" cy="118" r="1.6" fill="#fff"/>`).join('')}<path d="M73 101Q84 95 95 101M105 101Q116 95 127 101" stroke="#1d1631" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+        :`<g class="eyes">${[84,116].map(x=>`<ellipse cx="${x}" cy="112" rx="8" ry="11" fill="#1d1631"/><ellipse cx="${x}" cy="114" rx="6" ry="8" fill="${st.eye||'#9b5cff'}"/><circle cx="${x-2}" cy="108" r="3.2" fill="#fff"/><circle cx="${x+3}" cy="118" r="1.6" fill="#fff"/>`).join('')}<path d="M73 101Q84 95 95 101M105 101Q116 95 127 101" stroke="#1d1631" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
       const mp=st.asleep?'M97 134Q100 136 103 134':st.m>70?'M93 132Q100 140 107 132':st.m>45?'M95 134Q100 137 105 134':st.m>22?'M95 135H105':'M94 138Q100 132 106 138';
       return `<path d="M100 44C148 44 164 84 162 122C160 152 154 170 150 178H50C46 170 40 152 38 122C36 84 52 44 100 44Z" fill="${c}"/>
 <path d="M54 178C56 160 76 150 100 150C124 150 144 160 146 178Z" fill="#2b2250"/><path d="M88 150L100 166L112 150Z" fill="#fff"/><path d="M95 158L100 165L105 158L100 154Z" fill="#ff3d7f"/>
 <rect x="92" y="136" width="16" height="18" fill="${skin}"/><ellipse cx="100" cy="110" rx="36" ry="38" fill="${skin}"/>
 <path d="M62 106C58 70 78 54 100 54C122 54 142 70 138 106C132 92 124 84 116 80L110 94L102 78L92 94L86 80C76 84 66 94 62 106Z" fill="${c}"/>
 <ellipse cx="74" cy="126" rx="7" ry="4" fill="#ff3d7f" opacity=".3"/><ellipse cx="126" cy="126" rx="7" ry="4" fill="#ff3d7f" opacity=".3"/>${eyes}<path d="${mp}" stroke="#1d1631" stroke-width="3" fill="none" stroke-linecap="round"/>`}},
+  // ---- rare species: never sold, found only through one daily game (rare = that game's id). Each helps in its game. ----
+  tanuki:{n:'Tanoo',kind:'Tanuki',price:0,rare:'slots',c:'#a98467',perk:'Odds On: your daily roll pays +2 coins per badge it hits (up to +8).',rates:{fun:.9},
+    draw:(c,st)=>`<g transform="rotate(-28 166 128)"><ellipse cx="166" cy="128" rx="15" ry="30" fill="${c}" stroke="#0002" stroke-width="2"/><path d="M152 118H180M152 134H180" stroke="#4a3426" stroke-width="6" opacity=".7"/></g>${mirror(`<circle cx="66" cy="78" r="15" fill="${c}" stroke="#0002" stroke-width="2"/><circle cx="66" cy="78" r="7" fill="#4a3426"/>`)}${feet(c)}${bodyP(c)}${belly}${mirror('<ellipse cx="80" cy="109" rx="18" ry="12" fill="#4a3426" opacity=".75" transform="rotate(-14 80 109)"/>')}<ellipse cx="100" cy="127" rx="18" ry="11" fill="#fff" opacity=".5"/>${face(st,{r:7,my:4})}<ellipse cx="100" cy="121" rx="6" ry="4.5" fill="#1d1631"/><g transform="translate(100 72) rotate(-20)"><path d="M0-14Q12-4 0 12Q-12-4 0-14Z" fill="#6cc04a" stroke="#2e9d4f" stroke-width="1.5"/><path d="M0-12V10" stroke="#2e9d4f" stroke-width="2"/></g>`},
+  owl:{n:'Hoot',kind:'Owl',price:0,rare:'word',c:'#8d6e63',perk:'Snackword: after your 3rd miss, Hoot hoots one letter that’s in the word.',rates:{energy:.8},
+    draw:(c,st)=>`${[78,122].map(x=>`<path d="M${x-10} 170h20M${x-6} 164l-4 8M${x+6} 164l4 8" stroke="#ff9f43" stroke-width="5" stroke-linecap="round"/>`).join('')}${mirror(`<path d="M68 84L58 50L90 72Z" fill="${c}" stroke="#0002" stroke-width="2"/>`)}${bodyP(c)}${mirror(`<path d="M42 116Q28 150 62 166Q50 140 56 114Z" fill="${c}" stroke="#0002" stroke-width="2"/>${shade('M42 116Q28 150 62 166Q50 140 56 114Z',.2)}`)}<ellipse cx="100" cy="148" rx="30" ry="19" fill="#fff" opacity=".35"/><path d="M88 142l4 4 4-4M104 142l4 4 4-4M96 154l4 4 4-4" stroke="#0003" stroke-width="2.5" fill="none"/>${mirror('<circle cx="80" cy="106" r="17" fill="#fff6e0" stroke="#0002" stroke-width="2"/>')}${face(st,{my:10,noCheeks:1})}<path d="M93 117L100 130L107 117Z" fill="#ffb02e" stroke="#0002" stroke-width="1.5"/>`},
+  mole:{n:'Digby',kind:'Mole',price:0,rare:'fetch',c:'#6d5a73',perk:'Fetch: Digby digs with you, so you get 1 extra dig.',rates:{clean:1.15},
+    draw:(c,st)=>`${feet('#ffb3c7')}${bodyP(c)}${belly}${face(st,{r:5,ey:104,my:12})}<g transform="translate(100 121)">${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cy="-7" rx="3" ry="5.5" fill="#ff8fb8" transform="rotate(${a})"/>`).join('')}<circle r="5" fill="#ff6f9f"/></g>${mirror('<g transform="translate(50 142) rotate(-25)"><ellipse rx="15" ry="11" fill="#ffb3c7" stroke="#0002" stroke-width="2"/><path d="M-13-5l-9-4M-14 1h-10M-12 7l-9 4" stroke="#ffb3c7" stroke-width="4.5" stroke-linecap="round"/></g>')}`},
+  crab:{n:'Pinchy',kind:'Crab',price:0,rare:'claw',c:'#ff6b5a',perk:'Claw Crane: Pinchy lends a claw, so you get 1 extra drop.',bath:10,
+    draw:(c,st)=>`${mirror(`<path d="M46 146L18 154M48 156L22 170M54 164L36 180" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M46 124Q22 104 30 76" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/><g transform="translate(30 64) rotate(-18)"><path d="M0 12C-18 10-20-14-4-20L0-6L7-22C20-14 16 10 0 12Z" fill="${c}" stroke="#0002" stroke-width="2"/></g><path d="M86 100V82" stroke="${c}" stroke-width="7" stroke-linecap="round"/><circle cx="86" cy="78" r="12" fill="#fff" stroke="#0002" stroke-width="2"/>`)}${bodyP(c,'M100 94C150 94 170 118 168 140C166 162 140 172 100 172C60 172 34 162 32 140C30 118 50 94 100 94Z')}<ellipse cx="100" cy="150" rx="38" ry="14" fill="#fff" opacity=".25"/>${face(st,{ex:[86,114],ey:78,r:6,my:4})}`},
+  sloth:{n:'Snoozle',kind:'Sloth',price:0,rare:'nap',c:'#b59a7a',perk:'Nap Timer: Snoozle knows naps, so rewards count you 0.5s closer.',rates:{energy:.7,full:.85},
+    draw:(c,st)=>`${feet(c)}${bodyP(c)}${belly}<ellipse cx="100" cy="114" rx="40" ry="30" fill="#f3e3c8"/>${mirror('<path d="M64 106Q76 96 94 108Q88 122 72 118Z" fill="#5a4636" opacity=".85"/>')}${face(st,{r:6,ey:109,my:2})}<ellipse cx="100" cy="121" rx="6" ry="4" fill="#3d2b1f"/>${mirror(`<path d="M44 118Q30 150 66 158" stroke="${c}" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M64 150l8 10M68 146l10 8" stroke="#f3e3c8" stroke-width="3.5" stroke-linecap="round"/>`)}`},
+  puffer:{n:'Puffle',kind:'Fish',price:0,rare:'bubbles',c:'#ffd166',perk:'Bubble Count: Puffle holds the curtain, so tubs stay open 0.4s longer.',bath:15,rates:{clean:.8},
+    draw:(c,st)=>`${Array.from({length:16},(_,i)=>{const a=i/16*Math.PI*2,x=100+Math.cos(a)*60,y=118+Math.sin(a)*54,x2=100+Math.cos(a)*72,y2=118+Math.sin(a)*66,p=.12;return `<path d="M${(100+Math.cos(a-p)*58).toFixed(1)} ${(118+Math.sin(a-p)*52).toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}L${(100+Math.cos(a+p)*58).toFixed(1)} ${(118+Math.sin(a+p)*52).toFixed(1)}Z" fill="#ff9f1c"/>`}).join('')}<path d="M88 66Q100 42 112 66Z" fill="#ff9f1c"/>${bodyP(c,'M100 64C134 64 160 90 160 120C160 152 134 172 100 172C66 172 40 152 40 120C40 90 66 64 100 64Z')}${[[70,90],[132,92],[58,138],[142,140],[100,78]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#000" opacity=".15"/>`).join('')}<ellipse cx="100" cy="148" rx="34" ry="18" fill="#fff" opacity=".4"/>${mirror('<path d="M42 124Q22 110 24 138Q34 142 44 134Z" fill="#ff9f1c"/>')}${face(st)}<circle cx="168" cy="58" r="6" fill="none" stroke="#9fd8ff" stroke-width="2.5"/><circle cx="178" cy="40" r="4" fill="none" stroke="#9fd8ff" stroke-width="2"/>`},
+  chameleon:{n:'Peekaleon',kind:'Lizard',price:0,rare:'seek',c:'#4cc9a0',perk:'Hide & Seek: Peekaleon slows the hiding, so treats stay out a little longer.',rates:{fun:.85},
+    draw:(c,st)=>`<path d="M148 156Q192 162 188 128Q184 106 166 114Q152 122 162 134Q170 140 174 130" stroke="${c}" stroke-width="11" fill="none" stroke-linecap="round"/>${feet(c)}<path d="M66 82Q100 34 134 82Q100 66 66 82Z" fill="${c}" stroke="#0002" stroke-width="2"/>${bodyP(c)}<path d="M54 128Q100 144 146 128M60 146Q100 160 140 146" stroke="#fff" opacity=".35" stroke-width="6" fill="none"/>${mirror(`<circle cx="80" cy="106" r="17" fill="${c}" stroke="#0002" stroke-width="2"/><circle cx="80" cy="106" r="17" fill="#000" opacity=".1"/>`)}${face(st,{r:7,my:6})}`},
+  golem:{n:'Pebblet',kind:'Golem',price:0,rare:'rumble',c:'#9e9e9e',perk:'Pet Rumble: every champion learns Rock Wall, which blocks one hit completely.',rates:{full:.8,clean:1.2},
+    draw:(c,st)=>{const B='M64 74L100 62L138 72L160 112L154 160L112 172L70 170L42 150L40 106Z';return `${[[70,166],[130,166]].map(([x,y])=>`<rect x="${x-14}" y="${y-6}" width="28" height="14" rx="4" fill="${c}"/><rect x="${x-14}" y="${y-6}" width="28" height="14" rx="4" fill="#000" opacity=".2"/>`).join('')}${bodyP(c,B)}${mirror(`<path d="M26 120L46 112L56 132L44 148L26 140Z" fill="${c}" stroke="#0002" stroke-width="2"/>${shade('M26 120L46 112L56 132L44 148L26 140Z',.15)}`)}<path d="M84 66Q90 50 100 62Q108 48 120 68Z" fill="#6cc04a"/><path d="M128 86L118 100L128 110M66 136L80 148" stroke="#0003" stroke-width="3" fill="none"/><path d="M100 142l9 9-9 9-9-9z" fill="#2ee6c5" stroke="#fff8" stroke-width="2"/>${face(st)}`}},
+  moth:{n:'Lumoth',kind:'Moth',price:0,rare:'wild',c:'#c9b6ff',perk:'Wild Friends: Lumoth’s glow calms wild pets, so the heart zone is 30% wider.',rates:{energy:.85},
+    draw:(c,st)=>`${mirror(`<path d="M62 110Q8 56 12 110Q14 142 58 134Z" fill="${c}" stroke="#0002" stroke-width="2"/><path d="M60 138Q20 148 28 174Q48 180 66 150Z" fill="${c}" stroke="#0002" stroke-width="2"/>${shade('M60 138Q20 148 28 174Q48 180 66 150Z',.12)}<circle cx="34" cy="106" r="10" fill="#fff59d"/><circle cx="34" cy="106" r="4.5" fill="#7e57c2"/><path d="M90 70Q78 42 62 34" stroke="#5e4b8b" stroke-width="3" fill="none"/><ellipse cx="64" cy="38" rx="7" ry="14" fill="#fff3c4" transform="rotate(-50 64 38)"/>`)}${feet(c)}${bodyP(c)}${belly}<path d="M58 148Q70 136 80 150Q90 136 100 150Q110 136 120 150Q130 136 142 148Q122 170 100 168Q78 170 58 148Z" fill="#fff" opacity=".8"/>${face(st)}`},
 };
 const STARTERS=['blob','cat','dog'];
+const isRare=id=>!!(SPECIES[id]&&SPECIES[id].rare);
 
-// look = {species, color, hat, acc}
+// ---- rare variants: a game-themed look for an existing species. Only found in that game. ----
+// tile = pattern drawn over the pet's colour (20x20 repeat), aura = glow behind, eye = iris colour, fx = sparkles drawn on top
+const twinkle=(x,y,s,c)=>`<path class="vtw" d="M${x} ${y-s}Q${x} ${y} ${x+s} ${y}Q${x} ${y} ${x} ${y+s}Q${x} ${y} ${x-s} ${y}Q${x} ${y} ${x} ${y-s}Z" fill="${c}"/>`;
+const two=f=>f(5,5)+f(15,15);
+const VARIANTS={
+  v_lucky:{n:'Lucky Kitty',sp:'cat',game:'slots',eye:'#2e9d4f',aura:'#ffd23f',say:'Clover coat, golden glow and emerald eyes',
+    tile:two((x,y)=>`<g fill="#2e9d4f" opacity=".42"><circle cx="${x}" cy="${y-2}" r="2.2"/><circle cx="${x}" cy="${y+2}" r="2.2"/><circle cx="${x-2}" cy="${y}" r="2.2"/><circle cx="${x+2}" cy="${y}" r="2.2"/></g>`),
+    fx:twinkle(30,60,9,'#ffd23f')+twinkle(172,84,7,'#ffd23f')+twinkle(160,30,5,'#fff')+twinkle(22,150,6,'#ffd23f')},
+  v_story:{n:'Storybook Bunny',sp:'bunny',game:'word',eye:'#7e57c2',aura:'#b388ff',say:'Letter-print fur, floating letters and violet eyes',
+    tile:two((x,y)=>`<text x="${x}" y="${y+3}" font-size="8" font-family="Georgia,serif" font-weight="700" text-anchor="middle" fill="#7e57c2" opacity=".4">${x<10?'a':'z'}</text>`),
+    fx:[[26,70,'A',-12],[172,96,'Z',10],[160,40,'?',8]].map(([x,y,t,r])=>`<g class="vtw" transform="translate(${x} ${y}) rotate(${r})"><rect x="-10" y="-10" width="20" height="20" rx="4" fill="#fff" stroke="#7e57c2" stroke-width="2"/><text y="6" font-size="15" font-weight="700" font-family="Georgia,serif" text-anchor="middle" fill="#7e57c2">${t}</text></g>`).join('')},
+  v_bone:{n:'Bonepatch Pup',sp:'dog',game:'fetch',eye:'#ff9f1c',aura:'#ffcf87',say:'Bone-print coat, a trail of paw prints and amber eyes',
+    tile:two((x,y)=>`<g fill="#fff" opacity=".55" transform="rotate(-30 ${x} ${y})"><rect x="${x-3.5}" y="${y-1}" width="7" height="2" rx="1"/><circle cx="${x-3.5}" cy="${y-1.3}" r="1.5"/><circle cx="${x-3.5}" cy="${y+1.3}" r="1.5"/><circle cx="${x+3.5}" cy="${y-1.3}" r="1.5"/><circle cx="${x+3.5}" cy="${y+1.3}" r="1.5"/></g>`),
+    fx:[[18,188,-20],[40,178,-10],[166,186,15],[188,174,25]].map(([x,y,r])=>`<g transform="translate(${x} ${y}) rotate(${r})" fill="#8d5a3b" opacity=".55"><ellipse rx="5" ry="4"/><circle cx="-5" cy="-6" r="2"/><circle cx="0" cy="-8" r="2"/><circle cx="5" cy="-6" r="2"/></g>`).join('')},
+  v_plush:{n:'Plushie Cub',sp:'bear',game:'claw',eye:'#ff3d7f',aura:'#ff8fb8',say:'Stitched patchwork fur, a heart patch and button-pink eyes',
+    tile:`<path d="M0 10H20M10 0V20" stroke="#fff" stroke-width="1.2" stroke-dasharray="2 2" opacity=".5"/><rect x="11.5" y="11.5" width="7" height="7" fill="#ff8fb8" opacity=".35"/>`,
+    fx:'<path d="M132 146C124 138 118 148 132 158C146 148 140 138 132 146Z" fill="#ff3d7f" stroke="#fff" stroke-width="2" stroke-dasharray="3 2"/><path d="M100 70V168" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" opacity=".55"/>'+twinkle(30,64,7,'#ff8fb8')+twinkle(174,70,6,'#fff')},
+  v_starlit:{n:'Starlit Blobby',sp:'blob',game:'nap',eye:'#6cb8ff',aura:'#7c6cff',say:'A starry-night coat, a moon halo and sky-blue eyes',
+    tile:two((x,y)=>`<path d="M${x} ${y-3}l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="#fff" opacity=".7"/>`)+'<rect width="20" height="20" fill="#1a1050" opacity=".25"/>',
+    fx:'<path d="M168 30A16 16 0 1 0 168 62A12 12 0 1 1 168 30Z" fill="#ffe58a"/>'+twinkle(30,50,6,'#fff')+twinkle(22,120,5,'#ffe58a')+'<text class="vtw" x="150" y="96" font-size="16" font-weight="700" fill="#b3a8ff">z</text>'},
+  v_bubbly:{n:'Bubbly Froggy',sp:'frog',game:'bubbles',eye:'#00bcd4',aura:'#9fd8ff',say:'Bubble-ring skin, rising bubbles and aqua eyes',
+    tile:two((x,y)=>`<circle cx="${x}" cy="${y}" r="3.2" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="1" opacity=".75"/>`),
+    fx:[[24,80,8],[34,54,5],[176,66,9],[166,36,5],[180,130,6]].map(([x,y,r])=>`<g class="vtw"><circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff55" stroke="#9fd8ff" stroke-width="2"/><circle cx="${x-r*.35}" cy="${y-r*.35}" r="${r*.25}" fill="#fff"/></g>`).join('')},
+  v_mossy:{n:'Mossy Fuzzy',sp:'fuzzy',game:'seek',eye:'#8bc34a',aura:'#8bc34a',say:'Leaf-camo fur, drifting leaves and moss-green eyes',
+    tile:two((x,y)=>`<path d="M${x-4} ${y+3}Q${x-3} ${y-4} ${x+4} ${y-3}Q${x+3} ${y+4} ${x-4} ${y+3}Z" fill="#2e7d32" opacity=".4"/>`),
+    fx:[[26,62,-30,'#6cc04a'],[176,90,40,'#2e9d4f'],[160,34,10,'#8bc34a']].map(([x,y,r,c])=>`<path class="vtw" transform="translate(${x} ${y}) rotate(${r})" d="M-9 5Q-7-8 9-6Q7 8-9 5Z" fill="${c}"/>`).join('')},
+  v_blaze:{n:'Blaze Dragonet',sp:'dragon',game:'rumble',eye:'#ff3d00',aura:'#ff6a3d',say:'Flame-striped scales, a fiery aura and ember eyes',
+    tile:two((x,y)=>`<path d="M${x-4} ${y+4}Q${x-3} ${y-1} ${x} ${y-5}Q${x+1} ${y} ${x+4} ${y+4}Z" fill="#ffd23f" opacity=".45"/>`),
+    fx:[[28,70,'#ffd23f'],[174,60,'#ff8a00'],[20,130,'#ff6a3d'],[184,110,'#ffd23f']].map(([x,y,c])=>`<circle class="vtw" cx="${x}" cy="${y}" r="3.5" fill="${c}"/>`).join('')},
+  v_aurora:{n:'Aurora Boo',sp:'ghost',game:'wild',eye:'#2ee6c5',aura:'#2ee6c5',say:'Shimmering northern-lights body and glowing teal eyes',
+    tile:'<path d="M0 6Q5 2 10 6T20 6" stroke="#2ee6c5" stroke-width="3" fill="none" opacity=".45"/><path d="M0 14Q5 10 10 14T20 14" stroke="#c77dff" stroke-width="3" fill="none" opacity=".4"/>',
+    fx:twinkle(28,58,7,'#2ee6c5')+twinkle(176,74,6,'#c77dff')+twinkle(164,30,5,'#fff')+twinkle(24,140,5,'#c77dff')},
+};
+// name of what a pet is, e.g. "Lucky Kitty" or "Kitty"
+const petKindName=p=>p.variant&&VARIANTS[p.variant]?VARIANTS[p.variant].n:SPECIES[p.species].n;
+const isFound=p=>!!(p.variant||isRare(p.species));
+
+// look = {species, color, hat, acc, variant}
 function petSVG(look,{m=80,asleep=false}={}){
-  const sp=SPECIES[look.species]||SPECIES.blob,cc=cosm(look.color),c=(cc&&cc.v)||sp.c;
-  return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="178" rx="54" ry="7" fill="#000" opacity=".15"/>${sp.draw(c,{m,asleep})}${ACCS[look.acc]||''}${HATS[look.hat]||''}</svg>`;
+  const sp=SPECIES[look.species]||SPECIES.blob,cc=cosm(look.color),c=(cc&&cc.v)||sp.c,V=VARIANTS[look.variant];
+  const top=`${ACCS[look.acc]||''}${HATS[look.hat]||''}`,shadow='<ellipse cx="100" cy="178" rx="54" ry="7" fill="#000" opacity=".15"/>';
+  if(!V)return `<svg viewBox="0 0 200 200" aria-hidden="true">${shadow}${sp.draw(c,{m,asleep})}${top}</svg>`;
+  // ids are shared by every copy of the same variant + colour, and those copies are identical, so reuse is safe
+  const id=look.variant+'-'+c.replace(/[^a-z0-9]/gi,'');
+  return `<svg viewBox="0 0 200 200" aria-hidden="true" class="vpet"><defs><pattern id="vp-${id}" patternUnits="userSpaceOnUse" width="20" height="20"><rect width="20" height="20" fill="${c}"/>${V.tile}</pattern><radialGradient id="va-${look.variant}"><stop offset=".35" stop-color="${V.aura}" stop-opacity=".55"/><stop offset="1" stop-color="${V.aura}" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="114" r="96" fill="url(#va-${look.variant})"/>${shadow}${sp.draw(`url(#vp-${id})`,{m,asleep,eye:V.eye})}${V.fx}${top}</svg>`;
 }
-const sellValue=p=>Math.max(10,Math.round(SPECIES[p.species].price*.5+p.xp*.1));
+// rare finds and wild friends sell for pocket change, so they can't be farmed for coins
+const sellValue=p=>Math.max(10,Math.round((isFound(p)||p.wild?10:SPECIES[p.species].price*.5)+p.xp*.1));
