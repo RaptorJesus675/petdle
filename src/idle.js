@@ -67,7 +67,7 @@ function claimTrip(p){
 const fmtLeft=ms=>{const m=Math.max(0,Math.ceil(ms/6e4));return m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m`};
 
 // ---- goals ----
-const gamesFinished=()=>GAMES.reduce((a,g)=>a+Object.keys(gs(g.id).days).filter(k=>{const s=g.status(k);return s&&s.done}).length,0);
+const gamesFinished=()=>((S.hist&&S.hist.games)||0)+GAMES.reduce((a,g)=>a+Object.keys(gs(g.id).days).filter(k=>{const s=g.status(k);return s&&s.done}).length,0);
 const GOALS=[
   ['m_job','Clocking in','Collect Stardust for the first time',()=>[Math.min(1,Math.ceil(S.dustTotal||0)),1],{dust:10}],
   ['m_trip','Bon voyage','Finish an expedition',()=>[S.trips||0,1],{dust:20}],

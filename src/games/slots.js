@@ -104,8 +104,8 @@ function mountSlots(el){
     const list=BD.slice().sort((a,b)=>a.ep-b.ep).filter(b=>filter==='All'||(filter==='Found'?G.found[b.id]:filter==='Missing'?!G.found[b.id]:b.r[0]===filter));
     $('grid').innerHTML=list.map(b=>`<div class="bd ${G.found[b.id]?'':'lockd'}">${gem(b.r[2])}<span class="nm">${esc(b.name)}</span><span class="ds">${esc(b.desc)}</span><span class="rar" style="color:${b.r[2]}">${b.r[0]} · ${b.ep} pts</span><span class="od">${odds(b)}${G.found[b.id]?' · ×'+G.found[b.id]:''}</span></div>`).join('')||'<p class="none">Nothing here yet.</p>';
     const days=Object.keys(G.days).sort().reverse();
-    const best=days.reduce((a,k)=>Math.max(a,G.days[k].ep),0);
-    $('stats').innerHTML=`<div class="stat"><b>${days.length}</b><span>rolls</span></div><div class="stat"><b>${best}</b><span>best points</span></div><div class="stat"><b>${days.reduce((a,k)=>a+((G.days[k].rw||{}).coins||0),0)}</b><span>coins won</span></div>`;
+    const H=(S.hist&&S.hist.slots)||{rolls:0,best:0,coins:0};const best=days.reduce((a,k)=>Math.max(a,G.days[k].ep),H.best);
+    $('stats').innerHTML=`<div class="stat"><b>${days.length+H.rolls}</b><span>rolls</span></div><div class="stat"><b>${best}</b><span>best points</span></div><div class="stat"><b>${days.reduce((a,k)=>a+((G.days[k].rw||{}).coins||0),H.coins)}</b><span>coins won</span></div>`;
     $('hist').innerHTML=days.length?days.slice(0,60).map(k=>{const R=score(G.days[k].n);return `<li><div><div class="n">${R.s}</div><div class="d">${fmtDay(k)} · ${R.hits.length} badge${R.hits.length===1?'':'s'}</div></div><div class="t" style="color:${R.t[2]}">${R.t[1]}<div class="d">${R.ep} pts</div></div></li>`}).join(''):'<li class="none">No daily rolls yet. Pull the lever.</li>';
   }
 

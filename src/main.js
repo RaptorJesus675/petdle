@@ -31,4 +31,4 @@ function updateChrome(){
 }
 document.addEventListener('click',e=>{const sb=e.target.closest('[data-stab]');if(sb){show('stable',sb.dataset.stab);return}const b=e.target.closest('[data-go]');if(b){e.preventDefault();if(b.dataset.go==='shop'&&b.closest('.drawer'))shopTab='supplies';show(b.dataset.go)}});
 setInterval(updateChrome,60000);
-show('pet');cloudStart();
+trimHistory();show('pet');cloudStart();

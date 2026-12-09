@@ -749,7 +749,34 @@ function gameFinished(){
   if(doneToday(k).length===GAMES.length&&!S.bonus[k]){S.bonus[k]=1;grant({coins:25,xp:20});setTimeout(()=>{toast('All games done today! Bonus +25 coins');confetti(120,'#2ee6c5')},1400)}
   updateChrome();
 }
-function streak(){const any=k=>GAMES.some(g=>{const s=g.status(k);return s&&s.done});let d=new Date(),c=0;if(!any(dkey(d)))d.setDate(d.getDate()-1);while(any(dkey(d))){c++;d.setDate(d.getDate()-1)}return c}
+function streak(){const any=k=>GAMES.some(g=>{const s=g.status(k);return s&&s.done});let d=new Date(),c=0;if(!any(dkey(d)))d.setDate(d.getDate()-1);while(any(dkey(d))){c++;d.setDate(d.getDate()-1)}
+  // the walk reached trimmed history: add the run that ended there
+  const h=S.hist;if(h&&h.cut&&dkey(d)===h.cut)c+=h.run;return c}
+
+// ---------- history trimming ----------
+// Saves keep only the last HIST_DAYS days of game results so they stay small forever (they sync to the cloud).
+// Anything older is folded into running totals in S.hist, so streaks, games played and Odds On stats don't change.
+const HIST_DAYS=60;
+function trimHistory(){
+  const c=new Date();c.setDate(c.getDate()-HIST_DAYS);const cutoff=dkey(c);   // keep days >= cutoff
+  const old=new Set();for(const G of Object.values(S.games))for(const k of Object.keys((G&&G.days)||{}))if(k<cutoff)old.add(k);
+  if(!old.size)return;
+  const h=S.hist=Object.assign({cut:null,run:0,games:0,slots:{rolls:0,best:0,coins:0}},S.hist||{});
+  const done=(g,k)=>{try{const s=g.status(k);return !!(s&&s.done)}catch(e){return false}};
+  const played=new Set();
+  for(const g of GAMES)for(const k of old)if(done(g,k)){played.add(k);h.games++}
+  const sl=(S.games.slots||{}).days||{};
+  for(const k of old)if(sl[k]){h.slots.rolls++;h.slots.best=Math.max(h.slots.best,sl[k].ep||0);h.slots.coins+=((sl[k].rw||{}).coins)||0}
+  // streak run ending on the last trimmed day (the day before cutoff), joined to any earlier trimmed run
+  const d=new Date(c);d.setDate(d.getDate()-1);const last=dkey(d);let run=0;
+  while(played.has(dkey(d))){run++;d.setDate(d.getDate()-1)}
+  if(run&&h.cut&&dkey(d)===h.cut)run+=h.run;
+  h.cut=last;h.run=run;
+  for(const G of Object.values(S.games))for(const k of Object.keys((G&&G.days)||{}))if(k<cutoff)delete G.days[k];
+  for(const k of Object.keys(S.bonus||{}))if(k<cutoff)delete S.bonus[k];
+  for(const k of Object.keys(S.sub||{}))if(k.slice(0,10)<cutoff)delete S.sub[k];
+  save();
+}
 
 // ---------- ui chrome ----------
 let toastT;
@@ -1348,7 +1375,7 @@ function claimTrip(p){
 const fmtLeft=ms=>{const m=Math.max(0,Math.ceil(ms/6e4));return m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m`};
 
 // ---- goals ----
-const gamesFinished=()=>GAMES.reduce((a,g)=>a+Object.keys(gs(g.id).days).filter(k=>{const s=g.status(k);return s&&s.done}).length,0);
+const gamesFinished=()=>((S.hist&&S.hist.games)||0)+GAMES.reduce((a,g)=>a+Object.keys(gs(g.id).days).filter(k=>{const s=g.status(k);return s&&s.done}).length,0);
 const GOALS=[
   ['m_job','Clocking in','Collect Stardust for the first time',()=>[Math.min(1,Math.ceil(S.dustTotal||0)),1],{dust:10}],
   ['m_trip','Bon voyage','Finish an expedition',()=>[S.trips||0,1],{dust:20}],
@@ -1585,8 +1612,8 @@ function mountSlots(el){
     const list=BD.slice().sort((a,b)=>a.ep-b.ep).filter(b=>filter==='All'||(filter==='Found'?G.found[b.id]:filter==='Missing'?!G.found[b.id]:b.r[0]===filter));
     $('grid').innerHTML=list.map(b=>`<div class="bd ${G.found[b.id]?'':'lockd'}">${gem(b.r[2])}<span class="nm">${esc(b.name)}</span><span class="ds">${esc(b.desc)}</span><span class="rar" style="color:${b.r[2]}">${b.r[0]} · ${b.ep} pts</span><span class="od">${odds(b)}${G.found[b.id]?' · ×'+G.found[b.id]:''}</span></div>`).join('')||'<p class="none">Nothing here yet.</p>';
     const days=Object.keys(G.days).sort().reverse();
-    const best=days.reduce((a,k)=>Math.max(a,G.days[k].ep),0);
-    $('stats').innerHTML=`<div class="stat"><b>${days.length}</b><span>rolls</span></div><div class="stat"><b>${best}</b><span>best points</span></div><div class="stat"><b>${days.reduce((a,k)=>a+((G.days[k].rw||{}).coins||0),0)}</b><span>coins won</span></div>`;
+    const H=(S.hist&&S.hist.slots)||{rolls:0,best:0,coins:0};const best=days.reduce((a,k)=>Math.max(a,G.days[k].ep),H.best);
+    $('stats').innerHTML=`<div class="stat"><b>${days.length+H.rolls}</b><span>rolls</span></div><div class="stat"><b>${best}</b><span>best points</span></div><div class="stat"><b>${days.reduce((a,k)=>a+((G.days[k].rw||{}).coins||0),H.coins)}</b><span>coins won</span></div>`;
     $('hist').innerHTML=days.length?days.slice(0,60).map(k=>{const R=score(G.days[k].n);return `<li><div><div class="n">${R.s}</div><div class="d">${fmtDay(k)} · ${R.hits.length} badge${R.hits.length===1?'':'s'}</div></div><div class="t" style="color:${R.t[2]}">${R.t[1]}<div class="d">${R.ep} pts</div></div></li>`}).join(''):'<li class="none">No daily rolls yet. Pull the lever.</li>';
   }
 
@@ -2532,7 +2559,7 @@ function updateChrome(){
 }
 document.addEventListener('click',e=>{const sb=e.target.closest('[data-stab]');if(sb){show('stable',sb.dataset.stab);return}const b=e.target.closest('[data-go]');if(b){e.preventDefault();if(b.dataset.go==='shop'&&b.closest('.drawer'))shopTab='supplies';show(b.dataset.go)}});
 setInterval(updateChrome,60000);
-show('pet');cloudStart();
+trimHistory();show('pet');cloudStart();
 
 }
 </script>

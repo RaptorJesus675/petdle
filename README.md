@@ -70,6 +70,7 @@ Every daily game has two rare finds, shown on the **Shop → Pet store → Rare 
 - **Today** boards for Odds On, Snackword, Fetch, Nap Timer, Bubble Count, Hide & Seek and Pet Rumble (Claw Crane and Wild Friends are left out: Claw machines differ per player, and Wild Friends has no score). **All-time** boards: streak, Stardust earned, Legacy stars, badges, games played.
 - Backend: a free Supabase project. `supabase/setup.sql` creates the tables and rules (saves private, scores insert-only and range-checked, only today's/yesterday's games). The project URL and publishable key live in `src/cloud.js`; they're public by design.
 - Supabase Auth → Confirm email is off (the free plan sends very few emails), so there's no password-reset email: reset a player's password from the Supabase dashboard (Authentication → Users) if needed.
+- Saves keep only the last 60 days of game results (`trimHistory()` in `src/core.js`); older days are folded into running totals in `S.hist`, so streaks, games played and Odds On stats are unchanged and saves stay small.
 - Without a connection the game works exactly as before, on the device's own save.
 
 ## Files

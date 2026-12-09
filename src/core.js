@@ -195,7 +195,34 @@ function gameFinished(){
   if(doneToday(k).length===GAMES.length&&!S.bonus[k]){S.bonus[k]=1;grant({coins:25,xp:20});setTimeout(()=>{toast('All games done today! Bonus +25 coins');confetti(120,'#2ee6c5')},1400)}
   updateChrome();
 }
-function streak(){const any=k=>GAMES.some(g=>{const s=g.status(k);return s&&s.done});let d=new Date(),c=0;if(!any(dkey(d)))d.setDate(d.getDate()-1);while(any(dkey(d))){c++;d.setDate(d.getDate()-1)}return c}
+function streak(){const any=k=>GAMES.some(g=>{const s=g.status(k);return s&&s.done});let d=new Date(),c=0;if(!any(dkey(d)))d.setDate(d.getDate()-1);while(any(dkey(d))){c++;d.setDate(d.getDate()-1)}
+  // the walk reached trimmed history: add the run that ended there
+  const h=S.hist;if(h&&h.cut&&dkey(d)===h.cut)c+=h.run;return c}
+
+// ---------- history trimming ----------
+// Saves keep only the last HIST_DAYS days of game results so they stay small forever (they sync to the cloud).
+// Anything older is folded into running totals in S.hist, so streaks, games played and Odds On stats don't change.
+const HIST_DAYS=60;
+function trimHistory(){
+  const c=new Date();c.setDate(c.getDate()-HIST_DAYS);const cutoff=dkey(c);   // keep days >= cutoff
+  const old=new Set();for(const G of Object.values(S.games))for(const k of Object.keys((G&&G.days)||{}))if(k<cutoff)old.add(k);
+  if(!old.size)return;
+  const h=S.hist=Object.assign({cut:null,run:0,games:0,slots:{rolls:0,best:0,coins:0}},S.hist||{});
+  const done=(g,k)=>{try{const s=g.status(k);return !!(s&&s.done)}catch(e){return false}};
+  const played=new Set();
+  for(const g of GAMES)for(const k of old)if(done(g,k)){played.add(k);h.games++}
+  const sl=(S.games.slots||{}).days||{};
+  for(const k of old)if(sl[k]){h.slots.rolls++;h.slots.best=Math.max(h.slots.best,sl[k].ep||0);h.slots.coins+=((sl[k].rw||{}).coins)||0}
+  // streak run ending on the last trimmed day (the day before cutoff), joined to any earlier trimmed run
+  const d=new Date(c);d.setDate(d.getDate()-1);const last=dkey(d);let run=0;
+  while(played.has(dkey(d))){run++;d.setDate(d.getDate()-1)}
+  if(run&&h.cut&&dkey(d)===h.cut)run+=h.run;
+  h.cut=last;h.run=run;
+  for(const G of Object.values(S.games))for(const k of Object.keys((G&&G.days)||{}))if(k<cutoff)delete G.days[k];
+  for(const k of Object.keys(S.bonus||{}))if(k<cutoff)delete S.bonus[k];
+  for(const k of Object.keys(S.sub||{}))if(k.slice(0,10)<cutoff)delete S.sub[k];
+  save();
+}
 
 // ---------- ui chrome ----------
 let toastT;
