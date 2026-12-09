@@ -6,7 +6,7 @@ function sim(){
   const P=S.pet;if(!P)return;
   const now=Date.now(),h=Math.min(72,(now-P.last)/36e5);P.last=now;if(h<=0)return;
   // Pantry (Workshop) slows every drain a little
-  const s=P.stats,rt=SPECIES[P.species].rates||{},pf=1-.06*((S.up&&S.up.pantry)||0),R=k=>(rt[k]??1)*(k==='rest'||k==='poop'?1:pf);
+  const s=P.stats,rt=SPECIES[P.species].rates||{},pf=1-.06*((S.up&&S.up.pantry)||0),R=k=>k==='rest'?(rt[k]??1)*(1+decorFx('rest')):k==='poop'?(rt[k]??1):(rt[k]??1)*pf*(1-decorFx(k));
   s.full-=5*h*R('full');s.fun-=4*h*R('fun');
   if(P.asleep){s.energy+=20*h*R('rest');if(s.energy>=100)P.asleep=false}else s.energy-=3*h*R('energy');
   if(R('poop')>0){P.poopT+=h*(P.asleep?.5:1)*R('poop');while(P.poopT>=4){P.poopT-=4;if(P.poops<4)P.poops++}}
@@ -21,10 +21,10 @@ function newPet(name,species){
   const first=!S.pets.length;
   const p={id:'p'+Date.now().toString(36)+Math.floor(Math.random()*1e3),species,name,xp:first?S.bankXp:0,born:Date.now(),last:Date.now(),stats:{full:80,fun:80,clean:90,energy:90},poops:0,poopT:0,asleep:false,color:'c_natural',hat:null,acc:null,room:'r_bedroom',patT:0};
   if(first)S.bankXp=0;
-  S.pets.push(p);if(first||!S.active)S.active=p.id;save();return p;
+  S.pets.push(p);S.seen=S.seen||{};S.seen[species]=1;if(first||!S.active)S.active=p.id;save();return p;
 }
 // stored pets are frozen: bring the outgoing pet up to date, then restart the clock for the incoming one
-function setActive(id){sim();S.active=id;const p=S.pet;if(p)p.last=Date.now();save()}
+function setActive(id){const t=S.pets.find(p=>p.id===id);if(!t||t.trip)return;sim();S.active=id;const p=S.pet;if(p)p.last=Date.now();save()}
 function bubbleLine(P){
   const s=P.stats;
   if(P.asleep)return 'Zzz…';
@@ -46,7 +46,7 @@ function viewPet(el){
   <div class="pethead"><div><h2 id="pName"></h2><div class="lvl" id="pLvl"></div></div><div class="phr"><div class="xp"><i id="xpI"></i></div>${S.pets.length>1?'<button class="btn sm" data-go="stable">Switch pet</button>':''}</div></div>
   <div class="stage" id="stage">
     <div class="bubble" id="bubble"></div>
-    <div id="poops"></div>
+    <div id="decor" aria-hidden="true"></div><div id="poops"></div>
     <button class="petbtn" id="petBtn" aria-label="Pat your pet"><div class="petwrap" id="petWrap"></div></button>
     <div id="fxl" aria-hidden="true"></div><div class="night" aria-hidden="true"></div>
   </div>
@@ -61,12 +61,13 @@ function viewPet(el){
   function render(){
     const P=S.pet,st=stageOf(S.xp),nx=STAGES[STAGES.indexOf(st)+1];
     $('pName').textContent=P.name;
-    $('pLvl').textContent=`${SPECIES[P.species].kind} · ${st[1]} · ${S.xp} XP`+(nx?` · ${nx[0]-S.xp} to ${nx[1]}`:'');
+    $('pLvl').textContent=`${SPECIES[P.species].kind} · ${stageLabel(S.xp)} · ${S.xp} XP`+(nx?` · ${nx[0]-S.xp} to ${nx[1]}`:` · ${ADULT_XP+adultLv(S.xp)*ADULT_STEP-S.xp} to Lv ${adultLv(S.xp)+1}`);
     $('xpI').style.width=(nx?(S.xp-st[0])/(nx[0]-st[0])*100:100)+'%';
     const stage=$('stage');stage.className=`stage ${P.room} ${P.asleep?'asleep':''}`;
     $('petWrap').style.setProperty('--sc',st[2]);
     $('petWrap').innerHTML=petSVG(P,{m:mood(P),asleep:P.asleep});
     $('bubble').textContent=bubbleLine(P);
+    $('decor').innerHTML=decorHTML();
     $('poops').innerHTML=Array.from({length:P.poops},(_,i)=>`<button class="poop" style="left:${[10,78,22,66][i]}%" data-i="${i}" aria-label="Clean up poop">💩</button>`).join('');
     $('bars').innerHTML=[['full','Food','#ff8a00'],['fun','Fun','#ff3d7f'],['clean','Clean','#2f80ff'],['energy','Energy','#1fbf8f']].map(([k,l,c])=>{const v=Math.round(P.stats[k]);return `<div class="bar ${v<30?'low':''}"><span>${l}</span><div class="track" role="meter" aria-label="${l}" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><i style="width:${v}%;background:${c}"></i></div><b>${v}</b></div>`}).join('');
     $('slpB').innerHTML=P.asleep?'<span>☀️</span>Wake':'<span>🌙</span>Sleep';
@@ -97,6 +98,8 @@ function viewPet(el){
     for(const k of ['full','fun','clean','energy'])if(it[k])s[k]=clamp(s[k]+it[k]);
     if(it.k==='food'){P.poopT+=.5;S.xp+=2;bounce('chomp');tone(520,.08,'triangle',.08);tone(660,.08,'triangle',.08,.12)}
     if(it.k==='toy'){S.xp+=3;bounce('hop');chord([523,659,784],.25)}
+    if(it.k==='toy'&&decorFx('toy'))s.fun=clamp(s.fun+Math.round(it.fun*decorFx('toy')));
+    if(it.k==='care'&&decorFx('bath'))s.clean=clamp(s.clean+Math.round(it.clean*decorFx('bath')));
     if(it.k==='care'&&SPECIES[P.species].bath)s.fun=clamp(s.fun+SPECIES[P.species].bath);
     if(it.k==='care'){bounce('shake');for(let i=0;i<5;i++)setTimeout(()=>fl('🫧'),i*120);tone(880,.15,'sine',.06)}
     fl(it.e,'big');save();render();

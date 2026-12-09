@@ -30,6 +30,13 @@ Every game also gives 10+ coins and XP. Finishing all games in a day pays a 25-c
 - **Stable → Workshop**: spend Stardust on Cozy beds, Bigger stable (work slots, start at 2), Overtime (longer shifts), Lucky finds, Pantry (needs drop slower), Lucky charm (+10% game coins per level), plus Stardust-only cosmetics.
 - Stardust never converts to coins, so the coin economy stays as it was.
 
+## More idle systems
+- **Trips** (Stable → Trips): send resting pets to the Park (4h), Seaside (8h), Misty peaks (12h) or the Moon (24h, Adults only) for Stardust, items, XP and a rare Explorer hat. 2 trips at once.
+- **Adult levels**: XP past Adult keeps leveling (every 400 XP), +10% job earnings per level.
+- **Retirement + Legacy stars**: retire an Adult into the Hall of Fame for ⭐ stars (+5% Stardust each, forever).
+- **Room decor** (Workshop): up to 6 Stardust furnishings shown in the room, each with a small boost.
+- **Goals** (Stable → Goals): 16 milestones paying Stardust, exclusive cosmetics or permanent perks.
+
 ## Files
 - `index.html` – the finished, self-contained app. Open it in a browser.
 - `src/template.html` – page shell and all styles.
@@ -38,7 +45,8 @@ Every game also gives 10+ coins and XP. Finishing all games in a day pays a 25-c
 - `src/species.js` – pet species (art, perks, prices) plus hat and accessory art.
 - `src/shop.js` – shop: supplies, style, pet store.
 - `src/work.js` – jobs, Stardust, Workshop upgrades.
-- `src/stable.js` – stable: pets, jobs and Workshop tabs.
+- `src/idle.js` – trips, retirement, decor, goals, adult levels.
+- `src/stable.js` – stable: pets, jobs, trips, Workshop and goals tabs.
 - `src/games/*.js` – one file per daily game. Each calls `GAMES.push({id,name,icon,blurb,reward,status,mount})`.
 - `src/main.js` – navigation between Pet, Games and Shop.
 - `src/badges.js` – Odds On badges: id, name, description, test function.

@@ -14,7 +14,7 @@ const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
 
 // ---------- storage ----------
 const KEY='petdle.v1';
-const fresh=()=>({coins:30,bankXp:0,inv:{apple:2,ball:1,soap:1},owned:{c_natural:1,c_mint:1,r_bedroom:1},pets:[],active:null,games:{},bonus:{},dust:0,dustTotal:0,up:{}});
+const fresh=()=>({coins:30,bankXp:0,inv:{apple:2,ball:1,soap:1},owned:{c_natural:1,c_mint:1,r_bedroom:1},pets:[],active:null,games:{},bonus:{},dust:0,dustTotal:0,up:{},hall:[],stars:0,claimed:{},seen:{},decor:[],trips:0,retired:0});
 let S=fresh();
 try{
   const s=JSON.parse(localStorage.getItem(KEY));
@@ -28,6 +28,7 @@ try{
   else{const o=JSON.parse(localStorage.getItem('oddson.v1'));if(o&&o.days)S.games.slots={days:o.days,found:o.found||{}}}
 }catch(e){}
 if(S.pets.length&&!S.pets.some(p=>p.id===S.active))S.active=S.pets[0].id;
+for(const p of S.pets)S.seen[p.species]=1;
 // S.pet = the active pet; S.xp = its XP (or banked XP before the first pet). Not saved: they're views.
 Object.defineProperty(S,'pet',{get(){return S.pets.find(p=>p.id===S.active)||null}});
 Object.defineProperty(S,'xp',{get(){const p=S.pet;return p?p.xp:S.bankXp},set(v){const p=S.pet;if(p)p.xp=v;else S.bankXp=v}});
@@ -98,6 +99,8 @@ const COSM=[
   {id:'h_pirate',slot:'hat',n:'Pirate hat',price:160},
   {id:'h_halo',slot:'hat',n:'Halo',price:180},
   {id:'h_star',slot:'hat',n:'Star crown',dust:150},
+  {id:'h_explorer',slot:'hat',n:'Explorer hat',ex:'Rare find on Seaside, Misty peaks or Moon expeditions'},
+  {id:'h_laurel',slot:'hat',n:'Laurel wreath',ex:'Goal: play 30 days in a row'},
   {id:'h_clover',slot:'hat',n:'Lucky clover',ex:'Roll Epic or better in Odds On'},
   {id:'h_grad',slot:'hat',n:'Scholar cap',ex:'Solve Snackword in 3 guesses or fewer'},
   {id:'h_claw',slot:'hat',n:'Prize plushie',ex:'Grab the 🐻 jackpot in Claw Crane'},
@@ -113,6 +116,7 @@ const COSM=[
   {id:'a_lei',slot:'acc',n:'Flower lei',price:70},
   {id:'a_pearls',slot:'acc',n:'Pearls',price:90},
   {id:'a_moon',slot:'acc',n:'Moon pendant',dust:90},
+  {id:'a_ribbon',slot:'acc',n:'Collector ribbon',ex:'Goal: own 6 different species'},
   {id:'a_bandana',slot:'acc',n:'Fetch bandana',ex:'Win Fetch in 5 guesses or fewer'},
   {id:'r_bedroom',slot:'room',n:'Bedroom',price:0},
   {id:'r_meadow',slot:'room',n:'Meadow',price:80},

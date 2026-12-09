@@ -302,6 +302,22 @@ input{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--
 .pips{display:flex;gap:3px;margin:4px 0}.pips i{width:14px;height:6px;border-radius:3px;background:var(--line)}.pips i.on{background:#9b5cff}
 .buy.dust{background:#9b5cff;box-shadow:0 3px 0 #5b3fa8}.buy.dust:disabled{background:var(--line);color:var(--mute);box-shadow:none}
 .r_observatory{background:radial-gradient(#fff 1px,transparent 1.5px) 0 0/28px 28px,radial-gradient(ellipse at 50% 100%,#5b3fa8 0 30%,transparent 31%),linear-gradient(#0d0a2b 0 72%,#3a2f68 72%)}
+.tabs.scroll{overflow-x:auto;scrollbar-width:none;gap:10px}.tabs.scroll button{font-size:16px;white-space:nowrap;flex:none}
+.cnt{font:500 13px Rubik,sans-serif;color:var(--mute);margin-left:6px}
+.decor{position:absolute;font-size:clamp(26px,7vw,38px);z-index:1;filter:drop-shadow(0 3px 0 #0003);pointer-events:none}
+.btn.gold{border-color:#c9a227;color:#c9a227}
+.tag.soft{background:var(--line);color:var(--ink)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:10px 0}
+.dest{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 10px;display:grid;gap:1px}
+.dest .de{font-size:26px}.dest small{color:var(--mute);font-size:12px}
+.dpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.dpick .btn{min-height:34px;padding:4px 10px}.dpick .btn:disabled{opacity:.35;cursor:default}
+.glist{display:grid;gap:8px;margin-top:10px}
+.goal{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px}
+.goal small{display:block;color:var(--mute);font-size:13px}.goal .jbar{margin:6px 0 4px}
+.goal.ready{border-color:#9b5cff;box-shadow:0 0 0 3px #9b5cff33;animation:pop .3s}.goal.done{opacity:.6}
+.hall{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.hof{background:linear-gradient(#ffd23f22,transparent);border:2px solid #c9a227;border-radius:16px;padding:10px;display:grid;justify-items:center;text-align:center;gap:2px}
+.hof small{color:var(--mute);font-size:12px}
 .wag{animation:wag .8s ease-in-out infinite;transform-origin:150px 150px}@keyframes wag{50%{transform:rotate(-14deg)}}
 </style>
 

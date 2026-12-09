@@ -25,12 +25,13 @@ const UPG={
 };
 const lvl=id=>(S.up&&S.up[id])||0;
 const upCost=id=>Math.round(UPG[id].base*Math.pow(UPG[id].grow,lvl(id)));
-const workSlots=()=>2+lvl('slots');
+const workSlots=()=>2+lvl('slots')+(goalDone('m_pets3')?1:0);
 const capHours=()=>8+lvl('overtime')*4;
 const workers=()=>S.pets.filter(p=>p.work);
 const gameBoost=()=>1+.25*doneToday().length;
 const placeMult=p=>p.id===S.active?.5+mood(p)/100:.8;
-const workRate=p=>STAGE_RATE[stageOf(p.xp)[1]]*(JOBS[p.species].mult||1)*(1+.15*lvl('beds'))*placeMult(p)*gameBoost();
+// adult levels add +10% each; Legacy stars, goal perks and decor come in through dustMult()
+const workRate=p=>STAGE_RATE[stageOf(p.xp)[1]]*(1+.1*Math.max(0,adultLv(p.xp)-1))*(JOBS[p.species].mult||1)*(1+.15*lvl('beds'))*placeMult(p)*gameBoost()*dustMult();
 function pending(p){if(!p.work)return {dust:0,h:0};const h=Math.min(capHours(),(Date.now()-p.work)/36e5);return {dust:workRate(p)*h,h}}
 const pendingAll=()=>workers().reduce((a,p)=>a+pending(p).dust,0);
 
@@ -68,17 +69,17 @@ function jobsPanel(el){
   const k=dkey(),done=doneToday(k).length;
   const used=workers().length,slots=workSlots();
   el.innerHTML=`<div class="dustbar"><div><span class="big">✨ <b id="dustNow">${fmtDust(S.dust||0)}</b></span><small>Stardust</small></div>
-    <div class="boost"><b>×${gameBoost().toFixed(2).replace(/\.?0+$/,'')}</b><small>today’s boost · ${done}/${GAMES.length} games</small></div></div>
+    ${dustMult()>1.001?`<div class="boost"><b>×${dustMult().toFixed(2)}</b><small>permanent bonus</small></div>`:''}<div class="boost"><b>×${gameBoost().toFixed(2).replace(/\.?0+$/,'')}</b><small>today’s boost · ${done}/${GAMES.length} games</small></div></div>
     ${done<GAMES.length?`<p class="hint">🎮 Each daily game you finish adds +25% to everything your pets earn today. <button class="lnk" data-go="games">Play now</button></p>`:'<p class="hint">🔥 Max boost today: all games done!</p>'}
     <div class="collect"><button class="go" id="colAll"><span>Collect</span> <span>✨ <b id="pendAll">0</b></span></button></div>
     <p class="note">${used}/${slots} working · pets work up to ${capHours()}h between collections. Your active pet works harder when it’s happy (up to ×1.5); pets in the stable work at a steady ×0.8.</p>
     <div class="jlist">${S.pets.map(p=>{const J=JOBS[p.species],on=p.id===S.active;
       return `<div class="job ${p.work?'busy':''}" data-pid="${p.id}"><span class="mini">${petSVG(p,{m:on?mood(p):80,asleep:false})}</span>
       <div class="ji"><b>${esc(p.name)} <span class="jt">${J.e} ${J.n}</span></b>
-      <small class="jl" id="jl_${p.id}">${p.work?J.lines[0]:'Off duty'}</small>
+      <small class="jl" id="jl_${p.id}">${p.trip?'Away on an expedition':p.work?J.lines[0]:'Off duty'}</small>
       <div class="jbar"><i id="jb_${p.id}"></i></div>
       <small><span id="jr_${p.id}"></span>${J.drops.length?` · finds ${[...new Set(J.drops)].map(d=>ITEMS[d].e).join('')}`:` · ${J.mult}× Stardust`}</small></div>
-      <div class="jact">${p.work?`<b class="jp">✨ <span id="jp_${p.id}">0</span></b><button class="btn sm" data-stop="${p.id}">Stop</button>`:`<button class="buy" data-start="${p.id}" ${used>=slots?'disabled':''}>Start job</button>`}</div></div>`}).join('')}</div>
+      <div class="jact">${p.trip?'<span class="tag soft">On a trip</span>':p.work?`<b class="jp">✨ <span id="jp_${p.id}">0</span></b><button class="btn sm" data-stop="${p.id}">Stop</button>`:`<button class="buy" data-start="${p.id}" ${used>=slots?'disabled':''}>Start job</button>`}</div></div>`}).join('')}</div>
     ${used>=slots&&S.pets.length>slots?'<p class="note">All work slots are full. Build a <b>Bigger stable</b> in the Workshop to put more pets to work.</p>':''}
     ${S.pets.length<2?'<p class="note">Tip: adopt more pets in the shop. Pets resting in the stable can work too.</p>':''}`;
   let tick=0;
@@ -89,7 +90,7 @@ function jobsPanel(el){
       $('jb_'+p.id).style.width=(h/capHours()*100)+'%';
       $('jr_'+p.id).textContent=h>=capHours()?'Shift full! Collect to keep earning':`${workRate(p).toFixed(1)}/h · ${Math.floor(h)}h ${Math.floor(h%1*60)}m worked`;
       if(tick%4===0){const L=JOBS[p.species].lines;$('jl_'+p.id).textContent=L[(tick/4)%L.length]}}
-    for(const p of S.pets)if(!p.work){const r=$('jr_'+p.id);if(r)r.textContent=`Would earn ${workRate(p).toFixed(1)}/h`}
+    for(const p of S.pets)if(!p.work&&!p.trip){const r=$('jr_'+p.id);if(r)r.textContent=`Would earn ${workRate(p).toFixed(1)}/h`}
     $('pendAll').textContent=fmtDust(tot);$('colAll').disabled=tot<.1;
   }
   live();
@@ -111,6 +112,7 @@ function workshopPanel(el){
       <div class="pips">${Array.from({length:u.max},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div>
       <small>${l?u.fx(l):'Not built yet'}${max?'':` → <b>${u.fx(l+1)}</b>`}</small></div>
       ${max?'<span class="owned">MAX</span>':`<button class="buy dust" data-up="${id}" ${(S.dust||0)<c?'disabled':''}>✨ ${c}</button>`}</div>`}).join('')}</div>
+  ${decorSection()}
   <h3 class="sh">Stardust specials</h3>
   <div class="sgrid">${COSM.filter(c=>c.dust).map(c=>`<div class="si">${c.slot==='color'?`<span class="sw" style="background:${c.v}"></span>`:c.slot==='room'?`<span class="sw room ${c.id}"></span>`:`<span class="mini">${petSVG({species:(S.pet||{}).species||'blob',color:(S.pet||{}).color,hat:c.slot==='hat'?c.id:null,acc:c.slot==='acc'?c.id:null})}</span>`}<b>${esc(c.n)}</b>${S.owned[c.id]?'<span class="owned">Owned · use it in Shop → Style</span>':`<button class="buy dust" data-dbuy="${c.id}" ${(S.dust||0)<c.dust?'disabled':''}>✨ ${c.dust}</button>`}</div>`).join('')}</div>`;
 }
