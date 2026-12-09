@@ -325,7 +325,7 @@ input{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--
 .pips{display:flex;gap:3px;margin:4px 0}.pips i{width:14px;height:6px;border-radius:3px;background:var(--line)}.pips i.on{background:#9b5cff}
 .buy.dust{background:#9b5cff;box-shadow:0 3px 0 #5b3fa8}.buy.dust:disabled{background:var(--line);color:var(--mute);box-shadow:none}
 .r_observatory{background:radial-gradient(#fff 1px,transparent 1.5px) 0 0/28px 28px,radial-gradient(ellipse at 50% 100%,#5b3fa8 0 30%,transparent 31%),linear-gradient(#0d0a2b 0 72%,#3a2f68 72%)}
-.tabs.scroll{overflow-x:auto;scrollbar-width:none;gap:10px}.tabs.scroll button{font-size:16px;white-space:nowrap;flex:none}
+.tabs.scroll{flex-wrap:wrap;gap:4px 10px}.tabs.scroll button{font-size:16px;white-space:nowrap;flex:none}
 .cnt{font:500 13px Rubik,sans-serif;color:var(--mute);margin-left:6px}
 .decor{position:absolute;font-size:clamp(26px,7vw,38px);z-index:1;filter:drop-shadow(0 3px 0 #0003);pointer-events:none}
 .btn.gold{border-color:#c9a227;color:#c9a227}
@@ -363,7 +363,7 @@ input{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--
 .rmove{display:grid;gap:2px;text-align:left;border:0;border-radius:16px;padding:10px 12px;color:#fff;font:inherit;cursor:pointer;box-shadow:0 4px 0 #0004;min-height:56px}
 .rmove small{font-size:12px;opacity:.85}.rmove:disabled{opacity:.4;cursor:default}.rmove:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #0004}
 .rmove.tackle{background:#6b6488}.rmove.elem{background:#ff6a3d}.rmove.sig{background:#9b5cff}.rmove.guard{background:#3da2ff}.rmove.snack{background:#2ea86e;grid-column:1/-1}
-.rchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0 4px}
+.rchips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 4px}
 .rchip{flex:none;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font:600 14px Rubik,sans-serif;cursor:pointer}
 .rchip[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
 .lb{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
