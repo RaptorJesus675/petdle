@@ -20,6 +20,7 @@ const HATS={
   h_horns:'<path d="M74 78Q58 52 72 34Q72 58 88 72Z" fill="#e53935"/><path d="M126 78Q142 52 128 34Q128 58 112 72Z" fill="#e53935"/>',
   h_pirate:'<path d="M54 82Q100 24 146 82Q100 70 54 82Z" fill="#1d1631"/><circle cx="100" cy="62" r="7" fill="#fff"/><path d="M93 70L107 76M107 70L93 76" stroke="#fff" stroke-width="2.5"/>',
   h_claw:'<g transform="translate(100 48)"><g fill="#c68a5a"><circle cx="-15" cy="-15" r="8"/><circle cx="15" cy="-15" r="8"/><circle r="20"/><ellipse cx="-18" cy="20" rx="7" ry="5"/><ellipse cx="18" cy="20" rx="7" ry="5"/></g><g fill="#ffcfa8"><circle cx="-15" cy="-15" r="4"/><circle cx="15" cy="-15" r="4"/><ellipse cy="7" rx="9" ry="7"/></g><circle cx="-7" cy="-3" r="3" fill="#1d1631"/><circle cx="7" cy="-3" r="3" fill="#1d1631"/><path d="M-3 4h6l-3 3z" fill="#1d1631"/><path d="M0-20v8" stroke="#8d5a3b" stroke-width="1.5" stroke-dasharray="2 2"/><path d="M-9 18L0 14L9 18L0 22Z" fill="#ff3d7f"/></g>',
+  h_star:'<path d="M100 18l8 18 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2z" fill="#ffd23f" stroke="#fff6" stroke-width="2"/><circle cx="70" cy="58" r="3" fill="#fff"/><circle cx="132" cy="50" r="2.5" fill="#fff"/><circle cx="124" cy="74" r="2" fill="#ffd23f"/>',
   h_halo:'<ellipse cx="100" cy="40" rx="32" ry="9" fill="none" stroke="#ffd23f" stroke-width="7"/><ellipse cx="100" cy="40" rx="32" ry="9" fill="none" stroke="#fff6" stroke-width="2"/>',
 };
 const ACCS={
@@ -34,6 +35,7 @@ const ACCS={
   a_tie:'<path d="M94 148H106L104 154H96Z" fill="#1c5fd1"/><path d="M96 154L91 178L100 186L109 178L104 154Z" fill="#2f80ff"/>',
   a_star:'<path d="M128 146l3.5 7 7.5 1-5.5 5 1.5 7.5-7-3.8-7 3.8 1.5-7.5-5.5-5 7.5-1z" fill="#ffd23f" stroke="#c9a227" stroke-width="1.5"/>',
   a_lei:[[60,144,'#ff3d7f'],[72,151,'#ffd23f'],[86,155,'#2ee6c5'],[100,157,'#ff8a00'],[114,155,'#ff3d7f'],[128,151,'#ffd23f'],[140,144,'#2ee6c5']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/><circle cx="${x}" cy="${y}" r="2.5" fill="#fff"/>`).join(''),
+  a_moon:'<path d="M66 144Q100 162 134 144" stroke="#c9c3e0" stroke-width="2" fill="none"/><path d="M106 154A12 12 0 1 0 106 174A9 9 0 1 1 106 154Z" fill="#ffe58a" stroke="#c9a227" stroke-width="1.5"/>',
   a_pearls:Array.from({length:11},(_,i)=>{const t=i/10,x=66+68*t,y=144+16*Math.sin(Math.PI*t);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#fffdf5" stroke="#d6cfc0"/>`}).join(''),
 };
 

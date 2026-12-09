@@ -5,7 +5,8 @@
 function sim(){
   const P=S.pet;if(!P)return;
   const now=Date.now(),h=Math.min(72,(now-P.last)/36e5);P.last=now;if(h<=0)return;
-  const s=P.stats,rt=SPECIES[P.species].rates||{},R=k=>rt[k]??1;
+  // Pantry (Workshop) slows every drain a little
+  const s=P.stats,rt=SPECIES[P.species].rates||{},pf=1-.06*((S.up&&S.up.pantry)||0),R=k=>(rt[k]??1)*(k==='rest'||k==='poop'?1:pf);
   s.full-=5*h*R('full');s.fun-=4*h*R('fun');
   if(P.asleep){s.energy+=20*h*R('rest');if(s.energy>=100)P.asleep=false}else s.energy-=3*h*R('energy');
   if(R('poop')>0){P.poopT+=h*(P.asleep?.5:1)*R('poop');while(P.poopT>=4){P.poopT-=4;if(P.poops<4)P.poops++}}
@@ -55,7 +56,7 @@ function viewPet(el){
   </div>
   <div class="drawer" id="drawer" hidden></div>
   </section>
-  <section class="today" id="today"></section>`;
+  <section class="today" id="today"></section><section class="today work" id="work"></section>`;
 
   function render(){
     const P=S.pet,st=stageOf(S.xp),nx=STAGES[STAGES.indexOf(st)+1];
@@ -71,6 +72,9 @@ function viewPet(el){
     $('slpB').innerHTML=P.asleep?'<span>☀️</span>Wake':'<span>🌙</span>Sleep';
     if(drawer)openDrawer(drawer);
     const k=dkey(),left=GAMES.filter(g=>{const s=g.status(k);return !(s&&s.done)});
+    const wk=workers(),pd=pendingAll();
+    $('work').innerHTML=wk.length?`<div><b>✨ ${fmtDust(pd)} Stardust ready</b><p>${wk.map(p=>JOBS[p.species].e+' '+esc(p.name)).join(' · ')} ${wk.length>1?'are':'is'} at work.</p></div><button class="btn" data-stab="jobs">Collect</button>`
+      :`<div><b>Put ${esc(P.name)} to work ✨</b><p>Pets earn Stardust while you’re away, as ${JOBS[P.species].e} ${JOBS[P.species].n.toLowerCase()}.</p></div><button class="btn" data-stab="jobs">Jobs</button>`;
     $('today').innerHTML=left.length?`<div><b>${left.length} daily game${left.length>1?'s':''} left today</b><p>${left.map(g=>g.icon+' '+g.name).join(' · ')}: win food, toys and coins.</p></div><button class="btn" data-go="games">Play</button>`
       :`<div><b>All of today’s games are done ✓</b><p>New games in ${untilMidnight()}.</p></div>`;
     updateChrome();

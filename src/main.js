@@ -27,7 +27,8 @@ function updateChrome(){
   const left=GAMES.length-doneToday().length;
   $('navGames').textContent=left||'';$('navGames').hidden=!left;
   sim();$('navPet').hidden=!needsCare();
+  $('dust').textContent=fmtDust(S.dust||0);$('navStable').hidden=!(S.pets.length&&pendingAll()>=5);
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();if(b.dataset.go==='shop'&&b.closest('.drawer'))shopTab='supplies';show(b.dataset.go)}});
+document.addEventListener('click',e=>{const sb=e.target.closest('[data-stab]');if(sb){show('stable',sb.dataset.stab);return}const b=e.target.closest('[data-go]');if(b){e.preventDefault();if(b.dataset.go==='shop'&&b.closest('.drawer'))shopTab='supplies';show(b.dataset.go)}});
 setInterval(updateChrome,60000);
 show('pet');

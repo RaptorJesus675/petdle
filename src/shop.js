@@ -19,7 +19,7 @@ function viewShop(el){
           const pic=sl==='color'?`<span class="sw" style="background:${c.v||SPECIES[L.species].c}"></span>`:sl==='room'?`<span class="sw room ${c.id}"></span>`:`<span class="mini">${petSVG({species:L.species,color:L.color,hat:sl==='hat'?c.id:null,acc:sl==='acc'?c.id:null})}</span>`;
           const fixed=sl==='color'||sl==='room';
           const btn=own?(P?(on?`<button class="buy on" data-wear="${c.id}" ${fixed?'disabled':''}>${fixed?'In use':'Wearing ✓'}</button>`:`<button class="buy" data-wear="${c.id}">${sl==='room'?'Move in':'Use'}</button>`):'<span class="owned">Owned</span>')
-            :c.ex?`<span class="lock">🔒 ${esc(c.ex)}</span>`:`<button class="buy" data-cbuy="${c.id}" ${S.coins<c.price?'disabled':''}>🪙 ${c.price}</button>`;
+            :c.dust?`<span class="lock">✨ ${c.dust} Stardust in the Workshop</span>`:c.ex?`<span class="lock">🔒 ${esc(c.ex)}</span>`:`<button class="buy" data-cbuy="${c.id}" ${S.coins<c.price?'disabled':''}>🪙 ${c.price}</button>`;
           return `<div class="si ${c.ex?'exc':''}">${pic}<b>${esc(c.n)}</b>${btn}</div>`}).join('')}</div>`).join('');
     }else{
       body=`<p class="note">Adopted pets go to your stable. Switch between them any time; pets in the stable are looked after and don’t get hungry.</p><div class="sgrid pets">${Object.entries(SPECIES).filter(([,sp])=>sp.price>0).sort((a,b)=>a[1].price-b[1].price).map(([id,sp])=>{

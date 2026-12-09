@@ -23,6 +23,13 @@ Every game also gives 10+ coins and XP. Finishing all games in a day pays a 25-c
 - Care: Feed (food items), Play (toys, cost energy), Wash (soap, bubble bath), Sleep/Wake, and tap the pet for a pat.
 - Shop: buy supplies, colors, hats, accessories and rooms with coins. Exclusives can only be won.
 
+## Jobs and Stardust (idle layer)
+- In **Stable → Jobs**, put pets to work. Each species has its own job (Puppy: mail carrier, Dragonet: treasure keeper…) and earns **Stardust ✨** while you're away, up to 8 h between collections.
+- Rate per hour = stage (Baby 1, Kid 2, Teen 3, Adult 5) × job bonus × Cozy beds × where the pet is (active pet: ×0.5–1.5 by mood; stable: ×0.8) × today's game boost (+25% per daily game finished).
+- Collecting has a 1-in-15 **Golden shift** (×3) and a chance per hour worked to find a job-themed item.
+- **Stable → Workshop**: spend Stardust on Cozy beds, Bigger stable (work slots, start at 2), Overtime (longer shifts), Lucky finds, Pantry (needs drop slower), Lucky charm (+10% game coins per level), plus Stardust-only cosmetics.
+- Stardust never converts to coins, so the coin economy stays as it was.
+
 ## Files
 - `index.html` – the finished, self-contained app. Open it in a browser.
 - `src/template.html` – page shell and all styles.
@@ -30,7 +37,8 @@ Every game also gives 10+ coins and XP. Finishing all games in a day pays a 25-c
 - `src/pet.js` – pet drawing (SVG), needs simulation, care screen, hatching.
 - `src/species.js` – pet species (art, perks, prices) plus hat and accessory art.
 - `src/shop.js` – shop: supplies, style, pet store.
-- `src/stable.js` – stable: switch and sell pets.
+- `src/work.js` – jobs, Stardust, Workshop upgrades.
+- `src/stable.js` – stable: pets, jobs and Workshop tabs.
 - `src/games/*.js` – one file per daily game. Each calls `GAMES.push({id,name,icon,blurb,reward,status,mount})`.
 - `src/main.js` – navigation between Pet, Games and Shop.
 - `src/badges.js` – Odds On badges: id, name, description, test function.

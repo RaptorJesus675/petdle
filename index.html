@@ -47,7 +47,7 @@ h1{font:400 clamp(30px,7vw,44px)/1.05 Bungee,sans-serif;margin:0;letter-spacing:
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:500;z-index:8;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
-<header class="top"><h1>Petdle</h1><div class="chips"><span class="chip" title="Coins">🪙 <b id="coins">0</b></span><span class="chip" title="Days in a row with a game played">🔥 <b id="streak">0</b> day streak</span></div></header>
+<header class="top"><h1>Petdle</h1><div class="chips"><span class="chip" title="Coins">🪙 <b id="coins">0</b></span><span class="chip" id="dustChip" title="Stardust">✨ <b id="dust">0</b></span><span class="chip" title="Days in a row with a game played">🔥 <b id="streak">0</b> day streak</span></div></header>
 <main id="view" class="view"></main>
 
 <style>
@@ -280,10 +280,32 @@ input{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--
 .spi{display:grid;gap:2px}.spi b{font:400 20px Bungee,sans-serif}.spi small{color:var(--mute)}.spi .acts{margin-top:6px}
 .tag{background:var(--pink);color:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;align-self:center}
 .btn.danger{border-color:var(--pink);color:var(--pink)}
+.today.work{margin-top:10px;background:linear-gradient(120deg,#3a2f68,#5b3fa8)}
+#dustChip b{color:#ffd23f}#dustChip.bump{animation:bump .4s ease-out}@keyframes bump{40%{transform:scale(1.25)}}
+.flyd{position:fixed;z-index:20;pointer-events:none;font-size:18px;margin:-9px 0 0 -9px}
+.dustbar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(120deg,#2b2250,#5b3fa8);color:#fff;border-radius:18px;padding:14px 16px;margin-top:4px}
+.dustbar small{display:block;color:#fffb;font-size:13px}.dustbar .big{font:400 28px Bungee,sans-serif}.dustbar .big b{color:#ffd23f}
+.boost{text-align:right}.boost b{font:400 26px Bungee,sans-serif;color:var(--mint)}
+.hint{margin:10px 0 0;font-size:14px}.lnk{border:0;background:none;color:var(--pink);font-weight:700;text-decoration:underline;padding:0}
+.collect .go{display:flex;justify-content:center;gap:10px;margin-top:12px;background:linear-gradient(90deg,#9b5cff,#ff3d7f);box-shadow:0 6px 0 #5b3fa8}
+.collect .go b{color:#ffd23f}
+.jlist{display:grid;gap:10px;margin-top:12px}
+.job{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px}
+.job.busy{border-color:#9b5cff}.job .mini{width:64px;height:64px}
+.job.busy .mini svg{animation:work 1.2s ease-in-out infinite}@keyframes work{50%{transform:translateY(-6%) rotate(-3deg)}}
+.ji{display:grid;gap:3px}.ji b{font-weight:700}.jt{font-weight:500;color:var(--mute);font-size:14px}.ji small{color:var(--mute);font-size:13px}
+.jl{font-style:italic}.jbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.jbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9b5cff,#ffd23f);transition:width 1s linear}
+.jact{display:grid;justify-items:end;gap:6px}.jp{font:400 18px Bungee,sans-serif;color:#9b5cff;white-space:nowrap}
+.ugrid{display:grid;gap:10px;margin-top:12px}
+.up{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px}
+.up.max{border-color:var(--mint)}.ue{font-size:34px;text-align:center}.up small{display:block;color:var(--mute);font-size:13px}.up .lv{font-weight:700;color:var(--ink)}
+.pips{display:flex;gap:3px;margin:4px 0}.pips i{width:14px;height:6px;border-radius:3px;background:var(--line)}.pips i.on{background:#9b5cff}
+.buy.dust{background:#9b5cff;box-shadow:0 3px 0 #5b3fa8}.buy.dust:disabled{background:var(--line);color:var(--mute);box-shadow:none}
+.r_observatory{background:radial-gradient(#fff 1px,transparent 1.5px) 0 0/28px 28px,radial-gradient(ellipse at 50% 100%,#5b3fa8 0 30%,transparent 31%),linear-gradient(#0d0a2b 0 72%,#3a2f68 72%)}
 .wag{animation:wag .8s ease-in-out infinite;transform-origin:150px 150px}@keyframes wag{50%{transform:rotate(-14deg)}}
 </style>
 
-<nav class="nav" aria-label="Main"><button data-go="pet"><span>🐾</span><span>Pet</span><i class="dot" id="navPet" hidden>!</i></button><button data-go="games"><span>🎲</span><span>Games</span><i class="dot" id="navGames" hidden></i></button><button data-go="shop"><span>🛍️</span><span>Shop</span></button><button data-go="stable"><span>🏡</span><span>Stable</span></button></nav>
+<nav class="nav" aria-label="Main"><button data-go="pet"><span>🐾</span><span>Pet</span><i class="dot" id="navPet" hidden>!</i></button><button data-go="games"><span>🎲</span><span>Games</span><i class="dot" id="navGames" hidden></i></button><button data-go="shop"><span>🛍️</span><span>Shop</span></button><button data-go="stable"><span>🏡</span><span>Stable</span><i class="dot" id="navStable" hidden>✨</i></button></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9"></canvas>
@@ -440,7 +462,7 @@ const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
 
 // ---------- storage ----------
 const KEY='petdle.v1';
-const fresh=()=>({coins:30,bankXp:0,inv:{apple:2,ball:1,soap:1},owned:{c_natural:1,c_mint:1,r_bedroom:1},pets:[],active:null,games:{},bonus:{}});
+const fresh=()=>({coins:30,bankXp:0,inv:{apple:2,ball:1,soap:1},owned:{c_natural:1,c_mint:1,r_bedroom:1},pets:[],active:null,games:{},bonus:{},dust:0,dustTotal:0,up:{}});
 let S=fresh();
 try{
   const s=JSON.parse(localStorage.getItem(KEY));
@@ -506,6 +528,7 @@ const COSM=[
   {id:'c_lava',slot:'color',n:'Lava',v:'#ff5252',price:80},
   {id:'c_cocoa',slot:'color',n:'Cocoa',v:'#8d5a3b',price:80},
   {id:'c_gold',slot:'color',n:'Gold',v:'#ffd700',price:250},
+  {id:'c_galaxy',slot:'color',n:'Galaxy',v:'#4b3bbd',dust:60},
   {id:'h_bow',slot:'hat',n:'Bow',price:40},
   {id:'h_flower',slot:'hat',n:'Flower',price:50},
   {id:'h_cap',slot:'hat',n:'Ball cap',price:60},
@@ -522,6 +545,7 @@ const COSM=[
   {id:'h_horns',slot:'hat',n:'Devil horns',price:150},
   {id:'h_pirate',slot:'hat',n:'Pirate hat',price:160},
   {id:'h_halo',slot:'hat',n:'Halo',price:180},
+  {id:'h_star',slot:'hat',n:'Star crown',dust:150},
   {id:'h_clover',slot:'hat',n:'Lucky clover',ex:'Roll Epic or better in Odds On'},
   {id:'h_grad',slot:'hat',n:'Scholar cap',ex:'Solve Snackword in 3 guesses or fewer'},
   {id:'h_claw',slot:'hat',n:'Prize plushie',ex:'Grab the 🐻 jackpot in Claw Crane'},
@@ -536,6 +560,7 @@ const COSM=[
   {id:'a_star',slot:'acc',n:'Sheriff star',price:60},
   {id:'a_lei',slot:'acc',n:'Flower lei',price:70},
   {id:'a_pearls',slot:'acc',n:'Pearls',price:90},
+  {id:'a_moon',slot:'acc',n:'Moon pendant',dust:90},
   {id:'a_bandana',slot:'acc',n:'Fetch bandana',ex:'Win Fetch in 5 guesses or fewer'},
   {id:'r_bedroom',slot:'room',n:'Bedroom',price:0},
   {id:'r_meadow',slot:'room',n:'Meadow',price:80},
@@ -547,6 +572,7 @@ const COSM=[
   {id:'r_under',slot:'room',n:'Under the sea',price:180},
   {id:'r_city',slot:'room',n:'Sunset city',price:200},
   {id:'r_castle',slot:'room',n:'Castle',price:250},
+  {id:'r_observatory',slot:'room',n:'Observatory',dust:250},
 ];
 const cosm=id=>COSM.find(c=>c.id===id);
 
@@ -558,6 +584,8 @@ const stageOf=xp=>STAGES.filter(s=>xp>=s[0]).pop();
 // rw = {coins, xp, items:{id:n}, cosm:[ids]}
 function grant(rw){
   const before=stageOf(S.xp);
+  // Lucky charm (Workshop) boosts game coins; adjust rw itself so the reward card shows the real amount
+  if(rw.coins&&!rw.charmed&&S.up&&S.up.charm){rw.coins=Math.round(rw.coins*(1+.1*S.up.charm));rw.charmed=1}
   if(rw.coins)S.coins+=rw.coins;
   if(rw.xp)S.xp+=Math.round(rw.xp*((S.pet&&SPECIES[S.pet.species].xp)||1));
   for(const [k,n] of Object.entries(rw.items||{}))S.inv[k]=(S.inv[k]||0)+n;
@@ -626,6 +654,7 @@ const HATS={
   h_horns:'<path d="M74 78Q58 52 72 34Q72 58 88 72Z" fill="#e53935"/><path d="M126 78Q142 52 128 34Q128 58 112 72Z" fill="#e53935"/>',
   h_pirate:'<path d="M54 82Q100 24 146 82Q100 70 54 82Z" fill="#1d1631"/><circle cx="100" cy="62" r="7" fill="#fff"/><path d="M93 70L107 76M107 70L93 76" stroke="#fff" stroke-width="2.5"/>',
   h_claw:'<g transform="translate(100 48)"><g fill="#c68a5a"><circle cx="-15" cy="-15" r="8"/><circle cx="15" cy="-15" r="8"/><circle r="20"/><ellipse cx="-18" cy="20" rx="7" ry="5"/><ellipse cx="18" cy="20" rx="7" ry="5"/></g><g fill="#ffcfa8"><circle cx="-15" cy="-15" r="4"/><circle cx="15" cy="-15" r="4"/><ellipse cy="7" rx="9" ry="7"/></g><circle cx="-7" cy="-3" r="3" fill="#1d1631"/><circle cx="7" cy="-3" r="3" fill="#1d1631"/><path d="M-3 4h6l-3 3z" fill="#1d1631"/><path d="M0-20v8" stroke="#8d5a3b" stroke-width="1.5" stroke-dasharray="2 2"/><path d="M-9 18L0 14L9 18L0 22Z" fill="#ff3d7f"/></g>',
+  h_star:'<path d="M100 18l8 18 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2z" fill="#ffd23f" stroke="#fff6" stroke-width="2"/><circle cx="70" cy="58" r="3" fill="#fff"/><circle cx="132" cy="50" r="2.5" fill="#fff"/><circle cx="124" cy="74" r="2" fill="#ffd23f"/>',
   h_halo:'<ellipse cx="100" cy="40" rx="32" ry="9" fill="none" stroke="#ffd23f" stroke-width="7"/><ellipse cx="100" cy="40" rx="32" ry="9" fill="none" stroke="#fff6" stroke-width="2"/>',
 };
 const ACCS={
@@ -640,6 +669,7 @@ const ACCS={
   a_tie:'<path d="M94 148H106L104 154H96Z" fill="#1c5fd1"/><path d="M96 154L91 178L100 186L109 178L104 154Z" fill="#2f80ff"/>',
   a_star:'<path d="M128 146l3.5 7 7.5 1-5.5 5 1.5 7.5-7-3.8-7 3.8 1.5-7.5-5.5-5 7.5-1z" fill="#ffd23f" stroke="#c9a227" stroke-width="1.5"/>',
   a_lei:[[60,144,'#ff3d7f'],[72,151,'#ffd23f'],[86,155,'#2ee6c5'],[100,157,'#ff8a00'],[114,155,'#ff3d7f'],[128,151,'#ffd23f'],[140,144,'#2ee6c5']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/><circle cx="${x}" cy="${y}" r="2.5" fill="#fff"/>`).join(''),
+  a_moon:'<path d="M66 144Q100 162 134 144" stroke="#c9c3e0" stroke-width="2" fill="none"/><path d="M106 154A12 12 0 1 0 106 174A9 9 0 1 1 106 154Z" fill="#ffe58a" stroke="#c9a227" stroke-width="1.5"/>',
   a_pearls:Array.from({length:11},(_,i)=>{const t=i/10,x=66+68*t,y=144+16*Math.sin(Math.PI*t);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#fffdf5" stroke="#d6cfc0"/>`}).join(''),
 };
 
@@ -710,7 +740,8 @@ const sellValue=p=>Math.max(10,Math.round(SPECIES[p.species].price*.5+p.xp*.1));
 function sim(){
   const P=S.pet;if(!P)return;
   const now=Date.now(),h=Math.min(72,(now-P.last)/36e5);P.last=now;if(h<=0)return;
-  const s=P.stats,rt=SPECIES[P.species].rates||{},R=k=>rt[k]??1;
+  // Pantry (Workshop) slows every drain a little
+  const s=P.stats,rt=SPECIES[P.species].rates||{},pf=1-.06*((S.up&&S.up.pantry)||0),R=k=>(rt[k]??1)*(k==='rest'||k==='poop'?1:pf);
   s.full-=5*h*R('full');s.fun-=4*h*R('fun');
   if(P.asleep){s.energy+=20*h*R('rest');if(s.energy>=100)P.asleep=false}else s.energy-=3*h*R('energy');
   if(R('poop')>0){P.poopT+=h*(P.asleep?.5:1)*R('poop');while(P.poopT>=4){P.poopT-=4;if(P.poops<4)P.poops++}}
@@ -760,7 +791,7 @@ function viewPet(el){
   </div>
   <div class="drawer" id="drawer" hidden></div>
   </section>
-  <section class="today" id="today"></section>`;
+  <section class="today" id="today"></section><section class="today work" id="work"></section>`;
 
   function render(){
     const P=S.pet,st=stageOf(S.xp),nx=STAGES[STAGES.indexOf(st)+1];
@@ -776,6 +807,9 @@ function viewPet(el){
     $('slpB').innerHTML=P.asleep?'<span>☀️</span>Wake':'<span>🌙</span>Sleep';
     if(drawer)openDrawer(drawer);
     const k=dkey(),left=GAMES.filter(g=>{const s=g.status(k);return !(s&&s.done)});
+    const wk=workers(),pd=pendingAll();
+    $('work').innerHTML=wk.length?`<div><b>✨ ${fmtDust(pd)} Stardust ready</b><p>${wk.map(p=>JOBS[p.species].e+' '+esc(p.name)).join(' · ')} ${wk.length>1?'are':'is'} at work.</p></div><button class="btn" data-stab="jobs">Collect</button>`
+      :`<div><b>Put ${esc(P.name)} to work ✨</b><p>Pets earn Stardust while you’re away, as ${JOBS[P.species].e} ${JOBS[P.species].n.toLowerCase()}.</p></div><button class="btn" data-stab="jobs">Jobs</button>`;
     $('today').innerHTML=left.length?`<div><b>${left.length} daily game${left.length>1?'s':''} left today</b><p>${left.map(g=>g.icon+' '+g.name).join(' · ')}: win food, toys and coins.</p></div><button class="btn" data-go="games">Play</button>`
       :`<div><b>All of today’s games are done ✓</b><p>New games in ${untilMidnight()}.</p></div>`;
     updateChrome();
@@ -853,7 +887,7 @@ function viewShop(el){
           const pic=sl==='color'?`<span class="sw" style="background:${c.v||SPECIES[L.species].c}"></span>`:sl==='room'?`<span class="sw room ${c.id}"></span>`:`<span class="mini">${petSVG({species:L.species,color:L.color,hat:sl==='hat'?c.id:null,acc:sl==='acc'?c.id:null})}</span>`;
           const fixed=sl==='color'||sl==='room';
           const btn=own?(P?(on?`<button class="buy on" data-wear="${c.id}" ${fixed?'disabled':''}>${fixed?'In use':'Wearing ✓'}</button>`:`<button class="buy" data-wear="${c.id}">${sl==='room'?'Move in':'Use'}</button>`):'<span class="owned">Owned</span>')
-            :c.ex?`<span class="lock">🔒 ${esc(c.ex)}</span>`:`<button class="buy" data-cbuy="${c.id}" ${S.coins<c.price?'disabled':''}>🪙 ${c.price}</button>`;
+            :c.dust?`<span class="lock">✨ ${c.dust} Stardust in the Workshop</span>`:c.ex?`<span class="lock">🔒 ${esc(c.ex)}</span>`:`<button class="buy" data-cbuy="${c.id}" ${S.coins<c.price?'disabled':''}>🪙 ${c.price}</button>`;
           return `<div class="si ${c.ex?'exc':''}">${pic}<b>${esc(c.n)}</b>${btn}</div>`}).join('')}</div>`).join('');
     }else{
       body=`<p class="note">Adopted pets go to your stable. Switch between them any time; pets in the stable are looked after and don’t get hungry.</p><div class="sgrid pets">${Object.entries(SPECIES).filter(([,sp])=>sp.price>0).sort((a,b)=>a[1].price-b[1].price).map(([id,sp])=>{
@@ -884,34 +918,172 @@ function viewShop(el){
   render();
 }
 
+// ===== src/work.js =====
+// ---------- work: pet jobs, Stardust and Workshop upgrades (the idle layer) ----------
+// Earnings are worked out from elapsed time when you collect, like pet needs, so nothing runs while the app is closed.
+// rate/hour = stage rate × job bonus × Cozy beds × where the pet is (active: by mood, stable: steady) × today's game boost
+const JOBS={
+  blob:{n:'Jelly tester',e:'🍮',lines:['Taste-testing jelly…','Wobbling with purpose…','Rating jelly 10/10…'],drops:['cookie','cake']},
+  cat:{n:'Pantry patrol',e:'🐭',lines:['Patrolling the pantry…','Staring at a wall (important)…','Guarding the fish…'],drops:['fish']},
+  dog:{n:'Mail carrier',e:'📬',lines:['Delivering parcels…','Wagging at the postbox…','Fetching the mail…'],drops:['ball','frisbee']},
+  bunny:{n:'Gardener',e:'🥕',lines:['Tending the carrots…','Hopping between rows…','Pulling weeds…'],drops:['carrot','apple']},
+  bear:{n:'Honey forager',e:'🍯',lines:['Sniffing out honey…','Climbing a tree…','Napping (still counts)…'],drops:['cake','cookie']},
+  frog:{n:'Lifeguard',e:'🛟',lines:['Watching the pond…','Practising the backstroke…','Blowing the whistle…'],drops:['soap','bubble']},
+  fuzzy:{n:'Toy-box guard',e:'🔦',lines:['Guarding the toy box…','Checking under the bed…','Growling softly…'],drops:['plush','puzzle']},
+  peepers:{n:'Stargazer',e:'🔭',lines:['Counting stars…','Spotting a comet…','Catching stardust…'],drops:[],mult:1.3},
+  ghost:{n:'Spooky tour guide',e:'🕯️',lines:['Spooking tourists…','Floating through walls…','Telling ghost stories…'],drops:['cookie','boba']},
+  dragon:{n:'Treasure keeper',e:'💎',lines:['Hoarding gems…','Polishing gold…','Counting coins twice…'],drops:[],mult:1.25},
+  idol:{n:'Pop star',e:'🎤',lines:['Rehearsing a show…','Signing autographs…','Practising a dance…'],drops:['boba','guitar']},
+};
+const STAGE_RATE={Baby:1,Kid:2,Teen:3,Adult:5};
+const UPG={
+  beds:{n:'Cozy beds',e:'🛏️',max:10,base:10,grow:1.6,fx:l=>`+${l*15}% Stardust`},
+  slots:{n:'Bigger stable',e:'🏡',max:4,base:40,grow:3,fx:l=>`${2+l} pets can work at once`},
+  overtime:{n:'Overtime',e:'⏰',max:4,base:25,grow:2.2,fx:l=>`Pets work up to ${8+l*4}h between collections`},
+  magnet:{n:'Lucky finds',e:'🧲',max:5,base:20,grow:1.9,fx:l=>`${6+l*4}% chance per hour to find an item`},
+  pantry:{n:'Pantry',e:'🥫',max:5,base:30,grow:2,fx:l=>`Needs drop ${l*6}% slower`},
+  charm:{n:'Lucky charm',e:'🍀',max:5,base:50,grow:2.1,fx:l=>`+${l*10}% coins from daily games`},
+};
+const lvl=id=>(S.up&&S.up[id])||0;
+const upCost=id=>Math.round(UPG[id].base*Math.pow(UPG[id].grow,lvl(id)));
+const workSlots=()=>2+lvl('slots');
+const capHours=()=>8+lvl('overtime')*4;
+const workers=()=>S.pets.filter(p=>p.work);
+const gameBoost=()=>1+.25*doneToday().length;
+const placeMult=p=>p.id===S.active?.5+mood(p)/100:.8;
+const workRate=p=>STAGE_RATE[stageOf(p.xp)[1]]*(JOBS[p.species].mult||1)*(1+.15*lvl('beds'))*placeMult(p)*gameBoost();
+function pending(p){if(!p.work)return {dust:0,h:0};const h=Math.min(capHours(),(Date.now()-p.work)/36e5);return {dust:workRate(p)*h,h}}
+const pendingAll=()=>workers().reduce((a,p)=>a+pending(p).dust,0);
+
+// collect from the given pets; returns {dust, items, golden:[names]}
+function collect(pets){
+  const out={dust:0,items:{},golden:[]};
+  for(const p of pets){
+    const {dust,h}=pending(p);if(dust<=0)continue;
+    let d=dust;
+    if(h>=1&&Math.random()<1/15){d*=3;out.golden.push(p.name)} // Golden shift
+    out.dust+=d;
+    const drops=JOBS[p.species].drops;
+    if(drops.length)for(let i=0;i<Math.floor(h);i++)if(Math.random()<.06+.04*lvl('magnet')){const it=drops[Math.floor(Math.random()*drops.length)];out.items[it]=(out.items[it]||0)+1}
+    p.work=Date.now();
+  }
+  S.dust=(S.dust||0)+out.dust;S.dustTotal=(S.dustTotal||0)+out.dust;
+  for(const [k,n] of Object.entries(out.items))S.inv[k]=(S.inv[k]||0)+n;
+  save();return out;
+}
+// little ✨ that fly from an element to the Stardust chip
+function dustBurst(from,n=12){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const a=from.getBoundingClientRect(),b=$('dustChip').getBoundingClientRect();
+  for(let i=0;i<n;i++){const s=document.createElement('span');s.className='flyd';s.textContent='✨';document.body.append(s);
+    const x0=a.left+a.width/2+(Math.random()-.5)*a.width*.6,y0=a.top+a.height/2;s.style.left=x0+'px';s.style.top=y0+'px';
+    const mx=(Math.random()-.5)*160,my=-60-Math.random()*80;
+    s.animate([{transform:'translate(0,0) scale(.6)',opacity:1},{transform:`translate(${mx}px,${my}px) scale(1.2)`,opacity:1,offset:.35},{transform:`translate(${b.left+b.width/2-x0}px,${b.top+b.height/2-y0}px) scale(.5)`,opacity:.9}],{duration:900+i*40,easing:'cubic-bezier(.3,.6,.4,1)'}).onfinish=()=>s.remove();
+    setTimeout(()=>tone(1200+i*60,.05,'triangle',.03),300+i*40)}
+  setTimeout(()=>{const c=$('dustChip');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')},950);
+}
+const fmtDust=v=>v<10?v.toFixed(1):Math.floor(v).toLocaleString();
+
+// ---------- Jobs tab ----------
+function jobsPanel(el){
+  const k=dkey(),done=doneToday(k).length;
+  const used=workers().length,slots=workSlots();
+  el.innerHTML=`<div class="dustbar"><div><span class="big">✨ <b id="dustNow">${fmtDust(S.dust||0)}</b></span><small>Stardust</small></div>
+    <div class="boost"><b>×${gameBoost().toFixed(2).replace(/\.?0+$/,'')}</b><small>today’s boost · ${done}/${GAMES.length} games</small></div></div>
+    ${done<GAMES.length?`<p class="hint">🎮 Each daily game you finish adds +25% to everything your pets earn today. <button class="lnk" data-go="games">Play now</button></p>`:'<p class="hint">🔥 Max boost today: all games done!</p>'}
+    <div class="collect"><button class="go" id="colAll"><span>Collect</span> <span>✨ <b id="pendAll">0</b></span></button></div>
+    <p class="note">${used}/${slots} working · pets work up to ${capHours()}h between collections. Your active pet works harder when it’s happy (up to ×1.5); pets in the stable work at a steady ×0.8.</p>
+    <div class="jlist">${S.pets.map(p=>{const J=JOBS[p.species],on=p.id===S.active;
+      return `<div class="job ${p.work?'busy':''}" data-pid="${p.id}"><span class="mini">${petSVG(p,{m:on?mood(p):80,asleep:false})}</span>
+      <div class="ji"><b>${esc(p.name)} <span class="jt">${J.e} ${J.n}</span></b>
+      <small class="jl" id="jl_${p.id}">${p.work?J.lines[0]:'Off duty'}</small>
+      <div class="jbar"><i id="jb_${p.id}"></i></div>
+      <small><span id="jr_${p.id}"></span>${J.drops.length?` · finds ${[...new Set(J.drops)].map(d=>ITEMS[d].e).join('')}`:` · ${J.mult}× Stardust`}</small></div>
+      <div class="jact">${p.work?`<b class="jp">✨ <span id="jp_${p.id}">0</span></b><button class="btn sm" data-stop="${p.id}">Stop</button>`:`<button class="buy" data-start="${p.id}" ${used>=slots?'disabled':''}>Start job</button>`}</div></div>`}).join('')}</div>
+    ${used>=slots&&S.pets.length>slots?'<p class="note">All work slots are full. Build a <b>Bigger stable</b> in the Workshop to put more pets to work.</p>':''}
+    ${S.pets.length<2?'<p class="note">Tip: adopt more pets in the shop. Pets resting in the stable can work too.</p>':''}`;
+  let tick=0;
+  function live(){
+    tick++;let tot=0;
+    for(const p of S.pets){if(!p.work)continue;const {dust,h}=pending(p);tot+=dust;
+      const pe=$('jp_'+p.id);if(!pe)continue;pe.textContent=fmtDust(dust);
+      $('jb_'+p.id).style.width=(h/capHours()*100)+'%';
+      $('jr_'+p.id).textContent=h>=capHours()?'Shift full! Collect to keep earning':`${workRate(p).toFixed(1)}/h · ${Math.floor(h)}h ${Math.floor(h%1*60)}m worked`;
+      if(tick%4===0){const L=JOBS[p.species].lines;$('jl_'+p.id).textContent=L[(tick/4)%L.length]}}
+    for(const p of S.pets)if(!p.work){const r=$('jr_'+p.id);if(r)r.textContent=`Would earn ${workRate(p).toFixed(1)}/h`}
+    $('pendAll').textContent=fmtDust(tot);$('colAll').disabled=tot<.1;
+  }
+  live();
+  return setInterval(live,1000);
+}
+function doCollect(pets,btn){
+  sim();const r=collect(pets);if(r.dust<.05)return;
+  dustBurst(btn,Math.min(24,6+Math.floor(r.dust/3)));
+  const items=Object.entries(r.items).map(([k,n])=>`${ITEMS[k].e}${n>1?'×'+n:''}`).join(' ');
+  if(r.golden.length){chord([784,988,1175,1568],.4);confetti(140,'#ffd23f');toast(`🌟 Golden shift! ${r.golden.join(' & ')} earned triple. +${fmtDust(r.dust)} ✨${items?' · found '+items:''}`)}
+  else{chord([659,784,988],.25);toast(`+${fmtDust(r.dust)} Stardust${items?' · found '+items:''}`)}
+}
+
+// ---------- Workshop tab ----------
+function workshopPanel(el){
+  el.innerHTML=`<div class="dustbar"><div><span class="big">✨ <b>${fmtDust(S.dust||0)}</b></span><small>Stardust · ${fmtDust(S.dustTotal||0)} earned all-time</small></div></div>
+  <div class="ugrid">${Object.entries(UPG).map(([id,u])=>{const l=lvl(id),max=l>=u.max,c=upCost(id);
+    return `<div class="up ${max?'max':''}"><span class="ue">${u.e}</span><div><b>${u.n}</b><small class="lv">Level ${l}/${u.max}</small>
+      <div class="pips">${Array.from({length:u.max},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div>
+      <small>${l?u.fx(l):'Not built yet'}${max?'':` → <b>${u.fx(l+1)}</b>`}</small></div>
+      ${max?'<span class="owned">MAX</span>':`<button class="buy dust" data-up="${id}" ${(S.dust||0)<c?'disabled':''}>✨ ${c}</button>`}</div>`}).join('')}</div>
+  <h3 class="sh">Stardust specials</h3>
+  <div class="sgrid">${COSM.filter(c=>c.dust).map(c=>`<div class="si">${c.slot==='color'?`<span class="sw" style="background:${c.v}"></span>`:c.slot==='room'?`<span class="sw room ${c.id}"></span>`:`<span class="mini">${petSVG({species:(S.pet||{}).species||'blob',color:(S.pet||{}).color,hat:c.slot==='hat'?c.id:null,acc:c.slot==='acc'?c.id:null})}</span>`}<b>${esc(c.n)}</b>${S.owned[c.id]?'<span class="owned">Owned · use it in Shop → Style</span>':`<button class="buy dust" data-dbuy="${c.id}" ${(S.dust||0)<c.dust?'disabled':''}>✨ ${c.dust}</button>`}</div>`).join('')}</div>`;
+}
+
 // ===== src/stable.js =====
-// ---------- stable: all your pets, switch and sell ----------
-function viewStable(el){
-  let confirmSell=null;
-  function render(){
-    sim();
-    if(!S.pets.length){el.innerHTML=`<section class="stable"><h2 class="ht">Stable</h2><p class="note">No pets yet. Hatch your first one on the Pet tab.</p><button class="btn" data-go="pet">Get a pet</button></section>`;return}
-    el.innerHTML=`<section class="stable"><div class="shophead"><h2>Stable</h2><span class="chip">${S.pets.length} pet${S.pets.length>1?'s':''}</span></div>
-    <p class="note">Your active pet lives in your room. Pets resting here are looked after, so their needs don’t drop.</p>
+// ---------- stable: your pets, their jobs, and the Workshop ----------
+let stableTab='pets';
+function viewStable(el,arg){
+  if(arg)stableTab=arg;
+  let confirmSell=null,iv=null;
+  function petsPanel(box){
+    box.innerHTML=`<p class="note">Your active pet lives in your room. Pets resting here are looked after, so their needs don’t drop.</p>
     <div class="slist">${S.pets.map(p=>{
       const sp=SPECIES[p.species],st=stageOf(p.xp),on=p.id===S.active,v=sellValue(p);
       const sell=on?'':confirmSell===p.id?`<button class="btn sm danger" data-sell="${p.id}">Sell for 🪙 ${v}? Tap to confirm</button><button class="btn sm" data-cancel="1">Keep</button>`:`<button class="btn sm" data-ask="${p.id}">Sell · 🪙 ${v}</button>`;
       return `<div class="sp ${on?'on':''}"><span class="mini big ${p.room}">${petSVG(p,{m:on?mood(p):80,asleep:on&&p.asleep})}</span>
-        <div class="spi"><b>${esc(p.name)}</b><small>${sp.n} (${sp.kind}) · ${st[1]} · ${p.xp} XP</small><small>${on?'Active · mood '+Math.round(mood(p))+'%':'Resting in the stable'}</small>
+        <div class="spi"><b>${esc(p.name)}</b><small>${sp.n} (${sp.kind}) · ${st[1]} · ${p.xp} XP</small><small>${on?'Active · mood '+Math.round(mood(p))+'%':'Resting in the stable'}${p.work?` · ${JOBS[p.species].e} working`:''}</small>
         <div class="acts">${on?'<span class="tag">★ Active</span><button class="btn sm" data-go="pet">Visit</button>':`<button class="btn sm" data-use="${p.id}">Bring out</button>`}${sell}</div></div></div>`}).join('')}</div>
     <div class="acts"><button class="btn" data-shop="pets">Adopt more pets</button></div>
-    <p class="note">Selling returns half the adoption price plus 1 coin per 10 XP. Your active pet can’t be sold: bring out another first.</p></section>`;
+    <p class="note">Selling returns half the adoption price plus 1 coin per 10 XP, and collects any Stardust it earned. Your active pet can’t be sold: bring out another first.</p>`;
+  }
+  function render(){
+    clearInterval(iv);iv=null;sim();
+    if(!S.pets.length){el.innerHTML=`<section class="stable"><h2 class="ht">Stable</h2><p class="note">No pets yet. Hatch your first one on the Pet tab.</p><button class="btn" data-go="pet">Get a pet</button></section>`;return}
+    const ready=pendingAll();
+    el.innerHTML=`<section class="stable"><div class="shophead"><h2>Stable</h2><span class="chip">${S.pets.length} pet${S.pets.length>1?'s':''}</span></div>
+    <div class="tabs" role="tablist">${[['pets','Pets'],['jobs','Jobs'+(ready>=1?' ✨':'')],['shop','Workshop']].map(([t,l])=>`<button role="tab" data-st="${t}" aria-selected="${stableTab===t}">${l}</button>`).join('')}</div>
+    <div id="stBox"></div></section>`;
+    const box=$('stBox');
+    if(stableTab==='jobs')iv=jobsPanel(box);else if(stableTab==='shop')workshopPanel(box);else petsPanel(box);
+    updateChrome();
   }
   el.onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.use){setActive(b.dataset.use);tone(660,.08,'triangle',.06);toast(`${S.pet.name} is out of the stable!`);confirmSell=null;render();updateChrome();return}
+    if(b.dataset.st){stableTab=b.dataset.st;confirmSell=null;render();return}
+    if(b.dataset.use){setActive(b.dataset.use);tone(660,.08,'triangle',.06);toast(`${S.pet.name} is out of the stable!`);confirmSell=null;render();return}
     if(b.dataset.ask){confirmSell=b.dataset.ask;render();return}
     if(b.dataset.cancel){confirmSell=null;render();return}
     if(b.dataset.sell){const p=S.pets.find(x=>x.id===b.dataset.sell);if(!p||p.id===S.active)return;const v=sellValue(p);
-      S.pets=S.pets.filter(x=>x!==p);S.coins+=v;save();tone(988,.1,'triangle',.06);toast(`Sold ${p.name} for ${v} coins.`);confirmSell=null;render();updateChrome();return}
-    if(b.dataset.shop){shopTab=b.dataset.shop;show('shop')}
+      if(p.work)collect([p]);
+      S.pets=S.pets.filter(x=>x!==p);S.coins+=v;save();tone(988,.1,'triangle',.06);toast(`Sold ${p.name} for ${v} coins.`);confirmSell=null;render();return}
+    if(b.dataset.shop){shopTab=b.dataset.shop;show('shop');return}
+    if(b.dataset.start){if(workers().length>=workSlots())return;const p=S.pets.find(x=>x.id===b.dataset.start);p.work=Date.now();save();
+      chord([523,659],.15);toast(`${p.name} clocked in as ${JOBS[p.species].n.toLowerCase()} ${JOBS[p.species].e}`);render();return}
+    if(b.dataset.stop){const p=S.pets.find(x=>x.id===b.dataset.stop);doCollect([p],b);p.work=null;save();render();return}
+    if(b.id==='colAll'){doCollect(workers(),b);render();return}
+    if(b.dataset.up){const id=b.dataset.up,c=upCost(id);if((S.dust||0)<c||lvl(id)>=UPG[id].max)return;
+      S.dust-=c;S.up=S.up||{};S.up[id]=lvl(id)+1;save();chord([523,659,784,1047],.3);confetti(70,'#9b5cff');toast(`${UPG[id].e} ${UPG[id].n} is now level ${S.up[id]}!`);render();return}
+    if(b.dataset.dbuy){const c=cosm(b.dataset.dbuy);if((S.dust||0)<c.dust)return;S.dust-=c.dust;S.owned[c.id]=1;if(S.pet)S.pet[c.slot]=c.id;save();chord([659,784,988],.3);toast(`Got the ${c.n}!`);render();return}
   };
   render();
+  return ()=>clearInterval(iv);
 }
 
 // ===== src/games/slots.js =====
@@ -1308,8 +1480,9 @@ function updateChrome(){
   const left=GAMES.length-doneToday().length;
   $('navGames').textContent=left||'';$('navGames').hidden=!left;
   sim();$('navPet').hidden=!needsCare();
+  $('dust').textContent=fmtDust(S.dust||0);$('navStable').hidden=!(S.pets.length&&pendingAll()>=5);
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();if(b.dataset.go==='shop'&&b.closest('.drawer'))shopTab='supplies';show(b.dataset.go)}});
+document.addEventListener('click',e=>{const sb=e.target.closest('[data-stab]');if(sb){show('stable',sb.dataset.stab);return}const b=e.target.closest('[data-go]');if(b){e.preventDefault();if(b.dataset.go==='shop'&&b.closest('.drawer'))shopTab='supplies';show(b.dataset.go)}});
 setInterval(updateChrome,60000);
 show('pet');
 

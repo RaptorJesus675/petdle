@@ -47,7 +47,7 @@ h1{font:400 clamp(30px,7vw,44px)/1.05 Bungee,sans-serif;margin:0;letter-spacing:
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:500;z-index:8;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
-<header class="top"><h1>Petdle</h1><div class="chips"><span class="chip" title="Coins">🪙 <b id="coins">0</b></span><span class="chip" title="Days in a row with a game played">🔥 <b id="streak">0</b> day streak</span></div></header>
+<header class="top"><h1>Petdle</h1><div class="chips"><span class="chip" title="Coins">🪙 <b id="coins">0</b></span><span class="chip" id="dustChip" title="Stardust">✨ <b id="dust">0</b></span><span class="chip" title="Days in a row with a game played">🔥 <b id="streak">0</b> day streak</span></div></header>
 <main id="view" class="view"></main>
 
 <style>
@@ -280,10 +280,32 @@ input{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--
 .spi{display:grid;gap:2px}.spi b{font:400 20px Bungee,sans-serif}.spi small{color:var(--mute)}.spi .acts{margin-top:6px}
 .tag{background:var(--pink);color:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;align-self:center}
 .btn.danger{border-color:var(--pink);color:var(--pink)}
+.today.work{margin-top:10px;background:linear-gradient(120deg,#3a2f68,#5b3fa8)}
+#dustChip b{color:#ffd23f}#dustChip.bump{animation:bump .4s ease-out}@keyframes bump{40%{transform:scale(1.25)}}
+.flyd{position:fixed;z-index:20;pointer-events:none;font-size:18px;margin:-9px 0 0 -9px}
+.dustbar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(120deg,#2b2250,#5b3fa8);color:#fff;border-radius:18px;padding:14px 16px;margin-top:4px}
+.dustbar small{display:block;color:#fffb;font-size:13px}.dustbar .big{font:400 28px Bungee,sans-serif}.dustbar .big b{color:#ffd23f}
+.boost{text-align:right}.boost b{font:400 26px Bungee,sans-serif;color:var(--mint)}
+.hint{margin:10px 0 0;font-size:14px}.lnk{border:0;background:none;color:var(--pink);font-weight:700;text-decoration:underline;padding:0}
+.collect .go{display:flex;justify-content:center;gap:10px;margin-top:12px;background:linear-gradient(90deg,#9b5cff,#ff3d7f);box-shadow:0 6px 0 #5b3fa8}
+.collect .go b{color:#ffd23f}
+.jlist{display:grid;gap:10px;margin-top:12px}
+.job{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px}
+.job.busy{border-color:#9b5cff}.job .mini{width:64px;height:64px}
+.job.busy .mini svg{animation:work 1.2s ease-in-out infinite}@keyframes work{50%{transform:translateY(-6%) rotate(-3deg)}}
+.ji{display:grid;gap:3px}.ji b{font-weight:700}.jt{font-weight:500;color:var(--mute);font-size:14px}.ji small{color:var(--mute);font-size:13px}
+.jl{font-style:italic}.jbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.jbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9b5cff,#ffd23f);transition:width 1s linear}
+.jact{display:grid;justify-items:end;gap:6px}.jp{font:400 18px Bungee,sans-serif;color:#9b5cff;white-space:nowrap}
+.ugrid{display:grid;gap:10px;margin-top:12px}
+.up{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px}
+.up.max{border-color:var(--mint)}.ue{font-size:34px;text-align:center}.up small{display:block;color:var(--mute);font-size:13px}.up .lv{font-weight:700;color:var(--ink)}
+.pips{display:flex;gap:3px;margin:4px 0}.pips i{width:14px;height:6px;border-radius:3px;background:var(--line)}.pips i.on{background:#9b5cff}
+.buy.dust{background:#9b5cff;box-shadow:0 3px 0 #5b3fa8}.buy.dust:disabled{background:var(--line);color:var(--mute);box-shadow:none}
+.r_observatory{background:radial-gradient(#fff 1px,transparent 1.5px) 0 0/28px 28px,radial-gradient(ellipse at 50% 100%,#5b3fa8 0 30%,transparent 31%),linear-gradient(#0d0a2b 0 72%,#3a2f68 72%)}
 .wag{animation:wag .8s ease-in-out infinite;transform-origin:150px 150px}@keyframes wag{50%{transform:rotate(-14deg)}}
 </style>
 
-<nav class="nav" aria-label="Main"><button data-go="pet"><span>🐾</span><span>Pet</span><i class="dot" id="navPet" hidden>!</i></button><button data-go="games"><span>🎲</span><span>Games</span><i class="dot" id="navGames" hidden></i></button><button data-go="shop"><span>🛍️</span><span>Shop</span></button><button data-go="stable"><span>🏡</span><span>Stable</span></button></nav>
+<nav class="nav" aria-label="Main"><button data-go="pet"><span>🐾</span><span>Pet</span><i class="dot" id="navPet" hidden>!</i></button><button data-go="games"><span>🎲</span><span>Games</span><i class="dot" id="navGames" hidden></i></button><button data-go="shop"><span>🛍️</span><span>Shop</span></button><button data-go="stable"><span>🏡</span><span>Stable</span><i class="dot" id="navStable" hidden>✨</i></button></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9"></canvas>

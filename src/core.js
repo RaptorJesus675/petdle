@@ -14,7 +14,7 @@ const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
 
 // ---------- storage ----------
 const KEY='petdle.v1';
-const fresh=()=>({coins:30,bankXp:0,inv:{apple:2,ball:1,soap:1},owned:{c_natural:1,c_mint:1,r_bedroom:1},pets:[],active:null,games:{},bonus:{}});
+const fresh=()=>({coins:30,bankXp:0,inv:{apple:2,ball:1,soap:1},owned:{c_natural:1,c_mint:1,r_bedroom:1},pets:[],active:null,games:{},bonus:{},dust:0,dustTotal:0,up:{}});
 let S=fresh();
 try{
   const s=JSON.parse(localStorage.getItem(KEY));
@@ -80,6 +80,7 @@ const COSM=[
   {id:'c_lava',slot:'color',n:'Lava',v:'#ff5252',price:80},
   {id:'c_cocoa',slot:'color',n:'Cocoa',v:'#8d5a3b',price:80},
   {id:'c_gold',slot:'color',n:'Gold',v:'#ffd700',price:250},
+  {id:'c_galaxy',slot:'color',n:'Galaxy',v:'#4b3bbd',dust:60},
   {id:'h_bow',slot:'hat',n:'Bow',price:40},
   {id:'h_flower',slot:'hat',n:'Flower',price:50},
   {id:'h_cap',slot:'hat',n:'Ball cap',price:60},
@@ -96,6 +97,7 @@ const COSM=[
   {id:'h_horns',slot:'hat',n:'Devil horns',price:150},
   {id:'h_pirate',slot:'hat',n:'Pirate hat',price:160},
   {id:'h_halo',slot:'hat',n:'Halo',price:180},
+  {id:'h_star',slot:'hat',n:'Star crown',dust:150},
   {id:'h_clover',slot:'hat',n:'Lucky clover',ex:'Roll Epic or better in Odds On'},
   {id:'h_grad',slot:'hat',n:'Scholar cap',ex:'Solve Snackword in 3 guesses or fewer'},
   {id:'h_claw',slot:'hat',n:'Prize plushie',ex:'Grab the 🐻 jackpot in Claw Crane'},
@@ -110,6 +112,7 @@ const COSM=[
   {id:'a_star',slot:'acc',n:'Sheriff star',price:60},
   {id:'a_lei',slot:'acc',n:'Flower lei',price:70},
   {id:'a_pearls',slot:'acc',n:'Pearls',price:90},
+  {id:'a_moon',slot:'acc',n:'Moon pendant',dust:90},
   {id:'a_bandana',slot:'acc',n:'Fetch bandana',ex:'Win Fetch in 5 guesses or fewer'},
   {id:'r_bedroom',slot:'room',n:'Bedroom',price:0},
   {id:'r_meadow',slot:'room',n:'Meadow',price:80},
@@ -121,6 +124,7 @@ const COSM=[
   {id:'r_under',slot:'room',n:'Under the sea',price:180},
   {id:'r_city',slot:'room',n:'Sunset city',price:200},
   {id:'r_castle',slot:'room',n:'Castle',price:250},
+  {id:'r_observatory',slot:'room',n:'Observatory',dust:250},
 ];
 const cosm=id=>COSM.find(c=>c.id===id);
 
@@ -132,6 +136,8 @@ const stageOf=xp=>STAGES.filter(s=>xp>=s[0]).pop();
 // rw = {coins, xp, items:{id:n}, cosm:[ids]}
 function grant(rw){
   const before=stageOf(S.xp);
+  // Lucky charm (Workshop) boosts game coins; adjust rw itself so the reward card shows the real amount
+  if(rw.coins&&!rw.charmed&&S.up&&S.up.charm){rw.coins=Math.round(rw.coins*(1+.1*S.up.charm));rw.charmed=1}
   if(rw.coins)S.coins+=rw.coins;
   if(rw.xp)S.xp+=Math.round(rw.xp*((S.pet&&SPECIES[S.pet.species].xp)||1));
   for(const [k,n] of Object.entries(rw.items||{}))S.inv[k]=(S.inv[k]||0)+n;
