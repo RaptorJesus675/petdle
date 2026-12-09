@@ -1,0 +1,49 @@
+# Petdle
+
+A virtual pet you care for with rewards from daily games. Each game can be played once a day and pays out a different kind of reward; you spend those rewards feeding, entertaining, washing and dressing up your pet.
+
+## Daily games
+| Game | How it plays | Rewards |
+|---|---|---|
+| 🎰 Odds On | Pull a slot lever; six reels land on 000000–999999. Rare patterns (primes, palindromes, 777…) score points. | Coins by roll tier (8–250, about 18 a day on average), +3 per new badge (up to +15 a roll). Epic roll or better: exclusive Lucky clover hat. |
+| 🔤 Snackword | Guess the five-letter word in six tries. Same word for everyone each day. | Food: better haul for fewer guesses. Solve in ≤3: exclusive Scholar cap. |
+| 🦴 Fetch | Find the bone at a number from 1–500 in 9 digs, with higher/lower and warmth hints. Same for everyone each day. | Toys and soap. Win in ≤5: exclusive Fetch bandana. |
+| 🕹️ Claw Crane | A claw slides over six prizes; tap Drop to grab one. Dead centre grips best, the edges often slip. Two drops. Each player gets their own random machine each day. | One toy (Ball to Guitar), or a 🎁 capsule holding an unowned shop hat or accessory (up to 110 coins). About 1 day in 10 the machine has a 🐻 jackpot: grab it for the exclusive Prize plushie hat. Two slips: a consolation Ball. |
+
+Every game also gives 10+ coins and XP. Finishing all games in a day pays a 25-coin bonus.
+
+## Pets
+- Start by choosing a free Blobby, Kitty or Puppy. Each pet grows Baby → Kid (120 XP) → Teen (350) → Adult (800).
+- **Pet store** (Shop → Pet store): Bunny 120, Froggy 120, Kitty 150, Puppy 150, Cub 180, Fuzzy 200, Peepers 220, Boo 260, Dragonet 400, Idol 500. Each species has a perk, e.g. Boo never poops, Dragonet earns 50% more XP, Puppy gets double fun from pats.
+- **Stable**: all your pets. One is active; the rest rest in the stable and their needs don't drop. Sell any non-active pet for half its price plus 1 coin per 10 XP.
+- Species art lives in `src/species.js`; all species share one frame so every hat and accessory fits.
+- Four needs (0–100) that drop in real time, even with the app closed (capped at 72 h): Food −5/h, Fun −4/h, Energy −3/h awake (+20/h asleep), Clean −1.5/h plus −4/h per uncleaned poop. It poops about every 4 h; tap a poop to clean it.
+- Care: Feed (food items), Play (toys, cost energy), Wash (soap, bubble bath), Sleep/Wake, and tap the pet for a pat.
+- Shop: buy supplies, colors, hats, accessories and rooms with coins. Exclusives can only be won.
+
+## Files
+- `index.html` – the finished, self-contained app. Open it in a browser.
+- `src/template.html` – page shell and all styles.
+- `src/core.js` – helpers, saved state, item and cosmetic catalogs, rewards, sound, confetti.
+- `src/pet.js` – pet drawing (SVG), needs simulation, care screen, hatching.
+- `src/species.js` – pet species (art, perks, prices) plus hat and accessory art.
+- `src/shop.js` – shop: supplies, style, pet store.
+- `src/stable.js` – stable: switch and sell pets.
+- `src/games/*.js` – one file per daily game. Each calls `GAMES.push({id,name,icon,blurb,reward,status,mount})`.
+- `src/main.js` – navigation between Pet, Games and Shop.
+- `src/badges.js` – Odds On badges: id, name, description, test function.
+- `scripts/stats.js` – counts each badge's odds over all 1,000,000 numbers. The build fails if any number would earn no badge, if a badge can never be earned, or if two badges share an id.
+- `scripts/build.js` – joins everything into `index.html`.
+
+Odds On has 113 badges and every number earns at least one. Coins depend on where a roll ranks among all possible rolls (its percentile), not on raw points, so adding badges never inflates the economy.
+
+## Commands
+- `npm run build` – recompute badge odds (~5 s) and rebuild `index.html`.
+- `npm start` – serve locally at http://localhost:5173.
+
+## Adding a game
+Create `src/games/<name>.js` that pushes an entry onto `GAMES`, add it to `ORDER` in `scripts/build.js`, and rebuild. In `mount(el)`, render into `el`, store the day's state in `gs('<id>').days[dkey()]`, then on finish call `grant(reward)`, `gameFinished()` and show `rewardCard(reward)`. Return a cleanup function if you add global listeners.
+
+## Notes
+- Progress is saved in localStorage (key `petdle.v1`). Old Odds On progress (`oddson.v1`) is imported on first load.
+- Days roll over at local midnight.

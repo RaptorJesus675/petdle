@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Petdle</title>
+<meta name="claude:search" content="Petdle is a virtual pet you care for with rewards from daily puzzle games. A round blob pet hatches from an egg and gets hungry, bored, dirty and sleepy over real time. Three once-a-day games pay rewards: Odds On, a slot machine roll that pays coins for rare number patterns; Snackword, a five-letter word guessing game that pays food; and Fetch, a higher-or-lower number hunt that pays toys and soap. A shop sells food, toys, colors, hats, accessories and rooms. Bright arcade look in yellow, plum, hot pink and mint.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, cheerful arcade with a soft spot for a little blob pet
+   IDEA: a pocket arcade where the prize counter feeds your pet
+   PICTURE: the pet in its room is the home screen; games are coin-op cabinets
+   COLOUR and TYPE: marquee yellow ground, ink-plum panels, hot pink + mint; Bungee for display, Rubik body
+   LAYOUT: one column, header chips, view, bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#16112a);--ink:light-dark(#1d1631,#f6f0ff);--cab:light-dark(#241b3d,#2b2250);--cab2:light-dark(#382b5c,#3a2f68);--pink:#ff3d7f;--mint:#2ee6c5;--card:light-dark(#fff8df,#221b3c);--mute:light-dark(#5b5070,#b5a9d6);--line:light-dark(#1d163133,#ffffff22)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.wrap{max-width:720px;margin:0 auto;padding:16px max(4vw,14px) calc(96px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h2,h3{margin:0}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+.btn{border:2px solid var(--ink);background:none;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:700}
+.btn.sm{padding:6px 12px;min-height:38px;font-size:14px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.meter i{display:block;height:100%;width:0;border-radius:99px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.chip{background:var(--cab);color:#fff;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:500;white-space:nowrap}
+.chip b{color:var(--mint)}
+.none{color:var(--mute);margin:0}
+.tabs{display:flex;gap:14px;margin:26px 0 12px}
+.tabs button{border:0;background:none;padding:8px 4px;min-height:44px;font:400 18px Bungee,sans-serif;color:var(--mute);border-bottom:4px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--pink)}
+.go{display:block;width:100%;margin-top:16px;border:0;border-radius:18px;background:var(--pink);color:#fff;font:400 clamp(22px,6vw,30px)/1 Bungee,sans-serif;padding:20px;box-shadow:0 6px 0 #a8124a;transition:transform .08s,box-shadow .08s}
+.go:active{transform:translateY(5px);box-shadow:0 1px 0 #a8124a}
+.go:disabled{background:#5d4f86;box-shadow:0 6px 0 #3a2f5a;cursor:default;font-size:clamp(16px,4.5vw,20px)}
+.go.sm{width:auto;margin:0;padding:12px 20px;font-size:18px;border-radius:14px;box-shadow:0 4px 0 #a8124a}
+</style></head><body><div class="wrap">
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font:400 clamp(30px,7vw,44px)/1.05 Bungee,sans-serif;margin:0;letter-spacing:.01em}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--cab);display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 0 #0003}
+.nav button{position:relative;border:0;background:none;color:#fffa;display:grid;justify-items:center;gap:2px;padding:6px clamp(10px,4vw,22px);border-radius:14px;min-height:52px;font-size:13px;font-weight:500}
+.nav button span:first-child{font-size:22px;line-height:1}
+.nav button[aria-current=page]{background:#fff2;color:#fff}
+.nav .dot{position:absolute;top:2px;right:12px;min-width:18px;height:18px;border-radius:9px;background:var(--pink);color:#fff;font-size:11px;font-weight:700;line-height:18px;padding:0 5px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:500;z-index:8;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<header class="top"><h1>Petdle</h1><div class="chips"><span class="chip" title="Coins">🪙 <b id="coins">0</b></span><span class="chip" title="Days in a row with a game played">🔥 <b id="streak">0</b> day streak</span></div></header>
+<main id="view" class="view"></main>
+
+<style>
+/* pet */
+.petcard{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:16px}
+.pethead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.pethead h2{font:400 clamp(24px,6vw,32px)/1.1 Bungee,sans-serif}
+.lvl{color:var(--mute);font-size:14px}
+.xp{width:110px;height:10px;border-radius:9px;background:var(--line);overflow:hidden;flex:none}.xp i{display:block;height:100%;background:var(--pink);transition:width .6s}
+.stage{position:relative;height:clamp(240px,62vw,320px);border-radius:18px;overflow:hidden;border:3px solid var(--cab)}
+.r_bedroom{background:linear-gradient(#ffe7a8 0 70%,#c98a5a 70%);}
+.r_meadow{background:radial-gradient(circle at 82% 18%,#fff6a0 0 26px,transparent 28px),linear-gradient(#9fdcff 0 68%,#6fcf6a 68%)}
+.r_beach{background:radial-gradient(circle at 18% 20%,#ffe066 0 24px,transparent 26px),linear-gradient(#8fd3ff 0 52%,#2f9fe0 52% 64%,#f4d79b 64%)}
+.r_arcade{background:repeating-linear-gradient(90deg,#ff3d7f22 0 2px,transparent 2px 40px),linear-gradient(#2b1d55 0 70%,#120c26 70%)}
+.r_forest{background:radial-gradient(circle at 14% 38%,#2e7d32 0 34px,transparent 36px),radial-gradient(circle at 88% 32%,#388e3c 0 42px,transparent 44px),radial-gradient(circle at 70% 44%,#43a047 0 26px,transparent 28px),linear-gradient(#cdeccf 0 66%,#5a8f3c 66%)}
+.r_candy{background:linear-gradient(transparent 70%,#ff8fb8 70%),repeating-linear-gradient(45deg,#ffd1e8 0 14px,#fff0f7 14px 28px)}
+.r_under{background:radial-gradient(circle at 20% 30%,#fff8 0 5px,transparent 6px),radial-gradient(circle at 24% 18%,#fff6 0 3px,transparent 4px),radial-gradient(circle at 80% 40%,#fff6 0 4px,transparent 5px),linear-gradient(#4fc3f7,#0277bd 70%,#e6c98a 70%)}
+.r_city{background:linear-gradient(transparent 70%,#2b2250 70%),linear-gradient(90deg,transparent 0 8%,#3a2f68 8% 20%,transparent 20% 30%,#3a2f68 30% 38%,transparent 38% 62%,#3a2f68 62% 76%,transparent 76% 84%,#3a2f68 84% 94%,transparent 94%) 0 38%/100% 34% no-repeat,linear-gradient(#ff8a65,#ab47bc 70%)}
+.r_castle{background:linear-gradient(transparent 70%,#b71c1c 70%),repeating-linear-gradient(0deg,#8f8fae 0 2px,transparent 2px 26px),repeating-linear-gradient(90deg,#8f8fae 0 2px,transparent 2px 52px),#b8b8d0}
+.r_space{background:radial-gradient(#fff 1px,transparent 1.5px) 0 0/34px 34px,radial-gradient(#fff9 1px,transparent 1.5px) 17px 13px/41px 41px,radial-gradient(circle at 80% 25%,#ff8a65 0 18px,transparent 20px),#120c26}
+.night{position:absolute;inset:0;background:#0b0820;opacity:0;transition:opacity .6s;pointer-events:none}
+.stage.asleep .night{opacity:.55}
+.petbtn{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:min(64%,260px);aspect-ratio:1;border:0;background:none;padding:0;border-radius:50%}
+.petwrap{width:100%;height:100%;transform:scale(var(--sc,1));transform-origin:50% 89%;animation:idle 2.6s ease-in-out infinite}
+.petwrap svg{width:100%;height:100%;display:block;overflow:visible}
+.stage.asleep .petwrap{animation:breathe 4s ease-in-out infinite}
+.eyes{animation:blink 5s infinite;transform-origin:50% 54%}
+@keyframes idle{50%{transform:scale(var(--sc,1)) translateY(-3%)}}
+@keyframes breathe{50%{transform:scale(calc(var(--sc,1)*1.03),calc(var(--sc,1)*.97))}}
+@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+.petwrap.hop{animation:hop .5s ease-out}
+@keyframes hop{40%{transform:scale(var(--sc,1)) translateY(-14%)}70%{transform:scale(calc(var(--sc,1)*1.06),calc(var(--sc,1)*.94))}}
+.petwrap.chomp{animation:chomp .5s ease-in-out}
+@keyframes chomp{25%,75%{transform:scale(calc(var(--sc,1)*1.07),calc(var(--sc,1)*.93))}50%{transform:scale(var(--sc,1))}}
+.petwrap.shake,.petwrap.wobble{animation:shake .6s ease-in-out}
+@keyframes shake{20%{transform:scale(var(--sc,1)) rotate(-8deg)}40%{transform:scale(var(--sc,1)) rotate(7deg)}60%{transform:scale(var(--sc,1)) rotate(-5deg)}80%{transform:scale(var(--sc,1)) rotate(3deg)}}
+.petwrap.crack{animation:crack .7s ease-in forwards}
+@keyframes crack{60%{transform:scale(.8) rotate(6deg)}100%{transform:scale(1.2);opacity:0}}
+.bubble{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff;color:#1d1631;border:2px solid #1d1631;border-radius:14px;padding:6px 12px;font-weight:500;font-size:14px;white-space:nowrap;z-index:2;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.poop{position:absolute;bottom:6%;font-size:30px;border:0;background:none;padding:4px;z-index:2;animation:pop .3s ease-out}
+#fxl{position:absolute;inset:0;pointer-events:none;z-index:3}
+.float{position:absolute;bottom:45%;font-size:26px;animation:floatUp 1.3s ease-out forwards}.float.big{font-size:40px}
+@keyframes floatUp{to{transform:translateY(-110px);opacity:0}}
+.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:14px 0}
+.bar{display:grid;grid-template-columns:56px 1fr 30px;align-items:center;gap:8px;font-size:14px;font-weight:500}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.bar .track{height:12px;border-radius:9px;background:var(--line);overflow:hidden}.bar .track i{display:block;height:100%;border-radius:9px;transition:width .5s}
+.bar.low span,.bar.low b{color:var(--pink)}
+.acts4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.acts4 button{border:0;background:var(--cab);color:#fff;border-radius:14px;padding:10px 4px;min-height:64px;display:grid;justify-items:center;gap:2px;font-weight:700;font-size:14px;box-shadow:0 4px 0 #0005}
+.acts4 button span{font-size:22px;line-height:1.1}
+.acts4 button:active{transform:translateY(3px);box-shadow:0 1px 0 #0005}
+.drawer{margin-top:12px;background:var(--bg);border-radius:16px;padding:12px;animation:pop .2s ease-out}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.x{border:0;background:none;font-size:18px;min-width:40px;min-height:40px}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.inv button{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 8px;text-align:left}
+.inv .e{font-size:28px;grid-row:span 2}.inv .n{font-weight:700;font-size:14px}.inv .c{font-weight:700;color:var(--pink)}.inv small{grid-column:2/4;font-size:12px;color:var(--mute)}
+.empty{margin:0;color:var(--mute)}
+.today{margin-top:16px;background:var(--cab);color:#fff;border-radius:18px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.today p{margin:2px 0 0;font-size:14px;color:#fffc}.today .btn{border-color:#fff;color:#fff}
+.hatchf{margin-top:16px}.hatchf label{font-weight:700;display:block;margin-bottom:6px}
+.row{display:flex;gap:10px}
+input{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:10px 14px;min-height:50px;flex:1;width:100%}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+</style>
+
+<style>
+/* hub + play */
+.daily{background:var(--cab);color:#fff;border-radius:20px;padding:16px}
+.daily>div:first-child{display:flex;justify-content:space-between;font:400 20px Bungee,sans-serif;margin-bottom:10px}
+.daily .meter{background:#fff2;margin-bottom:8px}.daily p{margin:0;font-size:14px;color:#fffc}
+.gcards{display:grid;gap:12px;margin-top:14px}
+.gc{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:14px;box-shadow:0 5px 0 var(--line)}
+.gc:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.gi{font-size:40px;width:56px;height:56px;display:grid;place-items:center;background:var(--bg);border-radius:16px}
+.gt{display:grid;gap:2px}.gt b{font:400 20px Bungee,sans-serif}.gt small{color:var(--mute);font-size:14px;line-height:1.35}
+.wins{font-size:13px;font-weight:700;color:var(--pink)}
+.gs{background:var(--pink);color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;white-space:nowrap}
+.gc.done .gs{background:none;color:var(--mute);padding:0;font-size:13px;white-space:normal;text-align:right;max-width:110px}
+.playhead{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.playhead h2{font:400 clamp(22px,6vw,30px)/1.1 Bungee,sans-serif}
+.back{border:2px solid var(--ink);background:none;border-radius:12px;min-width:44px;min-height:44px;font-size:20px;font-weight:700}
+.playhead .wins{margin-left:auto}
+.gintro{margin:0 0 14px}
+.rw{margin-top:14px;background:var(--bg);border-radius:16px;padding:12px 14px}
+.rw h3{font:400 16px Bungee,sans-serif;margin-bottom:8px}
+.rwl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.rwc{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 10px;font-weight:500;font-size:14px;animation:pop .3s ease-out both}
+.rwc.ex{border-color:var(--pink);color:var(--pink);font-weight:700}
+.ans{font:400 1.2em Bungee,sans-serif;letter-spacing:.06em}
+</style>
+
+<style>
+/* Odds On cabinet */
+.cab{background:var(--cab);border-radius:28px;padding:18px 16px 20px;box-shadow:0 10px 0 #0005,inset 0 2px 0 #ffffff22;color:#fff;position:relative}
+.marq{display:flex;justify-content:center;gap:10px;margin-bottom:12px}
+.bulb{width:10px;height:10px;border-radius:50%;background:#ffd23f;box-shadow:0 0 8px #ffd23f;animation:bulb 1.2s infinite}
+.bulb:nth-child(even){animation-delay:.6s}
+@keyframes bulb{50%{opacity:.25;box-shadow:none}}
+.cab.spinning .bulb{animation-duration:.25s}
+.mode{display:flex;background:#0003;border-radius:999px;padding:4px;margin:0 auto 14px;width:max-content;max-width:100%}
+.mode button{border:0;background:none;color:#fffc;padding:8px 16px;border-radius:999px;min-height:40px;font-weight:500}
+.mode button[aria-pressed=true]{background:#fff;color:var(--cab)}
+.window{background:linear-gradient(#0a0716,#1a1333 50%,#0a0716);border-radius:18px;padding:12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1.5vw,10px);border:3px solid #ffd23f;box-shadow:inset 0 0 24px #000}
+.reel{aspect-ratio:3/4.2;border-radius:10px;background:linear-gradient(#cfc6e6,#fff 30%,#fff 70%,#cfc6e6);color:var(--cab);display:grid;place-items:center;font:400 clamp(30px,10vw,64px)/1 Bungee,sans-serif;overflow:hidden;position:relative;container-type:inline-size}
+.reel span{font-size:min(125cqi,84px)}
+@media (max-width:520px){.cab{padding:14px 10px 16px;border-radius:22px}.window{padding:6px;gap:4px;border-radius:14px}.reel{border-radius:8px}}
+.reel.spin span{filter:blur(2px);transform:translateY(-4%)}
+.reel.lock{animation:thunk .28s ease-out}
+.reel.hot{background:linear-gradient(#ffb3cc,#fff 30%,#fff 70%,#ffb3cc);color:var(--pink)}
+@keyframes thunk{0%{transform:translateY(-10%)}60%{transform:translateY(4%)}100%{transform:none}}
+.sub{text-align:center;color:#fffb;font-size:14px;margin:12px 0 0;min-height:21px}
+.res{margin-top:22px;background:var(--card);border-radius:22px;padding:18px;border:2px solid var(--line);display:none}
+.res.show{display:block;animation:pop .35s ease-out}
+.tier{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tier h2{font:400 clamp(30px,8vw,46px)/1.05 Bungee,sans-serif;margin:0}
+.ep{font:400 clamp(22px,6vw,30px)/1 Bungee,sans-serif;white-space:nowrap}
+.ep small{font:500 14px Rubik,sans-serif;color:var(--mute)}
+.pct{color:var(--mute);margin:6px 0 12px}
+.bl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.bl li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--bg);animation:slide .3s ease-out both}
+@keyframes slide{from{transform:translateX(-14px);opacity:0}}
+.gem{flex:none;width:34px;height:34px}
+.bl .nm{font-weight:700}.bl .ds{font-size:14px;color:var(--mute)}
+.bl .pts{margin-left:auto;font:400 17px Bungee,sans-serif;white-space:nowrap;text-align:right}
+.bl .pts small{display:block;font:500 13px Rubik,sans-serif;color:var(--mute)}
+.new{background:var(--pink);color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bd{background:var(--card);border-radius:16px;padding:12px;border:2px solid var(--line);display:grid;gap:4px;justify-items:start}
+.bd.lockd{opacity:.5}.bd.lockd .gem{filter:grayscale(1)}
+.bd .nm{font-weight:700;line-height:1.2}.bd .ds{font-size:13px;color:var(--mute);line-height:1.3}
+.bd .od{font-size:13px;font-weight:500}
+.rar{font-size:13px;font-weight:700}
+.filt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filt button{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px}
+.filt button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hist li{background:var(--card);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;border:2px solid var(--line)}
+.hist .n{font:400 22px Bungee,sans-serif;letter-spacing:.04em}
+.hist .d{font-size:13px;color:var(--mute)}
+.hist .t{margin-left:auto;text-align:right;font-weight:700;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--cab);color:#fff;border-radius:14px;padding:10px 12px}
+.stat b{display:block;font:400 22px Bungee,sans-serif;color:var(--mint)}.stat span{font-size:13px}
+</style>
+
+<style>
+/* Snackword */
+.lg{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:4px}
+.lg.c,.wt.c,.key.c{background:var(--mint);color:#10302a;border-color:var(--mint)}
+.lg.p,.wt.p,.key.p{background:#ff8a00;color:#fff;border-color:#ff8a00}
+.lg.a,.wt.a,.key.a{background:#5d4f86;color:#fff;border-color:#5d4f86}
+.wgrid{display:grid;gap:6px;max-width:330px;margin:0 auto}
+.wrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.wrow.shake{animation:shake2 .4s}
+@keyframes shake2{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.wt{aspect-ratio:1;border:3px solid var(--line);border-radius:10px;background:var(--card);display:grid;place-items:center;font:400 clamp(22px,7vw,32px)/1 Bungee,sans-serif;text-transform:uppercase}
+.wt.f{border-color:var(--ink)}
+.wt.flip{animation:flip .5s ease both}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.wmsg{text-align:center;font-weight:700;min-height:24px;margin:10px 0}
+.kb{display:grid;gap:6px;max-width:520px;margin:0 auto}
+.kr{display:flex;gap:5px;justify-content:center}
+.key{flex:1;max-width:44px;min-height:54px;border:0;border-radius:8px;background:var(--card);border:2px solid var(--line);font-weight:700;text-transform:uppercase;padding:0}
+.key.wide{max-width:70px;flex:1.6;font-size:12px}
+/* Fetch */
+.field{margin:6px 0 4px}
+.dirt{position:relative;height:46px;border-radius:12px;background:repeating-linear-gradient(90deg,#8d5a3b 0 6px,#7a4c31 6px 12px);border:3px solid var(--cab)}
+.zone{position:absolute;top:0;bottom:0;background:#2ee6c566;border-left:3px solid var(--mint);border-right:3px solid var(--mint);transition:all .5s}
+.hole{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #1d1631}
+.bone{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:26px;animation:pop .4s}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-weight:700}
+.frange{text-align:center;margin:6px 0 12px}
+.fform{display:flex;gap:10px;max-width:360px;margin:0 auto}
+.fform input{font:400 22px Bungee,sans-serif;text-align:center}
+.flist{list-style:none;padding:0;margin:0;display:grid;gap:6px;max-width:420px;margin:0 auto}
+.flist li{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px}
+.fn{font:400 20px Bungee,sans-serif}.fw{justify-self:start;color:#1d1631;font-weight:700;font-size:13px;border-radius:999px;padding:2px 10px}.fd{font-weight:700}
+/* Claw Crane */
+.crane{--down:148px;position:relative;height:230px;max-width:440px;margin:0 auto;border-radius:18px;border:4px solid var(--cab);background:linear-gradient(#bfe9ff33,#bfe9ff11),var(--cab2);overflow:hidden;cursor:pointer;touch-action:manipulation}
+.rail{position:absolute;top:0;left:0;right:0;height:12px;background:var(--cab);border-bottom:2px solid #0004}
+.claw{position:absolute;top:10px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:2;pointer-events:none}
+.claw.home{transition:left .6s ease-in-out}
+.cable{display:block;width:3px;height:14px;background:#c9c3e0;transition:height .6s ease-in-out}
+.hand{position:relative;width:40px;height:30px}.hand svg{width:40px;height:30px}
+.held{position:absolute;left:50%;top:16px;transform:translateX(-50%);font-size:30px;line-height:1}
+.pile{position:absolute;left:0;right:0;bottom:0;height:54px;background:repeating-linear-gradient(90deg,#ff8fb833 0 10px,#ff8fb81a 10px 20px);border-top:2px dashed #fff3}
+.prize{position:absolute;bottom:10px;transform:translateX(-50%);font-size:32px;line-height:1;transition:opacity .2s}
+.prize.up,.prize.taken{opacity:0}
+.prize.jp{filter:drop-shadow(0 0 6px #ffd23f) drop-shadow(0 0 2px #ffd23f)}
+.prize.fall{animation:clawfall .6s cubic-bezier(.5,0,.7,1.4)}
+@keyframes clawfall{from{transform:translate(-50%,-110px)}to{transform:translate(-50%,0)}}
+.chute{position:absolute;left:0;top:30px;width:34px;padding:6px 0;background:var(--cab);color:#fff;font:400 9px Bungee,sans-serif;writing-mode:vertical-rl;text-align:center;border-radius:0 8px 8px 0;opacity:.7}
+.cin{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}
+.cgame .go{max-width:440px;margin-left:auto;margin-right:auto}
+</style>
+
+<style>
+/* shop */
+.shophead{display:flex;justify-content:space-between;align-items:center}
+.shophead h2{font:400 clamp(26px,7vw,36px)/1.1 Bungee,sans-serif}
+.sh{font:400 18px Bungee,sans-serif;margin:18px 0 8px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.si{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px;display:grid;gap:4px;justify-items:center;text-align:center;align-content:start}
+.si .e{font-size:34px}.si small{color:var(--mute);font-size:12px;line-height:1.3}
+.si.exc{border-style:dashed}
+.buy{border:0;background:var(--pink);color:#fff;border-radius:10px;padding:6px 12px;min-height:38px;font-weight:700;margin-top:4px;box-shadow:0 3px 0 #a8124a}
+.buy:disabled{background:var(--line);color:var(--mute);box-shadow:none;cursor:default}
+.buy.on{background:var(--mint);color:#10302a;box-shadow:0 3px 0 #17a58c}
+.owned{font-size:13px;color:var(--mute);font-weight:700;margin-top:4px}
+.lock{font-size:12px;color:var(--mute);line-height:1.3}
+.sw{width:54px;height:54px;border-radius:50%;border:3px solid var(--cab)}
+.sw.room{border-radius:12px;width:80px}
+.mini{width:72px;height:72px}.mini svg{width:100%;height:100%}
+.preview{height:200px;border-radius:18px;border:3px solid var(--cab);display:grid;place-items:end center;overflow:hidden}
+.preview .petwrap{width:200px;height:200px;animation:idle 2.6s ease-in-out infinite}
+.mini.big{width:110px;height:110px;border-radius:16px;display:block}.mini.big svg{width:100%;height:100%}
+.si.pet small.kind{font-weight:700;color:var(--pink)}
+.adopt{display:flex;gap:6px;width:100%;margin-top:4px}.adopt input{min-height:38px;padding:6px 10px;font-size:14px;border-radius:10px}.adopt .buy{margin:0}
+.starters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.starters button{border:3px solid var(--line);background:var(--bg);border-radius:18px;padding:10px 6px;overflow-wrap:anywhere;display:grid;justify-items:center;gap:4px;text-align:center}
+.starters button[aria-checked=true]{border-color:var(--pink);box-shadow:0 0 0 3px #ff3d7f44}
+.starters .mini{width:min(90px,100%);aspect-ratio:1;height:auto}.starters small{font-size:12px;color:var(--mute);line-height:1.3}@media (max-width:420px){.starters{gap:6px}.starters small{font-size:11px}}
+.ht{font:400 clamp(22px,6vw,30px)/1.1 Bungee,sans-serif}
+.phr{display:grid;justify-items:end;gap:8px}
+.slist{display:grid;gap:10px;margin-top:12px}
+.sp{display:flex;gap:14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px}
+.sp.on{border-color:var(--pink)}
+.spi{display:grid;gap:2px}.spi b{font:400 20px Bungee,sans-serif}.spi small{color:var(--mute)}.spi .acts{margin-top:6px}
+.tag{background:var(--pink);color:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;align-self:center}
+.btn.danger{border-color:var(--pink);color:var(--pink)}
+.wag{animation:wag .8s ease-in-out infinite;transform-origin:150px 150px}@keyframes wag{50%{transform:rotate(-14deg)}}
+</style>
+
+<nav class="nav" aria-label="Main"><button data-go="pet"><span>🐾</span><span>Pet</span><i class="dot" id="navPet" hidden>!</i></button><button data-go="games"><span>🎲</span><span>Games</span><i class="dot" id="navGames" hidden></i></button><button data-go="shop"><span>🛍️</span><span>Shop</span></button><button data-go="stable"><span>🏡</span><span>Stable</span></button></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9"></canvas>
+<script>
+{
+const BADGES=(()=>{
+const isPrime=n=>{if(n<2)return false;if(n%2==0)return n==2;for(let i=3;i*i<=n;i+=2)if(n%i==0)return false;return true};
+const isSq=n=>{const r=Math.round(Math.sqrt(n));return r*r==n};
+const isCube=n=>{const r=Math.round(Math.cbrt(n));return r*r*r==n};
+const FIB=new Set();{let a=0,b=1;while(a<1e6){FIB.add(a);[a,b]=[b,a+b]}}
+const run=(s,k)=>{let c=1;for(let i=1;i<s.length;i++){c=s[i]==s[i-1]?c+1:1;if(c>=k)return true}return false};
+const stair=(s,k)=>{let u=1,d=1;for(let i=1;i<s.length;i++){const x=s[i]-s[i-1];u=x==1?u+1:1;d=x==-1?d+1:1;if(u>=k||d>=k)return true}return false};
+const cnt=(s,c)=>s.split(c).length-1;
+const ds=s=>[...s].reduce((a,c)=>a+ +c,0);
+const B=[
+['even','Even Steven','Number is even',(n,s)=>n%2==0],
+['bookend','Bookends','First and last digit match',(n,s)=>s[0]==s[5]],
+['double','Double Up','Two of the same digit side by side',(n,s)=>run(s,2)],
+['triple','Hat Trick','Three in a row of one digit',(n,s)=>run(s,3)],
+['quad','Four of a Kind','Four in a row of one digit',(n,s)=>run(s,4)],
+['five','Full House','Five in a row of one digit',(n,s)=>run(s,5)],
+['repdigit','Jackpot','All six digits identical',(n,s)=>run(s,6)],
+['round','Round','Ends in 0',(n,s)=>n%10==0],
+['round2','Rounder','Ends in 00',(n,s)=>n%100==0],
+['round3','Roundest','Ends in 000',(n,s)=>n%1000==0],
+['round4','Perfectly Round','Ends in 0000',(n,s)=>n%10000==0],
+['prime','Prime Time','A prime number',(n,s)=>isPrime(n)],
+['square','Square Deal','A perfect square',(n,s)=>isSq(n)],
+['cube','Cubed','A perfect cube',(n,s)=>isCube(n)],
+['fib','Golden Spiral','A Fibonacci number',(n,s)=>FIB.has(n)],
+['pow2','Bit Shift','A power of two',(n,s)=>n>0&&(n&(n-1))==0],
+['tri','Bowling Pins','A triangular number',(n,s)=>{const k=Math.round((Math.sqrt(8*n+1)-1)/2);return k*(k+1)/2==n}],
+['fact','Factorial','A factorial (1, 2, 6, 24…)',(n,s)=>[1,2,6,24,120,720,5040,40320,362880].includes(n)],
+['pal','Palindrome','Reads the same backwards',(n,s)=>s==[...s].reverse().join('')],
+['echo','Echo','Second half repeats the first',(n,s)=>s.slice(0,3)==s.slice(3)],
+['stair3','Steps','Three digits counting up or down',(n,s)=>stair(s,3)],
+['stair4','Staircase','Four digits counting up or down',(n,s)=>stair(s,4)],
+['stair5','Escalator','Five digits counting up or down',(n,s)=>stair(s,5)],
+['stair6','Straight Flush','All six digits in sequence',(n,s)=>stair(s,6)],
+['unique','No Repeats','All six digits different',(n,s)=>new Set(s).size==6],
+['two','Two-Tone','Only two different digits',(n,s)=>new Set(s).size==2],
+['odd','Oddball','Only odd digits',(n,s)=>/^[13579]+$/.test(s)],
+['evens','All Even','Only even digits',(n,s)=>/^[02468]+$/.test(s)],
+['bin','Binary','Only 0s and 1s',(n,s)=>/^[01]+$/.test(s)],
+['up','Climber','Digits never go down',(n,s)=>[...s].every((c,i)=>!i||c>=s[i-1])],
+['down','Faller','Digits never go up',(n,s)=>[...s].every((c,i)=>!i||c<=s[i-1])],
+['sevens','Lucky Sevens','Three or more 7s',(n,s)=>cnt(s,'7')>=3],
+['777','Triple Seven','Contains 777',(n,s)=>s.includes('777')],
+['666','Spooky','Contains 666',(n,s)=>s.includes('666')],
+['69','Nice','Contains 69',(n,s)=>s.includes('69')],
+['420','Blaze','Contains 420',(n,s)=>s.includes('420')],
+['42','The Answer','Contains 42',(n,s)=>s.includes('42')],
+['1337','Elite','Contains 1337',(n,s)=>s.includes('1337')],
+['pi','Slice of Pi','Contains 314',(n,s)=>s.includes('314')],
+['sum7','Lucky Sum','Digits add up to 7',(n,s)=>ds(s)==7],
+['sum45','Maxed Out','Digits add up to 45 or more',(n,s)=>ds(s)>=45],
+['harshad','Harshad','Divisible by its digit sum',(n,s)=>n>0&&n%ds(s)==0],
+['sub1k','Leading Zeros','Less than 1,000',(n,s)=>n<1000],
+['zero','Absolute Zero','Exactly 000000',(n,s)=>n==0],
+// ---- parity & divisibility ----
+['oddnum','Odd Job','Number is odd',(n,s)=>n%2==1],
+['mult3','Three-Way','Divisible by 3',(n,s)=>n%3==0],
+['mult5','High Five','Divisible by 5',(n,s)=>n%5==0],
+['mult7','Lucky Divide','Divisible by 7',(n,s)=>n%7==0],
+['mult9','Nine Lives','Divisible by 9',(n,s)=>n%9==0],
+['mult11','Eleventh Hour','Divisible by 11',(n,s)=>n%11==0],
+['mult12','By the Dozen','Divisible by 12',(n,s)=>n%12==0],
+['mult13','Baker’s Dozen','Divisible by 13',(n,s)=>n%13==0],
+['mult25','Quarter','Divisible by 25',(n,s)=>n%25==0],
+['selfmade','Self Made','Divisible by each of its non-zero digits',(n,s)=>n>0&&[...s].every(c=>c=='0'||n%c==0)],
+['sqfree','Square Free','Not divisible by any square above 1',(n,s)=>{if(n<1)return false;for(let i=2;i*i<=n;i++)if(n%(i*i)==0)return false;return true}],
+// ---- special numbers ----
+['semi','Power Couple','Product of exactly two primes',(n,s)=>{if(n<4)return false;for(let p=2;p*p<=n;p++)if(n%p==0)return isPrime(n/p);return false}],
+['twin','Twin Prime','A prime with a prime 2 away',(n,s)=>isPrime(n)&&(isPrime(n-2)||isPrime(n+2))],
+['pow3','Triple Power','A power of three',(n,s)=>{if(n<1)return false;while(n%3==0)n/=3;return n==1}],
+['fourth','Tesseract','A perfect fourth power',(n,s)=>{const r=Math.round(Math.pow(n,.25));return r**4==n}],
+['perfect','Perfect Number','Equals the sum of its divisors (6, 28, 496, 8128)',(n,s)=>[6,28,496,8128].includes(n)],
+['narc','Narcissist','Equals the sum of its digits, each raised to the digit count',(n,s)=>[0,1,2,3,4,5,6,7,8,9,153,370,371,407,1634,8208,9474,54748,92727,93084,548834].includes(n)],
+// ---- digit sums ----
+['sumlow','Featherweight','Digits add up to 10 or less',(n,s)=>ds(s)<=10],
+['sumhigh','Heavyweight','Digits add up to 40 or more',(n,s)=>ds(s)>=40],
+['sum27','Dead Center','Digits add up to exactly 27',(n,s)=>ds(s)==27],
+['sum21','Blackjack','Digits add up to 21',(n,s)=>ds(s)==21],
+['sum1','Lonely One','Digits add up to 1',(n,s)=>ds(s)==1],
+['sumprime','Prime Sum','Digits add up to a prime',(n,s)=>isPrime(ds(s))],
+['sumsq','Square Sum','Digits add up to a perfect square',(n,s)=>isSq(ds(s))],
+['ticket','Lucky Ticket','First three digits add up to the same as the last three',(n,s)=>ds(s.slice(0,3))==ds(s.slice(3))],
+// ---- digit sets ----
+['nozero','Zero Free','No zeros at all',(n,s)=>!s.includes('0')],
+['low','Low Rider','Only digits 0–4',(n,s)=>/^[0-4]+$/.test(s)],
+['high','High Roller','Only digits 5–9',(n,s)=>/^[5-9]+$/.test(s)],
+['pdig','Prime Digits','Only 2, 3, 5 and 7',(n,s)=>/^[2357]+$/.test(s)],
+['sqdig','Square Digits','Only 0, 1, 4 and 9',(n,s)=>/^[0149]+$/.test(s)],
+['trio','Trio','Exactly three different digits',(n,s)=>new Set(s).size==3],
+['twopair','Two Pair','Two different digits each show up twice or more',(n,s)=>{const m={};for(const c of s)m[c]=(m[c]||0)+1;return Object.values(m).filter(v=>v>=2).length>=2}],
+['split','Split Decision','Two digits, three of each',(n,s)=>{const m={};for(const c of s)m[c]=(m[c]||0)+1;const v=Object.values(m);return v.length==2&&v[0]==3}],
+['nines','Cloud Nine','Three or more 9s',(n,s)=>cnt(s,'9')>=3],
+['ones','Number One','Three or more 1s',(n,s)=>cnt(s,'1')>=3],
+['parity','Alternator','Digits alternate odd and even',(n,s)=>[...s].every((c,i)=>!i||c%2!=s[i-1]%2)],
+// ---- shapes ----
+['rise','Rising Star','Every digit bigger than the last',(n,s)=>[...s].every((c,i)=>!i||c>s[i-1])],
+['fall','Shooting Star','Every digit smaller than the last',(n,s)=>[...s].every((c,i)=>!i||c<s[i-1])],
+['zigzag','Zigzag','Digits go up, down, up, down…',(n,s)=>{const d=[...s].slice(1).map((c,i)=>Math.sign(c-s[i]));return d.every((x,i)=>x!=0&&(!i||x==-d[i-1]))}],
+['mountain','Mountain','Climbs to a peak, then falls',(n,s)=>{let i=1;while(i<6&&s[i]>s[i-1])i++;if(i==1||i==6)return false;while(i<6&&s[i]<s[i-1])i++;return i==6}],
+['valley','Valley','Dips to a low point, then climbs',(n,s)=>{let i=1;while(i<6&&s[i]<s[i-1])i++;if(i==1||i==6)return false;while(i<6&&s[i]>s[i-1])i++;return i==6}],
+['sandwich','Sandwich','A digit between two matching ones (like 3-7-3)',(n,s)=>{for(let i=2;i<6;i++)if(s[i]==s[i-2]&&s[i]!=s[i-1])return true;return false}],
+['skip','Skip Count','Three digits counting by twos',(n,s)=>{for(let i=2;i<6;i++){const a=s[i-1]-s[i-2],b=s[i]-s[i-1];if(a==b&&Math.abs(a)==2)return true}return false}],
+['pingpong','Ping Pong','Two digits taking turns (like 373737)',(n,s)=>s[0]!=s[1]&&[...s].every((c,i)=>c==s[i%2])],
+['pairs3','Three Pairs','Three doubles in a row (like 112233)',(n,s)=>s[0]==s[1]&&s[2]==s[3]&&s[4]==s[5]],
+['mirror','Mirror Edge','Outer two digits mirror each other (like 12…21)',(n,s)=>s[0]==s[5]&&s[1]==s[4]],
+['bookclub','Book Club','Starts and ends with the same two digits',(n,s)=>s.slice(0,2)==s.slice(4)],
+['almostpal','Almost Palindrome','Change one digit and it’s a palindrome',(n,s)=>[0,1,2].filter(i=>s[i]!=s[5-i]).length==1],
+// ---- positions & ranges ----
+['start7','Lucky Start','Starts with 7',(n,s)=>s[0]=='7'],
+['end7','Lucky Finish','Ends with 7',(n,s)=>s[5]=='7'],
+['big','Big Spender','990,000 or more',(n,s)=>n>=990000],
+['top','Top Shelf','999,000 or more',(n,s)=>n>=999000],
+['middle','Halfway There','Within 500 of 500,000',(n,s)=>Math.abs(n-500000)<=500],
+['close','Close Call','Ends in 999 or 001',(n,s)=>n%1000==999||n%1000==1],
+['clock','On the Clock','Reads as a real time: HH MM SS',(n,s)=>+s.slice(0,2)<24&&+s.slice(2,4)<60&&+s.slice(4)<60],
+['date','Date Night','First four digits are a real date: MM DD',(n,s)=>{const m=+s.slice(0,2),d=+s.slice(2,4);return m>=1&&m<=12&&d>=1&&d<=[31,29,31,30,31,30,31,31,30,31,30,31][m-1]}],
+// ---- famous sequences ----
+['888','Fortune','Contains 888',(n,s)=>s.includes('888')],
+['007','Secret Agent','Contains 007',(n,s)=>s.includes('007')],
+['101','Intro Course','Contains 101',(n,s)=>s.includes('101')],
+['911','Emergency','Contains 911',(n,s)=>s.includes('911')],
+['404','Not Found','Contains 404',(n,s)=>s.includes('404')],
+['123','Easy as 123','Contains 123',(n,s)=>s.includes('123')],
+['247','Around the Clock','Contains 247',(n,s)=>s.includes('247')],
+['365','Year Round','Contains 365',(n,s)=>s.includes('365')],
+['808','Drum Machine','Contains 808',(n,s)=>s.includes('808')],
+['271','Euler’s Number','Contains 271',(n,s)=>s.includes('271')],
+['618','Golden Ratio','Contains 618',(n,s)=>s.includes('618')],
+['1234','Counting Up','Contains 1234',(n,s)=>s.includes('1234')],
+['9876','Countdown','Contains 9876',(n,s)=>s.includes('9876')],
+];
+return B;
+
+})();
+// ===== src/core.js =====
+// ---------- core: helpers, storage, items, rewards, sound, effects ----------
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pad=x=>String(x).padStart(2,'0');
+const dkey=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fmtDay=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
+const dayNum=k=>{const [y,m,d]=k.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+// same sequence for everyone on the same date
+const daily=(salt,k=dkey())=>rng(dayNum(k)*7919+salt);
+const untilMidnight=()=>{const t=new Date();t.setHours(24,0,0,0);const m=Math.ceil((t-new Date())/6e4);return `${Math.floor(m/60)}h ${m%60}m`};
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+
+// ---------- storage ----------
+const KEY='petdle.v1';
+const fresh=()=>({coins:30,bankXp:0,inv:{apple:2,ball:1,soap:1},owned:{c_natural:1,c_mint:1,r_bedroom:1},pets:[],active:null,games:{},bonus:{}});
+let S=fresh();
+try{
+  const s=JSON.parse(localStorage.getItem(KEY));
+  if(s&&s.games){
+    // v1 had a single pet in s.pet and account-wide s.xp: move both into s.pets
+    if(s.pet){s.pets=[Object.assign({id:'p1',species:'blob',xp:s.xp||0},s.pet)];s.active='p1'}
+    else if(s.xp&&!s.pets)s.bankXp=s.xp;
+    delete s.pet;delete s.xp;
+    S=Object.assign(fresh(),s);S.owned.c_natural=1;
+  }
+  else{const o=JSON.parse(localStorage.getItem('oddson.v1'));if(o&&o.days)S.games.slots={days:o.days,found:o.found||{}}}
+}catch(e){}
+if(S.pets.length&&!S.pets.some(p=>p.id===S.active))S.active=S.pets[0].id;
+// S.pet = the active pet; S.xp = its XP (or banked XP before the first pet). Not saved: they're views.
+Object.defineProperty(S,'pet',{get(){return S.pets.find(p=>p.id===S.active)||null}});
+Object.defineProperty(S,'xp',{get(){const p=S.pet;return p?p.xp:S.bankXp},set(v){const p=S.pet;if(p)p.xp=v;else S.bankXp=v}});
+const gs=id=>S.games[id]||(S.games[id]={days:{}});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+// ---------- items ----------
+const ITEMS={
+  berry:{n:'Berries',e:'🫐',k:'food',full:10,price:5},
+  apple:{n:'Apple',e:'🍎',k:'food',full:15,price:8},
+  rice:{n:'Rice ball',e:'🍙',k:'food',full:25,price:12},
+  pizza:{n:'Pizza',e:'🍕',k:'food',full:35,fun:5,price:20},
+  cake:{n:'Cake',e:'🍰',k:'food',full:25,fun:15,price:25},
+  sushi:{n:'Sushi feast',e:'🍣',k:'food',full:50,fun:5,price:35},
+  carrot:{n:'Carrot',e:'🥕',k:'food',full:12,price:6},
+  cookie:{n:'Cookie',e:'🍪',k:'food',full:8,fun:6,price:6},
+  fish:{n:'Fish',e:'🐟',k:'food',full:20,price:12},
+  boba:{n:'Bubble tea',e:'🧋',k:'food',full:10,energy:20,price:18},
+  ramen:{n:'Ramen',e:'🍜',k:'food',full:40,price:26},
+  burger:{n:'Burger',e:'🍔',k:'food',full:45,fun:5,price:30},
+  ball:{n:'Ball',e:'⚽',k:'toy',fun:15,energy:-5,price:10},
+  yarn:{n:'Yarn',e:'🧶',k:'toy',fun:22,energy:-6,price:15},
+  kite:{n:'Kite',e:'🪁',k:'toy',fun:32,energy:-8,price:25},
+  console:{n:'Game console',e:'🎮',k:'toy',fun:45,energy:-10,price:45},
+  frisbee:{n:'Frisbee',e:'🥏',k:'toy',fun:28,energy:-10,price:18},
+  plush:{n:'Plushie',e:'🧸',k:'toy',fun:25,energy:-3,price:20},
+  puzzle:{n:'Puzzle',e:'🧩',k:'toy',fun:30,energy:-4,price:28},
+  guitar:{n:'Guitar',e:'🎸',k:'toy',fun:50,energy:-8,price:60},
+  soap:{n:'Soap',e:'🧼',k:'care',clean:40,price:10},
+  bubble:{n:'Bubble bath',e:'🛁',k:'care',clean:100,fun:10,price:25},
+  shampoo:{n:'Shampoo',e:'🧴',k:'care',clean:60,price:16},
+  spa:{n:'Spa day',e:'🧖',k:'care',clean:100,fun:20,energy:20,price:60},
+};
+const effectText=it=>[['full','Food'],['fun','Fun'],['clean','Clean'],['energy','Energy']].filter(([s])=>it[s]).map(([s,l])=>`${it[s]>0?'+':''}${it[s]} ${l}`).join(' · ');
+
+// cosmetics: color, hat, acc (accessory), room. ex = exclusive (earned, not sold)
+const COSM=[
+  {id:'c_natural',slot:'color',n:'Natural',price:0},
+  {id:'c_mint',slot:'color',n:'Mint',v:'#2ee6c5',price:0},
+  {id:'c_pink',slot:'color',n:'Bubblegum',v:'#ff8fb8',price:40},
+  {id:'c_sky',slot:'color',n:'Sky',v:'#6cb8ff',price:40},
+  {id:'c_sun',slot:'color',n:'Sunny',v:'#ffc83d',price:40},
+  {id:'c_coral',slot:'color',n:'Coral',v:'#ff8a65',price:60},
+  {id:'c_grape',slot:'color',n:'Grape',v:'#a77bff',price:60},
+  {id:'c_moss',slot:'color',n:'Moss',v:'#8bc34a',price:60},
+  {id:'c_shadow',slot:'color',n:'Shadow',v:'#5a5478',price:100},
+  {id:'c_peach',slot:'color',n:'Peach',v:'#ffcba4',price:40},
+  {id:'c_snow',slot:'color',n:'Snow',v:'#f4f0ff',price:60},
+  {id:'c_ocean',slot:'color',n:'Ocean',v:'#1fb5c9',price:60},
+  {id:'c_lava',slot:'color',n:'Lava',v:'#ff5252',price:80},
+  {id:'c_cocoa',slot:'color',n:'Cocoa',v:'#8d5a3b',price:80},
+  {id:'c_gold',slot:'color',n:'Gold',v:'#ffd700',price:250},
+  {id:'h_bow',slot:'hat',n:'Bow',price:40},
+  {id:'h_flower',slot:'hat',n:'Flower',price:50},
+  {id:'h_cap',slot:'hat',n:'Ball cap',price:60},
+  {id:'h_beanie',slot:'hat',n:'Beanie',price:70},
+  {id:'h_party',slot:'hat',n:'Party hat',price:80},
+  {id:'h_top',slot:'hat',n:'Top hat',price:140},
+  {id:'h_wizard',slot:'hat',n:'Wizard hat',price:200},
+  {id:'h_crown',slot:'hat',n:'Crown',price:350},
+  {id:'h_ears',slot:'hat',n:'Bunny ears',price:60},
+  {id:'h_chef',slot:'hat',n:'Chef hat',price:90},
+  {id:'h_santa',slot:'hat',n:'Holiday hat',price:100},
+  {id:'h_phones',slot:'hat',n:'Headphones',price:110},
+  {id:'h_cowboy',slot:'hat',n:'Cowboy hat',price:120},
+  {id:'h_horns',slot:'hat',n:'Devil horns',price:150},
+  {id:'h_pirate',slot:'hat',n:'Pirate hat',price:160},
+  {id:'h_halo',slot:'hat',n:'Halo',price:180},
+  {id:'h_clover',slot:'hat',n:'Lucky clover',ex:'Roll Epic or better in Odds On'},
+  {id:'h_grad',slot:'hat',n:'Scholar cap',ex:'Solve Snackword in 3 guesses or fewer'},
+  {id:'h_claw',slot:'hat',n:'Prize plushie',ex:'Grab the 🐻 jackpot in Claw Crane'},
+  {id:'a_bowtie',slot:'acc',n:'Bow tie',price:40},
+  {id:'a_glasses',slot:'acc',n:'Glasses',price:60},
+  {id:'a_scarf',slot:'acc',n:'Scarf',price:60},
+  {id:'a_shades',slot:'acc',n:'Shades',price:90},
+  {id:'a_monocle',slot:'acc',n:'Monocle',price:150},
+  {id:'a_heart',slot:'acc',n:'Heart pin',price:40},
+  {id:'a_stache',slot:'acc',n:'Mustache',price:50},
+  {id:'a_tie',slot:'acc',n:'Necktie',price:50},
+  {id:'a_star',slot:'acc',n:'Sheriff star',price:60},
+  {id:'a_lei',slot:'acc',n:'Flower lei',price:70},
+  {id:'a_pearls',slot:'acc',n:'Pearls',price:90},
+  {id:'a_bandana',slot:'acc',n:'Fetch bandana',ex:'Win Fetch in 5 guesses or fewer'},
+  {id:'r_bedroom',slot:'room',n:'Bedroom',price:0},
+  {id:'r_meadow',slot:'room',n:'Meadow',price:80},
+  {id:'r_beach',slot:'room',n:'Beach',price:120},
+  {id:'r_arcade',slot:'room',n:'Arcade',price:150},
+  {id:'r_space',slot:'room',n:'Space',price:220},
+  {id:'r_forest',slot:'room',n:'Forest',price:120},
+  {id:'r_candy',slot:'room',n:'Candy land',price:160},
+  {id:'r_under',slot:'room',n:'Under the sea',price:180},
+  {id:'r_city',slot:'room',n:'Sunset city',price:200},
+  {id:'r_castle',slot:'room',n:'Castle',price:250},
+];
+const cosm=id=>COSM.find(c=>c.id===id);
+
+// ---------- pet growth ----------
+const STAGES=[[0,'Baby',.62],[120,'Kid',.76],[350,'Teen',.88],[800,'Adult',1]];
+const stageOf=xp=>STAGES.filter(s=>xp>=s[0]).pop();
+
+// ---------- rewards ----------
+// rw = {coins, xp, items:{id:n}, cosm:[ids]}
+function grant(rw){
+  const before=stageOf(S.xp);
+  if(rw.coins)S.coins+=rw.coins;
+  if(rw.xp)S.xp+=Math.round(rw.xp*((S.pet&&SPECIES[S.pet.species].xp)||1));
+  for(const [k,n] of Object.entries(rw.items||{}))S.inv[k]=(S.inv[k]||0)+n;
+  for(const c of rw.cosm||[])S.owned[c]=1;
+  save();updateChrome();
+  const after=stageOf(S.xp);
+  if(S.pet&&after!==before)setTimeout(()=>toast(`${S.pet.name} grew into a ${after[1]}!`),900);
+}
+function rewardCard(rw,title='You earned'){
+  const chips=[];
+  if(rw.coins)chips.push(`<span class="rwc">🪙 ${rw.coins} coins</span>`);
+  for(const [k,n] of Object.entries(rw.items||{}))chips.push(`<span class="rwc">${ITEMS[k].e} ${ITEMS[k].n}${n>1?' ×'+n:''}</span>`);
+  for(const c of rw.cosm||[])chips.push(`<span class="rwc ex">✨ ${esc(cosm(c).n)} (exclusive)</span>`);
+  if(rw.xp)chips.push(`<span class="rwc">⭐ ${rw.xp} XP</span>`);
+  return `<div class="rw"><h3>${title}</h3><div class="rwl">${chips.join('')}</div><button class="btn sm" data-go="pet">Visit your pet →</button></div>`;
+}
+const GAMES=[];
+const doneToday=(k=dkey())=>GAMES.filter(g=>{const s=g.status(k);return s&&s.done});
+// call after any game finishes: grants the all-games bonus once per day
+function gameFinished(){
+  const k=dkey();
+  if(doneToday(k).length===GAMES.length&&!S.bonus[k]){S.bonus[k]=1;grant({coins:25,xp:20});setTimeout(()=>{toast('All games done today! Bonus +25 coins');confetti(120,'#2ee6c5')},1400)}
+  updateChrome();
+}
+function streak(){const any=k=>GAMES.some(g=>{const s=g.status(k);return s&&s.done});let d=new Date(),c=0;if(!any(dkey(d)))d.setDate(d.getDate()-1);while(any(dkey(d))){c++;d.setDate(d.getDate()-1)}return c}
+
+// ---------- ui chrome ----------
+let toastT;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+async function copyText(txt,btn){const o=btn.textContent;try{await navigator.clipboard.writeText(txt);btn.textContent='Copied!'}catch(e){btn.textContent='Copy blocked here'}setTimeout(()=>btn.textContent=o,1600)}
+
+// ---------- sound ----------
+let AC;const tone=(f,d=.08,type='square',v=.06,at=0)=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}};
+const chord=(fs,d=.5)=>fs.forEach((f,i)=>tone(f,d,'triangle',.07,i*.09));
+
+// ---------- confetti ----------
+const fx=$('fx'),cx=fx.getContext('2d');let parts=[];
+function confetti(k,col){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;fx.width=innerWidth;fx.height=innerHeight;
+  const cs=[col,'#ffd23f','#2ee6c5','#ff3d7f','#fff'];
+  for(let i=0;i<k;i++)parts.push({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+4,c:cs[i%5],a:Math.random()*6,life:120});
+  if(parts.length===k)requestAnimationFrame(step)}
+function step(){cx.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.life-->0);
+  for(const p of parts){p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.globalAlpha=Math.min(1,p.life/30);cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()}
+  if(parts.length)requestAnimationFrame(step);else cx.clearRect(0,0,fx.width,fx.height)}
+
+// ===== src/species.js =====
+// ---------- species, drawing, cosmetics art ----------
+// Every species is drawn in the same 200x200 frame: head top ~y66, eyes ~y108, neck ~y150, feet ~y170,
+// so hats and accessories fit all of them.
+const HATS={
+  h_bow:'<g transform="translate(130 76) rotate(20)"><path d="M0 0L-16-10V10ZM0 0L16-10V10Z" fill="#ff3d7f"/><circle r="5" fill="#d81b60"/></g>',
+  h_flower:'<g transform="translate(130 78)">'+[0,72,144,216,288].map(a=>`<circle cy="-9" r="7" fill="#fff" transform="rotate(${a})"/>`).join('')+'<circle r="6" fill="#ffc107"/></g>',
+  h_cap:'<path d="M62 84Q66 44 100 42Q134 44 138 84Z" fill="#2f80ff"/><path d="M126 80H164Q168 88 156 90H126Z" fill="#1c5fd1"/><circle cx="100" cy="42" r="4" fill="#1c5fd1"/>',
+  h_beanie:'<path d="M60 86Q62 38 100 36Q138 38 140 86Z" fill="#ff8a00"/><rect x="56" y="76" width="88" height="14" rx="7" fill="#e06e00"/><circle cx="100" cy="32" r="9" fill="#fff"/>',
+  h_party:'<path d="M100 14L78 78H122Z" fill="#9b5cff"/><path d="M89 46H111M84 62H116" stroke="#ffd23f" stroke-width="5"/><circle cx="100" cy="14" r="7" fill="#ffd23f"/>',
+  h_top:'<rect x="74" y="22" width="52" height="50" rx="4" fill="#1d1631"/><rect x="58" y="68" width="84" height="10" rx="5" fill="#1d1631"/><rect x="74" y="56" width="52" height="8" fill="#ff3d7f"/>',
+  h_wizard:'<path d="M100 6L70 78H130Z" fill="#3949ab"/><ellipse cx="100" cy="78" rx="44" ry="8" fill="#283593"/><path d="M96 34l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" fill="#ffd23f"/><circle cx="110" cy="60" r="3" fill="#ffd23f"/>',
+  h_crown:'<path d="M68 80L70 44L85 60L100 38L115 60L130 44L132 80Z" fill="#ffc107" stroke="#e09b00" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="66" r="5" fill="#ff3d7f"/><circle cx="82" cy="70" r="4" fill="#2ee6c5"/><circle cx="118" cy="70" r="4" fill="#2ee6c5"/>',
+  h_clover:'<g transform="translate(130 72) rotate(15)">'+[0,90,180,270].map(a=>`<path d="M0 0C-12-4-12-18 0-14C12-18 12-4 0 0Z" fill="#2e9d4f" transform="rotate(${a})"/>`).join('')+'<path d="M0 0Q4 14 10 20" stroke="#2e9d4f" stroke-width="3" fill="none"/></g>',
+  h_grad:'<rect x="78" y="58" width="44" height="20" rx="3" fill="#1d1631"/><path d="M56 58L100 42L144 58L100 74Z" fill="#2b2250"/><path d="M100 58L136 62V82" stroke="#ffd23f" stroke-width="3" fill="none"/><circle cx="136" cy="84" r="4" fill="#ffd23f"/>',
+  h_ears:'<g fill="#fff" stroke="#1d163133" stroke-width="2"><ellipse cx="82" cy="40" rx="11" ry="30" transform="rotate(-12 82 40)"/><ellipse cx="118" cy="40" rx="11" ry="30" transform="rotate(12 118 40)"/></g><g fill="#ff8fb8"><ellipse cx="82" cy="42" rx="5" ry="20" transform="rotate(-12 82 42)"/><ellipse cx="118" cy="42" rx="5" ry="20" transform="rotate(12 118 42)"/></g><path d="M66 74Q100 56 134 74" stroke="#ff3d7f" stroke-width="6" fill="none" stroke-linecap="round"/>',
+  h_chef:'<path d="M74 82V64Q58 60 64 46Q70 32 88 38Q96 22 112 36Q128 30 136 46Q142 60 126 64V82Z" fill="#fff" stroke="#1d163155" stroke-width="2"/><path d="M74 72H126" stroke="#1d163133" stroke-width="2"/>',
+  h_santa:'<path d="M62 84Q70 38 110 38Q142 42 152 70L140 76Q130 58 118 58Q132 70 138 84Z" fill="#e53935"/><rect x="58" y="76" width="84" height="12" rx="6" fill="#fff"/><circle cx="150" cy="72" r="8" fill="#fff"/>',
+  h_phones:'<path d="M54 108Q54 48 100 48Q146 48 146 108" stroke="#1d1631" stroke-width="7" fill="none"/><rect x="42" y="94" width="20" height="30" rx="9" fill="#ff3d7f"/><rect x="138" y="94" width="20" height="30" rx="9" fill="#ff3d7f"/>',
+  h_cowboy:'<path d="M70 80Q70 44 88 48Q100 56 112 48Q130 44 130 80Z" fill="#b87333"/><rect x="70" y="68" width="60" height="8" fill="#6d3f1a"/><ellipse cx="100" cy="80" rx="62" ry="10" fill="#a0632e"/>',
+  h_horns:'<path d="M74 78Q58 52 72 34Q72 58 88 72Z" fill="#e53935"/><path d="M126 78Q142 52 128 34Q128 58 112 72Z" fill="#e53935"/>',
+  h_pirate:'<path d="M54 82Q100 24 146 82Q100 70 54 82Z" fill="#1d1631"/><circle cx="100" cy="62" r="7" fill="#fff"/><path d="M93 70L107 76M107 70L93 76" stroke="#fff" stroke-width="2.5"/>',
+  h_claw:'<g transform="translate(100 48)"><g fill="#c68a5a"><circle cx="-15" cy="-15" r="8"/><circle cx="15" cy="-15" r="8"/><circle r="20"/><ellipse cx="-18" cy="20" rx="7" ry="5"/><ellipse cx="18" cy="20" rx="7" ry="5"/></g><g fill="#ffcfa8"><circle cx="-15" cy="-15" r="4"/><circle cx="15" cy="-15" r="4"/><ellipse cy="7" rx="9" ry="7"/></g><circle cx="-7" cy="-3" r="3" fill="#1d1631"/><circle cx="7" cy="-3" r="3" fill="#1d1631"/><path d="M-3 4h6l-3 3z" fill="#1d1631"/><path d="M0-20v8" stroke="#8d5a3b" stroke-width="1.5" stroke-dasharray="2 2"/><path d="M-9 18L0 14L9 18L0 22Z" fill="#ff3d7f"/></g>',
+  h_halo:'<ellipse cx="100" cy="40" rx="32" ry="9" fill="none" stroke="#ffd23f" stroke-width="7"/><ellipse cx="100" cy="40" rx="32" ry="9" fill="none" stroke="#fff6" stroke-width="2"/>',
+};
+const ACCS={
+  a_bowtie:'<path d="M100 156L84 146V166ZM100 156L116 146V166Z" fill="#ff3d7f"/><circle cx="100" cy="156" r="5" fill="#d81b60"/>',
+  a_glasses:'<g fill="none" stroke="#1d1631" stroke-width="4"><circle cx="80" cy="108" r="13"/><circle cx="120" cy="108" r="13"/><path d="M93 108H107M67 106L56 102M133 106L144 102"/></g>',
+  a_scarf:'<path d="M50 140Q100 162 150 140L152 154Q100 176 48 154Z" fill="#e53935"/><path d="M124 152L132 184H116L112 156Z" fill="#c62828"/>',
+  a_shades:'<g fill="#1d1631"><rect x="64" y="98" width="32" height="20" rx="8"/><rect x="104" y="98" width="32" height="20" rx="8"/><rect x="94" y="102" width="12" height="4"/></g><path d="M70 104h10M110 104h10" stroke="#fff" stroke-width="3" opacity=".5"/>',
+  a_monocle:'<circle cx="120" cy="108" r="14" fill="#fff" fill-opacity=".15" stroke="#c9a227" stroke-width="4"/><path d="M132 116Q140 140 128 160" stroke="#c9a227" stroke-width="2" fill="none"/>',
+  a_bandana:'<path d="M54 142Q100 160 146 142L140 156Q100 170 60 156Z" fill="#ff3d7f"/><path d="M84 156L100 182L116 156Z" fill="#ff3d7f"/><circle cx="92" cy="160" r="2" fill="#fff"/><circle cx="106" cy="164" r="2" fill="#fff"/>',
+  a_heart:'<path d="M128 156C120 148 116 158 128 166C140 158 136 148 128 156Z" fill="#ff3d7f" stroke="#fff" stroke-width="1.5"/>',
+  a_stache:'<path d="M100 124Q90 114 80 120Q72 126 64 120Q68 134 84 131Q94 129 100 126Q106 129 116 131Q132 134 136 120Q128 126 120 120Q110 114 100 124Z" fill="#5d3a1a"/>',
+  a_tie:'<path d="M94 148H106L104 154H96Z" fill="#1c5fd1"/><path d="M96 154L91 178L100 186L109 178L104 154Z" fill="#2f80ff"/>',
+  a_star:'<path d="M128 146l3.5 7 7.5 1-5.5 5 1.5 7.5-7-3.8-7 3.8 1.5-7.5-5.5-5 7.5-1z" fill="#ffd23f" stroke="#c9a227" stroke-width="1.5"/>',
+  a_lei:[[60,144,'#ff3d7f'],[72,151,'#ffd23f'],[86,155,'#2ee6c5'],[100,157,'#ff8a00'],[114,155,'#ff3d7f'],[128,151,'#ffd23f'],[140,144,'#2ee6c5']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/><circle cx="${x}" cy="${y}" r="2.5" fill="#fff"/>`).join(''),
+  a_pearls:Array.from({length:11},(_,i)=>{const t=i/10,x=66+68*t,y=144+16*Math.sin(Math.PI*t);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#fffdf5" stroke="#d6cfc0"/>`}).join(''),
+};
+
+// ---- shared parts ----
+const BLOB='M100 66C140 66 162 96 162 126C162 156 140 170 100 170C60 170 38 156 38 126C38 96 60 66 100 66Z';
+const bodyP=(c,d=BLOB)=>`<path d="${d}" fill="${c}" stroke="#0002" stroke-width="2"/>`;
+const shade=(d,o=.18)=>`<path d="${d}" fill="#000" opacity="${o}"/>`;
+const belly='<ellipse cx="100" cy="142" rx="36" ry="22" fill="#fff" opacity=".3"/>';
+const feet=c=>[78,122].map(x=>`<ellipse cx="${x}" cy="168" rx="15" ry="8" fill="${c}"/><ellipse cx="${x}" cy="168" rx="15" ry="8" fill="#000" opacity=".18"/>`).join('');
+const mirror=svg=>`${svg}<g transform="translate(200 0) scale(-1 1)">${svg}</g>`;
+const mouthPath=(m,asleep)=>asleep?'M95 130Q100 133 105 130':m>70?'M86 126Q100 142 114 126':m>45?'M90 130Q100 136 110 130':m>22?'M90 133H110':'M88 138Q100 126 112 138';
+// eyes + mouth + cheeks. o: ex (eye x pair), ey, r, my (mouth y shift), noEyes, noCheeks
+function face({m,asleep},o={}){
+  const [x1,x2]=o.ex||[80,120],y=o.ey||108,r=o.r||8;
+  const eyes=o.noEyes?'':asleep?`<path d="M${x1-8} ${y+2}Q${x1} ${y+8} ${x1+8} ${y+2}M${x2-8} ${y+2}Q${x2} ${y+8} ${x2+8} ${y+2}" stroke="#1d1631" stroke-width="4" fill="none" stroke-linecap="round"/>`
+    :`<g class="eyes"><circle cx="${x1}" cy="${y}" r="${r}" fill="#1d1631"/><circle cx="${x2}" cy="${y}" r="${r}" fill="#1d1631"/><circle cx="${x1+3}" cy="${y-3}" r="${r*.38}" fill="#fff"/><circle cx="${x2+3}" cy="${y-3}" r="${r*.38}" fill="#fff"/></g>`;
+  const cheeks=o.noCheeks?'':`<ellipse cx="66" cy="124" rx="9" ry="5" fill="#ff3d7f" opacity=".35"/><ellipse cx="134" cy="124" rx="9" ry="5" fill="#ff3d7f" opacity=".35"/>`;
+  return cheeks+eyes+`<path d="${mouthPath(m,asleep)}" transform="translate(0 ${o.my||0})" stroke="#1d1631" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+}
+
+// rates multiply the base hourly change (full, fun, clean, energy drain, rest = energy gain asleep, poop frequency)
+const SPECIES={
+  blob:{n:'Blobby',kind:'Monster',price:0,c:'#2ee6c5',perk:'Easygoing. No special needs.',
+    draw:(c,st)=>`<circle cx="66" cy="84" r="13" fill="${c}"/><circle cx="134" cy="84" r="13" fill="${c}"/><circle cx="66" cy="84" r="6" fill="#ff3d7f" opacity=".3"/><circle cx="134" cy="84" r="6" fill="#ff3d7f" opacity=".3"/>${feet(c)}${bodyP(c)}${belly}${face(st)}`},
+  cat:{n:'Kitty',kind:'Cat',price:150,c:'#ffb347',perk:'Grooms itself: stays clean longer. Gets bored a bit faster.',rates:{clean:.6,fun:1.25},
+    draw:(c,st)=>`<path d="M146 152Q190 146 178 100" stroke="${c}" stroke-width="12" fill="none" stroke-linecap="round"/>${mirror(`<path d="M56 100L60 48L98 74Z" fill="${c}" stroke="#0002" stroke-width="2"/><path d="M64 88L66 60L88 76Z" fill="#ff8fb8"/>`)}${feet(c)}${bodyP(c)}<path d="M84 70Q90 80 86 90M100 68V84M116 70Q110 80 114 90" stroke="#0002" stroke-width="5" fill="none" stroke-linecap="round"/>${belly}${face(st)}<path d="M95 118H105L100 124Z" fill="#ff8fb8"/>${mirror('<path d="M58 122H36M58 129L38 137" stroke="#1d1631" stroke-width="2" opacity=".5"/>')}`},
+  dog:{n:'Puppy',kind:'Dog',price:150,c:'#d9a066',perk:'Loves pats: they give double fun. Gets hungry faster.',rates:{full:1.25},pat:2,
+    draw:(c,st)=>`<path d="M150 150Q178 140 172 112" stroke="${c}" stroke-width="11" fill="none" stroke-linecap="round" class="wag"/>${feet(c)}${bodyP(c)}<ellipse cx="124" cy="90" rx="14" ry="10" fill="#000" opacity=".12"/>${belly}<ellipse cx="100" cy="130" rx="24" ry="16" fill="#fff" opacity=".55"/>${face(st)}<ellipse cx="100" cy="120" rx="8" ry="5.5" fill="#1d1631"/>${mirror(`<path d="M62 78Q34 80 38 128Q50 134 66 108Z" fill="${c}"/>${shade('M62 78Q34 80 38 128Q50 134 66 108Z',.22)}`)}`},
+  bunny:{n:'Bunny',kind:'Bunny',price:120,c:'#f4f0ff',perk:'Light eater, but poops more often.',rates:{full:.7,poop:1.5},
+    draw:(c,st)=>`${mirror(`<ellipse cx="80" cy="46" rx="13" ry="36" fill="${c}" stroke="#0002" stroke-width="2" transform="rotate(-10 80 46)"/><ellipse cx="80" cy="48" rx="6" ry="24" fill="#ff8fb8" transform="rotate(-10 80 48)"/>`)}<circle cx="160" cy="150" r="13" fill="#fff" stroke="#0002" stroke-width="2"/>${feet(c)}${bodyP(c)}${belly}${face(st)}<path d="M96 120H104L100 125Z" fill="#ff8fb8"/>${st.asleep?'':'<rect x="95" y="133" width="10" height="8" rx="2" fill="#fff" stroke="#1d163155" stroke-width="1.5"/>'}`},
+  bear:{n:'Cub',kind:'Bear',price:180,c:'#a0714f',perk:'Deep sleeper: recharges energy 50% faster.',rates:{rest:1.5},
+    draw:(c,st)=>`${mirror(`<circle cx="64" cy="76" r="17" fill="${c}" stroke="#0002" stroke-width="2"/><circle cx="64" cy="76" r="8" fill="#000" opacity=".18"/>`)}${feet(c)}${bodyP(c)}${belly}<ellipse cx="100" cy="128" rx="22" ry="15" fill="#fff" opacity=".45"/>${face(st)}<ellipse cx="100" cy="119" rx="8" ry="5.5" fill="#1d1631"/>`},
+  frog:{n:'Froggy',kind:'Frog',price:120,c:'#6cc04a',perk:'Loves water: washing also gives fun.',bath:15,
+    draw:(c,st)=>`${[64,136].map(x=>`<ellipse cx="${x}" cy="170" rx="20" ry="8" fill="${c}"/><ellipse cx="${x}" cy="170" rx="20" ry="8" fill="#000" opacity=".18"/>`).join('')}${bodyP(c,'M100 84C146 84 166 106 166 132C166 158 142 170 100 170C58 170 34 158 34 132C34 106 54 84 100 84Z')}${[78,122].map(x=>`<circle cx="${x}" cy="94" r="21" fill="${c}" stroke="#0002" stroke-width="2"/><circle cx="${x}" cy="94" r="14" fill="#fff"/>`).join('')}<ellipse cx="100" cy="148" rx="40" ry="18" fill="#fff" opacity=".35"/>${face(st,{ex:[78,122],ey:95,r:7,my:6})}`},
+  fuzzy:{n:'Fuzzy',kind:'Monster',price:200,c:'#a77bff',perk:'Hardy little monster: every need drops 15% slower.',rates:{full:.85,fun:.85,clean:.85,energy:.85},
+    draw:(c,st)=>`<path d="M90 78L100 34L110 78Z" fill="#ffe9a8" stroke="#0002" stroke-width="2"/>${feet(c)}${bodyP(c)}${[[70,92,7],[136,104,9],[60,140,6],[140,146,7]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#000" opacity=".14"/>`).join('')}${belly}${face(st)}${st.asleep?'':'<path d="M89 130L92 139L95 131ZM105 131L108 139L111 130Z" fill="#fff"/>'}`},
+  peepers:{n:'Peepers',kind:'Monster',price:220,c:'#ff8fb8',perk:'Wide awake: energy drains half as fast.',rates:{energy:.5},
+    draw:(c,st)=>`${mirror(`<path d="M84 72L72 38" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="72" cy="36" r="7" fill="#ffd23f"/>`)}${feet(c)}${bodyP(c)}${belly}${st.asleep?'<path d="M84 106Q100 118 116 106" stroke="#1d1631" stroke-width="4" fill="none" stroke-linecap="round"/>':'<g class="eyes"><circle cx="100" cy="104" r="23" fill="#fff" stroke="#0002" stroke-width="2"/><circle cx="100" cy="106" r="13" fill="#2f80ff"/><circle cx="100" cy="106" r="7" fill="#1d1631"/><circle cx="105" cy="100" r="4" fill="#fff"/></g>'}${face(st,{noEyes:1,my:6})}`},
+  ghost:{n:'Boo',kind:'Ghost',price:260,c:'#eef0ff',perk:'Barely eats and never poops.',rates:{full:.6,poop:0},
+    draw:(c,st)=>`${bodyP(c,'M100 60C142 60 160 92 160 124V172L146 160L132 172L116 160L100 172L84 160L68 172L54 160L40 172V124C40 92 58 60 100 60Z')}${face(st)}${mirror('<path d="M42 128Q26 132 30 116" stroke="#0002" stroke-width="3" fill="none"/>')}`},
+  dragon:{n:'Dragonet',kind:'Dragon',price:400,c:'#ff7043',perk:'Grows fast: earns 50% more XP. Always hungry.',rates:{full:1.5},xp:1.5,
+    draw:(c,st)=>`${mirror(`<path d="M50 112L12 74L22 110L4 118L44 134Z" fill="${c}"/>${shade('M50 112L12 74L22 110L4 118L44 134Z',.25)}`)}<path d="M150 154Q184 160 186 132" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M186 120L194 136L180 136Z" fill="${c}"/>${mirror('<path d="M78 76Q70 52 84 42Q80 60 90 72Z" fill="#ffe9a8" stroke="#0002" stroke-width="1.5"/>')}${feet(c)}${bodyP(c)}<path d="M76 134H124M80 146H120M86 157H114" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" opacity=".6"/>${face(st)}<circle cx="95" cy="120" r="2" fill="#1d1631"/><circle cx="105" cy="120" r="2" fill="#1d1631"/>`},
+  idol:{n:'Idol',kind:'Anime',price:500,c:'#ff8fb8',perk:'A cheerful anime-style pal. Loves to play, so fun drops a bit faster.',rates:{fun:1.2},
+    draw:(c,st)=>{const skin='#ffe3d1';
+      const eyes=st.asleep?'<path d="M74 114Q84 120 94 114M106 114Q116 120 126 114" stroke="#1d1631" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+        :`<g class="eyes">${[84,116].map(x=>`<ellipse cx="${x}" cy="112" rx="8" ry="11" fill="#1d1631"/><ellipse cx="${x}" cy="114" rx="6" ry="8" fill="#9b5cff"/><circle cx="${x-2}" cy="108" r="3.2" fill="#fff"/><circle cx="${x+3}" cy="118" r="1.6" fill="#fff"/>`).join('')}<path d="M73 101Q84 95 95 101M105 101Q116 95 127 101" stroke="#1d1631" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+      const mp=st.asleep?'M97 134Q100 136 103 134':st.m>70?'M93 132Q100 140 107 132':st.m>45?'M95 134Q100 137 105 134':st.m>22?'M95 135H105':'M94 138Q100 132 106 138';
+      return `<path d="M100 44C148 44 164 84 162 122C160 152 154 170 150 178H50C46 170 40 152 38 122C36 84 52 44 100 44Z" fill="${c}"/>
+<path d="M54 178C56 160 76 150 100 150C124 150 144 160 146 178Z" fill="#2b2250"/><path d="M88 150L100 166L112 150Z" fill="#fff"/><path d="M95 158L100 165L105 158L100 154Z" fill="#ff3d7f"/>
+<rect x="92" y="136" width="16" height="18" fill="${skin}"/><ellipse cx="100" cy="110" rx="36" ry="38" fill="${skin}"/>
+<path d="M62 106C58 70 78 54 100 54C122 54 142 70 138 106C132 92 124 84 116 80L110 94L102 78L92 94L86 80C76 84 66 94 62 106Z" fill="${c}"/>
+<ellipse cx="74" cy="126" rx="7" ry="4" fill="#ff3d7f" opacity=".3"/><ellipse cx="126" cy="126" rx="7" ry="4" fill="#ff3d7f" opacity=".3"/>${eyes}<path d="${mp}" stroke="#1d1631" stroke-width="3" fill="none" stroke-linecap="round"/>`}},
+};
+const STARTERS=['blob','cat','dog'];
+
+// look = {species, color, hat, acc}
+function petSVG(look,{m=80,asleep=false}={}){
+  const sp=SPECIES[look.species]||SPECIES.blob,cc=cosm(look.color),c=(cc&&cc.v)||sp.c;
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="178" rx="54" ry="7" fill="#000" opacity=".15"/>${sp.draw(c,{m,asleep})}${ACCS[look.acc]||''}${HATS[look.hat]||''}</svg>`;
+}
+const sellValue=p=>Math.max(10,Math.round(SPECIES[p.species].price*.5+p.xp*.1));
+
+// ===== src/pet.js =====
+// ---------- pet: simulation, drawing, care screen ----------
+
+// ---------- simulation ----------
+// rates are per hour
+function sim(){
+  const P=S.pet;if(!P)return;
+  const now=Date.now(),h=Math.min(72,(now-P.last)/36e5);P.last=now;if(h<=0)return;
+  const s=P.stats,rt=SPECIES[P.species].rates||{},R=k=>rt[k]??1;
+  s.full-=5*h*R('full');s.fun-=4*h*R('fun');
+  if(P.asleep){s.energy+=20*h*R('rest');if(s.energy>=100)P.asleep=false}else s.energy-=3*h*R('energy');
+  if(R('poop')>0){P.poopT+=h*(P.asleep?.5:1)*R('poop');while(P.poopT>=4){P.poopT-=4;if(P.poops<4)P.poops++}}
+  s.clean-=(1.5*R('clean')+4*P.poops)*h;
+  for(const k in s)s[k]=clamp(s[k]);
+  save();
+}
+const mood=P=>{const s=P.stats;return (s.full+s.fun+s.clean+s.energy)/4};
+const needsCare=()=>{if(!S.pet)return true;const s=S.pet.stats;return S.pet.poops>0||Object.values(s).some(v=>v<30)};
+// creates a pet; the first one becomes active and takes any XP earned before it existed
+function newPet(name,species){
+  const first=!S.pets.length;
+  const p={id:'p'+Date.now().toString(36)+Math.floor(Math.random()*1e3),species,name,xp:first?S.bankXp:0,born:Date.now(),last:Date.now(),stats:{full:80,fun:80,clean:90,energy:90},poops:0,poopT:0,asleep:false,color:'c_natural',hat:null,acc:null,room:'r_bedroom',patT:0};
+  if(first)S.bankXp=0;
+  S.pets.push(p);if(first||!S.active)S.active=p.id;save();return p;
+}
+// stored pets are frozen: bring the outgoing pet up to date, then restart the clock for the incoming one
+function setActive(id){sim();S.active=id;const p=S.pet;if(p)p.last=Date.now();save()}
+function bubbleLine(P){
+  const s=P.stats;
+  if(P.asleep)return 'Zzz…';
+  const low=Object.entries(s).sort((a,b)=>a[1]-b[1])[0];
+  if(low[1]<30)return {full:'I’m so hungry…',fun:'I’m bored. Play with me?',clean:'I feel icky. Bath time?',energy:'So… sleepy…'}[low[0]];
+  if(P.poops)return 'Um… could you clean that up?';
+  const m=mood(P);
+  if(m>80)return ['Best day ever!','I love you!','Did you play today’s games?','Wheee!','Life is good.'][Math.floor(Date.now()/9e4)%5];
+  if(m>55)return 'Feeling pretty good.';
+  return 'I could use some attention.';
+}
+
+// ---------- care screen ----------
+function viewPet(el){
+  sim();
+  if(!S.pet)return hatchScreen(el);
+  let drawer=null;
+  el.innerHTML=`<section class="petcard">
+  <div class="pethead"><div><h2 id="pName"></h2><div class="lvl" id="pLvl"></div></div><div class="phr"><div class="xp"><i id="xpI"></i></div>${S.pets.length>1?'<button class="btn sm" data-go="stable">Switch pet</button>':''}</div></div>
+  <div class="stage" id="stage">
+    <div class="bubble" id="bubble"></div>
+    <div id="poops"></div>
+    <button class="petbtn" id="petBtn" aria-label="Pat your pet"><div class="petwrap" id="petWrap"></div></button>
+    <div id="fxl" aria-hidden="true"></div><div class="night" aria-hidden="true"></div>
+  </div>
+  <div class="bars" id="bars"></div>
+  <div class="acts4" role="group" aria-label="Care">
+    <button data-k="food"><span>🍎</span>Feed</button><button data-k="toy"><span>⚽</span>Play</button><button data-k="care"><span>🧼</span>Wash</button><button data-k="sleep" id="slpB"><span>🌙</span>Sleep</button>
+  </div>
+  <div class="drawer" id="drawer" hidden></div>
+  </section>
+  <section class="today" id="today"></section>`;
+
+  function render(){
+    const P=S.pet,st=stageOf(S.xp),nx=STAGES[STAGES.indexOf(st)+1];
+    $('pName').textContent=P.name;
+    $('pLvl').textContent=`${SPECIES[P.species].kind} · ${st[1]} · ${S.xp} XP`+(nx?` · ${nx[0]-S.xp} to ${nx[1]}`:'');
+    $('xpI').style.width=(nx?(S.xp-st[0])/(nx[0]-st[0])*100:100)+'%';
+    const stage=$('stage');stage.className=`stage ${P.room} ${P.asleep?'asleep':''}`;
+    $('petWrap').style.setProperty('--sc',st[2]);
+    $('petWrap').innerHTML=petSVG(P,{m:mood(P),asleep:P.asleep});
+    $('bubble').textContent=bubbleLine(P);
+    $('poops').innerHTML=Array.from({length:P.poops},(_,i)=>`<button class="poop" style="left:${[10,78,22,66][i]}%" data-i="${i}" aria-label="Clean up poop">💩</button>`).join('');
+    $('bars').innerHTML=[['full','Food','#ff8a00'],['fun','Fun','#ff3d7f'],['clean','Clean','#2f80ff'],['energy','Energy','#1fbf8f']].map(([k,l,c])=>{const v=Math.round(P.stats[k]);return `<div class="bar ${v<30?'low':''}"><span>${l}</span><div class="track" role="meter" aria-label="${l}" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><i style="width:${v}%;background:${c}"></i></div><b>${v}</b></div>`}).join('');
+    $('slpB').innerHTML=P.asleep?'<span>☀️</span>Wake':'<span>🌙</span>Sleep';
+    if(drawer)openDrawer(drawer);
+    const k=dkey(),left=GAMES.filter(g=>{const s=g.status(k);return !(s&&s.done)});
+    $('today').innerHTML=left.length?`<div><b>${left.length} daily game${left.length>1?'s':''} left today</b><p>${left.map(g=>g.icon+' '+g.name).join(' · ')}: win food, toys and coins.</p></div><button class="btn" data-go="games">Play</button>`
+      :`<div><b>All of today’s games are done ✓</b><p>New games in ${untilMidnight()}.</p></div>`;
+    updateChrome();
+  }
+  function fl(txt,cls=''){const s=document.createElement('span');s.className='float '+cls;s.textContent=txt;s.style.left=(40+Math.random()*20)+'%';$('fxl').append(s);setTimeout(()=>s.remove(),1300)}
+  function bounce(c='hop'){const w=$('petWrap');w.classList.remove('hop','chomp','shake');void w.offsetWidth;w.classList.add(c)}
+  function openDrawer(kind){
+    drawer=kind;const d=$('drawer');d.hidden=false;
+    const list=Object.entries(ITEMS).filter(([id,it])=>it.k===kind&&S.inv[id]>0);
+    const title={food:'Feed',toy:'Play with',care:'Wash with'}[kind];
+    d.innerHTML=`<div class="dh"><b>${title}…</b><button class="x" aria-label="Close">✕</button></div>`+(list.length?`<div class="inv">${list.map(([id,it])=>`<button data-use="${id}"><span class="e">${it.e}</span><span class="n">${it.n}</span><span class="c">×${S.inv[id]}</span><small>${effectText(it)}</small></button>`).join('')}</div>`
+      :`<p class="empty">You don’t have any. Win some in today’s games or buy them in the shop.</p><div class="acts"><button class="btn sm" data-go="games">Games</button><button class="btn sm" data-go="shop">Shop</button></div>`);
+  }
+  function use(id){
+    sim();const P=S.pet,it=ITEMS[id],s=P.stats;
+    if(P.asleep)return toast(`Shh, ${P.name} is sleeping.`);
+    if(it.k==='food'&&s.full>=97)return toast(`${P.name} is too full to eat.`);
+    if(it.k==='toy'&&s.energy<12)return toast(`${P.name} is too tired to play. Try a nap.`);
+    S.inv[id]--;
+    for(const k of ['full','fun','clean','energy'])if(it[k])s[k]=clamp(s[k]+it[k]);
+    if(it.k==='food'){P.poopT+=.5;S.xp+=2;bounce('chomp');tone(520,.08,'triangle',.08);tone(660,.08,'triangle',.08,.12)}
+    if(it.k==='toy'){S.xp+=3;bounce('hop');chord([523,659,784],.25)}
+    if(it.k==='care'&&SPECIES[P.species].bath)s.fun=clamp(s.fun+SPECIES[P.species].bath);
+    if(it.k==='care'){bounce('shake');for(let i=0;i<5;i++)setTimeout(()=>fl('🫧'),i*120);tone(880,.15,'sine',.06)}
+    fl(it.e,'big');save();render();
+    if(!S.inv[id]&&!Object.entries(ITEMS).some(([i,x])=>x.k===it.k&&S.inv[i]>0))openDrawer(it.k);
+  }
+  el.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.use)return use(b.dataset.use);
+    if(b.classList.contains('x')){drawer=null;$('drawer').hidden=true;return}
+    if(b.classList.contains('poop')){sim();S.pet.poops=Math.max(0,S.pet.poops-1);S.pet.stats.clean=clamp(S.pet.stats.clean+8);S.xp+=1;save();tone(700,.08,'sine',.06);fl('✨');render();return}
+    if(b.id==='petBtn'){sim();const P=S.pet;if(P.asleep){fl('💤');return}fl('❤️');bounce('hop');tone(880,.1,'triangle',.05);
+      if(Date.now()-(P.patT||0)>2e4){P.patT=Date.now();P.stats.fun=clamp(P.stats.fun+3*(SPECIES[P.species].pat||1));save();render()}return}
+    const k=b.dataset.k;if(!k)return;
+    if(k==='sleep'){sim();S.pet.asleep=!S.pet.asleep;save();render();toast(S.pet.asleep?`Lights out. ${S.pet.name} recharges while asleep.`:`Good morning, ${S.pet.name}!`);return}
+    if(drawer===k){drawer=null;$('drawer').hidden=true}else openDrawer(k);
+  };
+  render();
+  const iv=setInterval(()=>{sim();render()},30000);
+  return ()=>clearInterval(iv);
+}
+
+function hatchScreen(el){
+  let pick='blob';
+  el.innerHTML=`<section class="petcard hatch">
+  <h2 class="ht">Choose your first pet</h2>
+  <div class="starters" role="radiogroup" aria-label="Starter pet">${STARTERS.map(id=>`<button role="radio" aria-checked="${id===pick}" data-sp="${id}"><span class="mini">${petSVG({species:id})}</span><b>${SPECIES[id].n}</b><small>${SPECIES[id].perk}</small></button>`).join('')}</div>
+  <form id="hatchF" class="hatchf"><label for="pn">Name your pet</label><div class="row"><input id="pn" maxlength="14" autocomplete="off" placeholder="e.g. Biscuit" required><button class="go sm">Hatch</button></div></form>
+  <p class="note">Your pet gets hungry, bored, dirty and sleepy over real time. Play the daily games to win food, toys and coins to take care of it. You can adopt more pets later in the shop.</p></section>`;
+  el.onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;pick=b.dataset.sp;el.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-checked',x===b));tone(520,.06,'triangle',.05)};
+  $('hatchF').onsubmit=async e=>{e.preventDefault();const n=$('pn').value.trim();if(!n)return;
+    chord([523,659,784,1047]);newPet(n,pick);confetti(120,'#2ee6c5');show('pet')};
+}
+
+// ===== src/shop.js =====
+// ---------- shop: supplies, style, pet store ----------
+let shopTab='supplies';
+function viewShop(el){
+  let adopting=null;
+  const look=()=>S.pet||{species:'blob',color:'c_natural',hat:null,acc:null,room:'r_bedroom'};
+  function render(){
+    const P=S.pet,L=look();
+    const tabs=`<div class="tabs" role="tablist">${[['supplies','Supplies'],['style','Style'],['pets','Pet store']].map(([t,l])=>`<button role="tab" data-t="${t}" aria-selected="${shopTab===t}">${l}</button>`).join('')}</div>`;
+    let body='';
+    if(shopTab==='supplies'){
+      const grp=[['food','Food'],['toy','Toys'],['care','Bath & spa']];
+      body=grp.map(([k,l])=>`<h3 class="sh">${l}</h3><div class="sgrid">${Object.entries(ITEMS).filter(([,it])=>it.k===k).sort((a,b)=>a[1].price-b[1].price).map(([id,it])=>`<div class="si"><span class="e">${it.e}</span><b>${it.n}</b><small>${effectText(it)}</small><small>You have ${S.inv[id]||0}</small><button class="buy" data-buy="${id}" ${S.coins<it.price?'disabled':''}>🪙 ${it.price}</button></div>`).join('')}</div>`).join('');
+    }else if(shopTab==='style'){
+      const slots=[['color','Colors'],['hat','Hats'],['acc','Accessories'],['room','Rooms']];
+      body=`<div class="preview ${L.room}"><div class="petwrap" style="--sc:.9">${petSVG(L)}</div></div>`+
+        (P?`<p class="note">Styling <b>${esc(P.name)}</b>. Everything you buy can be used by all your pets.</p>`:'<p class="note">Get your first pet to dress it up. You can still buy things now.</p>')+
+        slots.map(([sl,l])=>`<h3 class="sh">${l}</h3><div class="sgrid">${COSM.filter(c=>c.slot===sl).map(c=>{
+          const own=S.owned[c.id],on=P&&(P[sl]===c.id||(sl==='color'&&!P.color&&c.id==='c_natural'));
+          const pic=sl==='color'?`<span class="sw" style="background:${c.v||SPECIES[L.species].c}"></span>`:sl==='room'?`<span class="sw room ${c.id}"></span>`:`<span class="mini">${petSVG({species:L.species,color:L.color,hat:sl==='hat'?c.id:null,acc:sl==='acc'?c.id:null})}</span>`;
+          const fixed=sl==='color'||sl==='room';
+          const btn=own?(P?(on?`<button class="buy on" data-wear="${c.id}" ${fixed?'disabled':''}>${fixed?'In use':'Wearing ✓'}</button>`:`<button class="buy" data-wear="${c.id}">${sl==='room'?'Move in':'Use'}</button>`):'<span class="owned">Owned</span>')
+            :c.ex?`<span class="lock">🔒 ${esc(c.ex)}</span>`:`<button class="buy" data-cbuy="${c.id}" ${S.coins<c.price?'disabled':''}>🪙 ${c.price}</button>`;
+          return `<div class="si ${c.ex?'exc':''}">${pic}<b>${esc(c.n)}</b>${btn}</div>`}).join('')}</div>`).join('');
+    }else{
+      body=`<p class="note">Adopted pets go to your stable. Switch between them any time; pets in the stable are looked after and don’t get hungry.</p><div class="sgrid pets">${Object.entries(SPECIES).filter(([,sp])=>sp.price>0).sort((a,b)=>a[1].price-b[1].price).map(([id,sp])=>{
+        const have=S.pets.filter(p=>p.species===id).length;
+        const act=adopting===id?`<form class="adopt" data-adopt="${id}"><input maxlength="14" placeholder="Name" aria-label="Name your new ${sp.n}" required autocomplete="off"><button class="buy">Adopt</button></form>`
+          :`<button class="buy" data-pick="${id}" ${S.coins<sp.price?'disabled':''}>🪙 ${sp.price}</button>`;
+        return `<div class="si pet"><span class="mini big">${petSVG({species:id})}</span><b>${sp.n}</b><small class="kind">${sp.kind}${have?` · you have ${have}`:''}</small><small>${sp.perk}</small>${act}</div>`}).join('')}</div>`;
+    }
+    el.innerHTML=`<section class="shop"><div class="shophead"><h2>Shop</h2><span class="chip">🪙 <b>${S.coins}</b></span></div>${tabs}${body}<p class="note">Earn coins in Odds On and as a bonus in the other games.</p></section>`;
+    const f=el.querySelector('.adopt input');if(f)f.focus();
+  }
+  el.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const P=S.pet;
+    if(b.dataset.t){shopTab=b.dataset.t;adopting=null;render();return}
+    if(b.dataset.pick){adopting=b.dataset.pick;render();return}
+    if(b.dataset.buy){const it=ITEMS[b.dataset.buy];if(S.coins<it.price)return;S.coins-=it.price;S.inv[b.dataset.buy]=(S.inv[b.dataset.buy]||0)+1;save();tone(988,.08,'triangle',.06);toast(`Bought ${it.n}`);render();updateChrome();return}
+    if(b.dataset.cbuy){const c=cosm(b.dataset.cbuy);if(S.coins<c.price)return;S.coins-=c.price;S.owned[c.id]=1;if(P)P[c.slot]=c.id;save();chord([659,784,988],.3);toast(`Got the ${c.n}!`);render();updateChrome();return}
+    if(b.dataset.wear&&P){const c=cosm(b.dataset.wear);P[c.slot]=(P[c.slot]===c.id&&(c.slot==='hat'||c.slot==='acc'))?null:c.id;save();tone(660,.08,'triangle',.06);render()}
+  };
+  el.onsubmit=e=>{
+    const f=e.target.closest('[data-adopt]');if(!f)return;e.preventDefault();
+    const id=f.dataset.adopt,sp=SPECIES[id],name=f.querySelector('input').value.trim();
+    if(!name||S.coins<sp.price)return;
+    S.coins-=sp.price;const p=newPet(name,id);adopting=null;save();
+    chord([523,659,784,1047]);confetti(100,sp.c);toast(`Welcome, ${p.name}! Find them in your stable.`);render();updateChrome();
+  };
+  render();
+}
+
+// ===== src/stable.js =====
+// ---------- stable: all your pets, switch and sell ----------
+function viewStable(el){
+  let confirmSell=null;
+  function render(){
+    sim();
+    if(!S.pets.length){el.innerHTML=`<section class="stable"><h2 class="ht">Stable</h2><p class="note">No pets yet. Hatch your first one on the Pet tab.</p><button class="btn" data-go="pet">Get a pet</button></section>`;return}
+    el.innerHTML=`<section class="stable"><div class="shophead"><h2>Stable</h2><span class="chip">${S.pets.length} pet${S.pets.length>1?'s':''}</span></div>
+    <p class="note">Your active pet lives in your room. Pets resting here are looked after, so their needs don’t drop.</p>
+    <div class="slist">${S.pets.map(p=>{
+      const sp=SPECIES[p.species],st=stageOf(p.xp),on=p.id===S.active,v=sellValue(p);
+      const sell=on?'':confirmSell===p.id?`<button class="btn sm danger" data-sell="${p.id}">Sell for 🪙 ${v}? Tap to confirm</button><button class="btn sm" data-cancel="1">Keep</button>`:`<button class="btn sm" data-ask="${p.id}">Sell · 🪙 ${v}</button>`;
+      return `<div class="sp ${on?'on':''}"><span class="mini big ${p.room}">${petSVG(p,{m:on?mood(p):80,asleep:on&&p.asleep})}</span>
+        <div class="spi"><b>${esc(p.name)}</b><small>${sp.n} (${sp.kind}) · ${st[1]} · ${p.xp} XP</small><small>${on?'Active · mood '+Math.round(mood(p))+'%':'Resting in the stable'}</small>
+        <div class="acts">${on?'<span class="tag">★ Active</span><button class="btn sm" data-go="pet">Visit</button>':`<button class="btn sm" data-use="${p.id}">Bring out</button>`}${sell}</div></div></div>`}).join('')}</div>
+    <div class="acts"><button class="btn" data-shop="pets">Adopt more pets</button></div>
+    <p class="note">Selling returns half the adoption price plus 1 coin per 10 XP. Your active pet can’t be sold: bring out another first.</p></section>`;
+  }
+  el.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.use){setActive(b.dataset.use);tone(660,.08,'triangle',.06);toast(`${S.pet.name} is out of the stable!`);confirmSell=null;render();updateChrome();return}
+    if(b.dataset.ask){confirmSell=b.dataset.ask;render();return}
+    if(b.dataset.cancel){confirmSell=null;render();return}
+    if(b.dataset.sell){const p=S.pets.find(x=>x.id===b.dataset.sell);if(!p||p.id===S.active)return;const v=sellValue(p);
+      S.pets=S.pets.filter(x=>x!==p);S.coins+=v;save();tone(988,.1,'triangle',.06);toast(`Sold ${p.name} for ${v} coins.`);confirmSell=null;render();updateChrome();return}
+    if(b.dataset.shop){shopTab=b.dataset.shop;show('shop')}
+  };
+  render();
+}
+
+// ===== src/games/slots.js =====
+// ---------- game: Odds On (daily slot roll) -> coins ----------
+const COUNTS=[["even",500000,10],["bookend",100000,33],["double",409510,13],["triple",36910,48],["quad",2800,85],["five",190,124],["repdigit",10,166],["round",100000,33],["round2",10000,66],["round3",1000,100],["round4",100,133],["prime",78498,37],["square",1000,100],["cube",100,133],["fib",30,150],["pow2",20,156],["tri",1414,95],["fact",9,168],["pal",1000,100],["echo",1000,100],["stair3",59262,41],["stair4",3960,80],["stair5",230,121],["stair6",10,166],["unique",151200,27],["two",2790,85],["odd",15625,60],["evens",15625,60],["bin",64,139],["up",5005,76],["down",5005,76],["sevens",15850,60],["777",3700,81],["666",3700,81],["69",49401,43],["420",3999,80],["42",49401,43],["1337",300,117],["pi",3999,80],["sum7",792,103],["sum45",5005,76],["harshad",95427,34],["sub1k",1000,100],["zero",1,199],["oddnum",500000,10],["mult3",333334,16],["mult5",200000,23],["mult7",142858,28],["mult9",111112,32],["mult11",90910,35],["mult12",83334,36],["mult13",76924,37],["mult25",40000,46],["selfmade",29950,51],["sqfree",607926,7],["semi",210035,23],["twin",16337,59],["pow3",13,162],["fourth",32,149],["perfect",4,179],["narc",21,155],["sumlow",8002,70],["sumhigh",37500,47],["sum27",55252,42],["sum21",39662,47],["sum1",6,173],["sumprime",249389,20],["sumsq",99153,33],["ticket",55252,42],["nozero",531441,9],["low",15625,60],["high",15625,60],["pdig",4096,79],["sqdig",4096,79],["trio",64800,39],["twopair",283050,18],["split",900,101],["nines",15850,60],["ones",15850,60],["parity",31250,50],["rise",210,122],["fall",210,122],["zigzag",124698,30],["mountain",15624,60],["valley",15624,60],["sandwich",312030,17],["skip",45232,45],["pingpong",90,134],["pairs3",1000,100],["mirror",10000,66],["bookclub",10000,66],["almostpal",27000,52],["start7",100000,33],["end7",100000,33],["big",10000,66],["top",1000,100],["middle",1001,100],["close",2000,90],["clock",86400,35],["date",36600,48],["888",3700,81],["007",3999,80],["101",3979,80],["911",3999,80],["404",3979,80],["123",3999,80],["247",3999,80],["365",3999,80],["808",3979,80],["271",3999,80],["618",3999,80],["1234",300,117],["9876",300,117]], CDF=[[10,1228],[17,2064],[19,3795],[23,5582],[26,6728],[27,7469],[28,7650],[30,9764],[32,12677],[33,13933],[34,14539],[35,14694],[36,16096],[37,19013],[38,19326],[39,22454],[40,24546],[41,24996],[42,26460],[43,29998],[44,31493],[45,32325],[46,36009],[47,37441],[48,37992],[49,40942],[50,44602],[51,45170],[52,48736],[53,52339],[54,55030],[55,57836],[56,61079],[57,65189],[58,67175],[59,70268],[60,75299],[61,77306],[62,81956],[63,85328],[64,87631],[65,91240],[66,96463],[67,103873],[68,105335],[69,111526],[70,115150],[71,119092],[72,122874],[73,131002],[74,135418],[75,138855],[76,144778],[77,149170],[78,153655],[79,158267],[80,163945],[81,167873],[82,174516],[83,180230],[84,185146],[85,189351],[86,195697],[87,204103],[88,208539],[89,213337],[90,220109],[91,224881],[92,229903],[93,236269],[94,240756],[95,246584],[96,254882],[97,260721],[98,265800],[99,272000],[100,281845],[101,287329],[102,294075],[103,299230],[104,305899],[105,310921],[106,318592],[107,324508],[108,329642],[109,336716],[110,343615],[111,348233],[112,353441],[113,361712],[114,367682],[115,372807],[116,379152],[117,386102],[118,391109],[119,397275],[120,403975],[121,409393],[122,415968],[123,422482],[124,427653],[125,432659],[126,438839],[127,445624],[128,450947],[129,457395],[130,464045],[131,469533],[132,474474],[133,481178],[134,486599],[135,492115],[136,498589],[137,504238],[138,508649],[139,514632],[140,520316],[141,525599],[142,530711],[143,536704],[144,541079],[145,546285],[146,551550],[147,557439],[148,561791],[149,566654],[150,572374],[151,576746],[152,581356],[153,586253],[154,590944],[155,596314],[156,601954],[157,606834],[158,611174],[159,615706],[160,621422],[161,625993],[162,629932],[163,635054],[164,639531],[165,643825],[166,647665],[167,651965],[168,656179],[169,660701],[170,665875],[171,669315],[172,673346],[173,678055],[174,682056],[175,685664],[176,689799],[177,693606],[178,697404],[179,701444],[180,705448],[181,708739],[182,712280],[183,716369],[184,719935],[185,723180],[186,726796],[187,730442],[188,733809],[189,737129],[190,740644],[191,744264],[192,747588],[193,751156],[194,754085],[195,756915],[196,760093],[197,763377],[198,766323],[199,769325],[200,772500],[201,775418],[202,778263],[203,781616],[204,784164],[205,786954],[206,789849],[207,792537],[208,795014],[209,797673],[210,800220],[211,803219],[212,805779],[213,808356],[214,810649],[215,812891],[216,815563],[217,818012],[218,820267],[219,822532],[220,824846],[221,827062],[222,829136],[223,831287],[224,833668],[225,835960],[226,838116],[227,840245],[228,842411],[229,844896],[230,846946],[231,848740],[232,850517],[233,852410],[234,854468],[235,856373],[236,858166],[237,859886],[238,861776],[239,863603],[240,865451],[241,867217],[242,868998],[243,871086],[244,872874],[245,874362],[246,876150],[247,877809],[248,879428],[249,880955],[250,882453],[251,883893],[252,885404],[253,886778],[254,888263],[255,889489],[256,890818],[257,892231],[258,893740],[259,895084],[260,896536],[261,897905],[262,899315],[263,900735],[264,902050],[265,903165],[266,904367],[267,905462],[268,906715],[269,907880],[270,909076],[271,910255],[272,911361],[273,912438],[274,913491],[275,914533],[276,915642],[277,916822],[278,917880],[279,918905],[280,919872],[281,920922],[282,921841],[283,922783],[284,923819],[285,924768],[286,925650],[287,926533],[288,927365],[289,928275],[290,929300],[291,930208],[292,930971],[293,931799],[294,932670],[295,933573],[296,934333],[297,935101],[298,935898],[299,936631],[300,937426],[301,938149],[302,938815],[303,939586],[304,940349],[305,941087],[306,941812],[307,942484],[308,943230],[309,943930],[310,944581],[311,945287],[312,946017],[313,946672],[314,947274],[315,947896],[316,948411],[317,949051],[318,949762],[319,950337],[320,950916],[321,951502],[322,952013],[323,952593],[324,953128],[325,953736],[326,954253],[327,954820],[328,955416],[329,955925],[330,956399],[331,956937],[332,957435],[333,957883],[334,958373],[335,958844],[336,959273],[337,959747],[338,960227],[339,960652],[340,961100],[341,961611],[342,962041],[343,962476],[344,962938],[345,963401],[346,963848],[347,964270],[348,964649],[349,965003],[350,965405],[351,965748],[352,966166],[353,966540],[354,966918],[355,967262],[356,967622],[357,968000],[358,968341],[359,968760],[360,969117],[361,969428],[362,969751],[363,970124],[364,970413],[365,970713],[366,970990],[367,971290],[368,971577],[369,971874],[370,972171],[371,972443],[372,972850],[373,973181],[374,973466],[375,973722],[376,973999],[377,974266],[378,974588],[379,974838],[380,975115],[381,975392],[382,975589],[383,975858],[384,976136],[385,976401],[386,976647],[387,976918],[388,977198],[389,977430],[390,977649],[391,977890],[392,978123],[393,978351],[394,978568],[395,978846],[396,979056],[397,979281],[398,979498],[399,979725],[400,979934],[401,980160],[402,980370],[403,980597],[404,980819],[405,981042],[406,981271],[407,981456],[408,981654],[409,981854],[410,982022],[411,982224],[412,982386],[413,982581],[414,982767],[415,982961],[416,983148],[417,983312],[418,983499],[419,983681],[420,983859],[421,984029],[422,984175],[423,984309],[424,984445],[425,984650],[426,984797],[427,984939],[428,985090],[429,985248],[430,985388],[431,985520],[432,985683],[433,985821],[434,985958],[435,986106],[436,986237],[437,986401],[438,986564],[439,986681],[440,986818],[441,986941],[442,987086],[443,987214],[444,987346],[445,987483],[446,987614],[447,987733],[448,987845],[449,987967],[450,988048],[451,988171],[452,988308],[453,988436],[454,988550],[455,988671],[456,988789],[457,988897],[458,989007],[459,989114],[460,989208],[461,989328],[462,989448],[463,989566],[464,989676],[465,989784],[466,989856],[467,989965],[468,990054],[469,990129],[470,990229],[471,990296],[472,990366],[473,990468],[474,990560],[475,990648],[476,990764],[477,990865],[478,990959],[479,991035],[480,991141],[481,991249],[482,991310],[483,991397],[484,991469],[485,991538],[486,991629],[487,991691],[488,991776],[489,991866],[490,991953],[491,992027],[492,992102],[493,992177],[494,992261],[495,992334],[496,992410],[497,992470],[498,992560],[499,992633],[500,992707],[501,992774],[502,992834],[503,992897],[504,992974],[505,993026],[506,993101],[507,993155],[508,993223],[509,993281],[510,993342],[511,993402],[512,993460],[513,993510],[514,993582],[515,993648],[516,993709],[517,993767],[518,993824],[519,993885],[520,993943],[521,993999],[522,994050],[523,994103],[524,994149],[525,994224],[526,994274],[527,994327],[528,994370],[529,994429],[530,994483],[531,994560],[532,994607],[533,994685],[534,994727],[535,994776],[536,994824],[537,994870],[538,994920],[539,994964],[540,995014],[541,995081],[542,995114],[543,995149],[544,995195],[545,995238],[546,995289],[547,995336],[548,995379],[549,995427],[550,995469],[551,995504],[552,995535],[553,995578],[554,995608],[555,995644],[556,995678],[557,995726],[558,995773],[559,995809],[560,995849],[561,995882],[562,995917],[563,995949],[564,995989],[565,996026],[566,996059],[567,996108],[568,996147],[569,996182],[570,996212],[571,996246],[572,996282],[573,996308],[574,996336],[575,996371],[576,996413],[577,996441],[578,996471],[579,996511],[580,996541],[581,996562],[582,996599],[583,996625],[584,996658],[585,996684],[586,996703],[587,996731],[588,996759],[589,996783],[590,996802],[591,996838],[592,996859],[593,996881],[594,996903],[595,996920],[596,996946],[597,996962],[598,996994],[599,997016],[600,997045],[601,997075],[602,997095],[603,997115],[604,997145],[605,997176],[606,997198],[607,997221],[608,997241],[609,997261],[610,997286],[611,997317],[612,997334],[613,997355],[614,997374],[615,997408],[616,997438],[617,997458],[618,997471],[619,997482],[620,997496],[621,997512],[622,997537],[623,997562],[624,997594],[625,997615],[626,997639],[627,997667],[628,997681],[629,997699],[630,997710],[631,997723],[632,997743],[633,997761],[634,997775],[635,997792],[636,997822],[637,997842],[638,997860],[639,997869],[640,997886],[641,997901],[642,997916],[643,997933],[644,997955],[645,997967],[646,997987],[647,998002],[648,998015],[649,998033],[650,998052],[651,998067],[652,998089],[653,998103],[654,998119],[655,998124],[656,998148],[657,998159],[658,998175],[659,998192],[660,998212],[661,998223],[662,998237],[663,998243],[664,998257],[665,998271],[666,998288],[667,998304],[668,998312],[669,998326],[670,998336],[671,998353],[672,998370],[673,998386],[674,998400],[675,998408],[676,998426],[677,998439],[678,998451],[679,998465],[680,998475],[681,998485],[682,998497],[683,998511],[684,998529],[685,998549],[686,998556],[687,998566],[688,998581],[689,998589],[690,998603],[691,998614],[692,998622],[693,998636],[694,998646],[695,998661],[696,998678],[697,998691],[698,998699],[699,998714],[700,998728],[701,998738],[702,998749],[703,998761],[704,998770],[705,998774],[706,998779],[707,998786],[708,998795],[709,998813],[710,998818],[711,998826],[712,998830],[713,998841],[714,998849],[715,998857],[716,998868],[717,998877],[718,998888],[719,998899],[720,998909],[721,998910],[722,998914],[723,998921],[724,998923],[725,998936],[726,998947],[727,998957],[728,998970],[729,998976],[730,998981],[731,998989],[732,998999],[733,999005],[734,999017],[735,999025],[736,999038],[737,999045],[738,999055],[739,999064],[740,999069],[741,999075],[742,999079],[743,999086],[744,999093],[745,999098],[746,999106],[747,999119],[748,999124],[749,999133],[750,999139],[751,999145],[752,999150],[753,999155],[754,999161],[755,999168],[756,999177],[757,999185],[758,999191],[759,999197],[760,999204],[761,999210],[762,999218],[763,999222],[764,999227],[765,999230],[766,999240],[767,999244],[768,999249],[769,999254],[770,999255],[771,999258],[772,999261],[773,999266],[774,999270],[775,999280],[776,999284],[777,999292],[778,999303],[779,999308],[780,999313],[781,999317],[782,999320],[783,999328],[784,999338],[785,999341],[786,999344],[787,999351],[788,999358],[789,999362],[790,999368],[791,999373],[792,999383],[793,999388],[794,999394],[795,999401],[796,999408],[797,999414],[798,999416],[799,999424],[800,999425],[801,999427],[802,999429],[803,999434],[804,999437],[805,999442],[806,999446],[807,999450],[808,999454],[809,999459],[810,999468],[811,999474],[812,999477],[813,999484],[814,999490],[815,999492],[817,999498],[818,999506],[819,999508],[820,999515],[821,999517],[822,999526],[823,999527],[824,999533],[825,999538],[826,999544],[827,999546],[828,999549],[829,999553],[830,999560],[831,999565],[832,999566],[833,999572],[834,999574],[835,999580],[836,999583],[837,999586],[838,999591],[839,999599],[840,999600],[841,999601],[842,999605],[843,999607],[844,999609],[845,999611],[846,999614],[847,999615],[848,999618],[849,999621],[850,999628],[851,999633],[852,999635],[853,999636],[854,999639],[855,999644],[856,999649],[857,999652],[858,999656],[859,999660],[860,999662],[861,999665],[862,999666],[863,999667],[864,999669],[865,999675],[866,999677],[867,999679],[868,999682],[869,999683],[870,999685],[871,999686],[872,999687],[873,999692],[875,999694],[876,999696],[877,999697],[878,999699],[879,999704],[880,999707],[881,999710],[882,999715],[885,999718],[886,999720],[887,999722],[888,999726],[890,999727],[891,999729],[892,999731],[893,999734],[895,999735],[896,999739],[897,999742],[898,999744],[899,999748],[900,999749],[901,999751],[902,999756],[903,999762],[904,999764],[905,999765],[907,999768],[908,999770],[909,999775],[911,999777],[912,999780],[913,999781],[914,999782],[915,999783],[916,999784],[917,999785],[918,999787],[919,999789],[920,999790],[921,999793],[923,999795],[924,999796],[925,999803],[926,999806],[928,999808],[929,999811],[931,999814],[932,999815],[933,999816],[935,999817],[936,999819],[937,999820],[938,999821],[939,999822],[940,999823],[943,999824],[944,999827],[946,999829],[947,999830],[948,999831],[949,999833],[950,999835],[951,999836],[952,999839],[953,999843],[954,999847],[955,999850],[957,999851],[958,999852],[960,999853],[962,999854],[963,999855],[968,999858],[969,999861],[970,999863],[972,999865],[973,999867],[976,999868],[978,999869],[980,999870],[981,999871],[983,999872],[984,999874],[986,999875],[987,999877],[988,999879],[991,999880],[994,999881],[997,999882],[998,999883],[1000,999884],[1002,999886],[1004,999887],[1005,999889],[1006,999891],[1009,999892],[1011,999893],[1015,999894],[1017,999897],[1021,999898],[1024,999900],[1025,999901],[1026,999903],[1027,999904],[1028,999905],[1029,999906],[1033,999907],[1034,999908],[1038,999909],[1040,999910],[1044,999911],[1045,999912],[1046,999914],[1049,999915],[1053,999916],[1060,999917],[1062,999919],[1063,999920],[1066,999921],[1068,999922],[1073,999923],[1074,999924],[1075,999926],[1079,999928],[1080,999929],[1085,999931],[1088,999932],[1089,999933],[1094,999934],[1096,999935],[1102,999936],[1109,999938],[1110,999939],[1125,999940],[1127,999941],[1135,999943],[1138,999944],[1140,999945],[1144,999946],[1145,999947],[1150,999949],[1152,999950],[1161,999951],[1169,999952],[1173,999953],[1176,999954],[1180,999955],[1181,999956],[1184,999957],[1185,999958],[1192,999959],[1193,999960],[1195,999961],[1214,999962],[1224,999964],[1225,999965],[1230,999966],[1233,999967],[1234,999968],[1245,999969],[1246,999970],[1247,999971],[1266,999972],[1267,999973],[1275,999974],[1281,999975],[1298,999976],[1305,999977],[1331,999978],[1359,999979],[1383,999980],[1432,999981],[1437,999982],[1449,999983],[1465,999984],[1486,999985],[1510,999986],[1512,999987],[1516,999988],[1522,999989],[1544,999990],[1547,999991],[1568,999992],[1596,999993],[1641,999994],[1667,999995],[1734,999996],[1839,999997],[1951,999998],[2632,999999],[3247,1000000]], N=1e6;
+const RAR=[['Mythic',1e-5,'#ff3d7f'],['Legendary',1e-4,'#ff8a00'],['Epic',1e-3,'#9b5cff'],['Rare',1e-2,'#2f80ff'],['Uncommon',.1,'#1fbf8f'],['Common',1.1,'#8a84a0']];
+const rar=p=>RAR.find(r=>p<=r[1]);
+const BD=BADGES.map((b,i)=>{const p=COUNTS[i][1]/N;return {id:b[0],name:b[1],desc:b[2],test:b[3],count:COUNTS[i][1],ep:COUNTS[i][2],p,r:rar(p)}});
+const TIERS=[[99.95,'Mythic roll','#ff3d7f',250],[99.5,'Legendary','#ff8a00',110],[97,'Epic','#9b5cff',65],[90,'Great','#2f80ff',40],[75,'Good','#1fbf8f',25],[50,'Decent','#14a37a',18],[25,'Not bad','#8a84a0',12],[-1,'Small fry','#8a84a0',8]];
+const gem=c=>`<svg class="gem" viewBox="0 0 34 34" aria-hidden="true"><path d="M9 4h16l7 9-15 18L2 13z" fill="${c}"/><path d="M9 4h16l7 9H2z" fill="#fff" opacity=".35"/><path d="M2 13h30L17 31z" fill="#000" opacity=".12"/><path d="M12 13l5 18 5-18" fill="none" stroke="#fff" stroke-opacity=".5"/></svg>`;
+const odds=b=>'1 in '+Math.round(N/b.count).toLocaleString();
+function score(n){const s=String(n).padStart(6,'0');const hits=BD.filter(b=>b.test(n,s));const ep=hits.reduce((a,b)=>a+b.ep,0);
+  let below=0;for(const [k,acc] of CDF){if(k<ep)below=acc;else break}
+  const pct=below/N*100;const t=TIERS.find(t=>pct>=t[0]);return {n,s,hits:hits.sort((a,b)=>b.ep-a.ep),ep,pct,t}}
+function slotReward(R,newCount){
+  // coins follow the roll's percentile, so adding badges never inflates payouts.
+  // new-badge bonus is capped so the first few rolls of a big collection don't flood the shop
+  const rw={coins:R.t[3]+3*Math.min(newCount,5),xp:20+(R.pct>=75?10:0)};
+  if(R.pct>=97&&!S.owned.h_clover)rw.cosm=['h_clover'];
+  return rw;
+}
+
+GAMES.push({id:'slots',name:'Odds On',icon:'🎰',blurb:'Pull the lever once. Rare number patterns pay out big.',reward:'Coins',
+  status(k){const d=gs('slots').days[k];return d?{done:1,line:`${score(d.n).t[1]} · ${score(d.n).s}`}:null},
+  mount:mountSlots});
+
+function mountSlots(el){
+  const G=gs('slots');G.found=G.found||{};
+  el.innerHTML=`<section class="cab" id="cab" aria-label="Slot machine">
+  <div class="marq" aria-hidden="true">${'<i class="bulb"></i>'.repeat(9)}</div>
+  <div class="mode" role="group" aria-label="Mode"><button id="mDaily" aria-pressed="true">Daily roll</button><button id="mFree" aria-pressed="false">Free spins</button></div>
+  <div class="window" id="reels" aria-live="polite"></div>
+  <button class="go" id="go">Pull</button>
+  <p class="sub" id="sub"></p>
+</section>
+<section class="res" id="res" aria-live="polite">
+  <div class="tier"><h2 id="tName"></h2><div class="ep"><span id="epN">0</span> <small>points</small></div></div>
+  <p class="pct" id="pct"></p>
+  <div class="meter"><i id="meter"></i></div>
+  <ul class="bl" id="bl"></ul>
+  <div id="slotRw"></div>
+  <div class="acts"><button class="btn" id="share">Copy result</button></div>
+</section>
+<div class="tabs" role="tablist"><button role="tab" id="tColl" aria-selected="true">Badges <span id="found"></span></button><button role="tab" id="tHist" aria-selected="false">History</button></div>
+<section id="pColl"><div class="filt" id="filt"></div><div class="grid" id="grid"></div></section>
+<section id="pHist" hidden><div class="stats" id="stats"></div><ul class="hist" id="hist"></ul></section>
+<p class="note">One daily roll per day pays coins and counts toward your badges. Free spins are just for fun. Odds are exact, counted over all one million possible numbers.</p>`;
+
+  $('reels').innerHTML=Array.from({length:6},(_,i)=>`<div class="reel" id="r${i}"><span>?</span></div>`).join('');
+  const reels=[...Array(6)].map((_,i)=>$('r'+i));
+  const setReels=s=>reels.forEach((r,i)=>{r.firstChild.textContent=s[i];r.className='reel'});
+  let mode='daily',busy=false,alive=true,last=null,filter='All';
+  const rnd=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%N};
+
+  async function pull(){
+    if(busy)return;const today=dkey();
+    if(mode==='daily'&&G.days[today])return;
+    busy=true;$('go').disabled=true;$('cab').classList.add('spinning');$('res').classList.remove('show');
+    const n=rnd(),R=score(n);
+    reels.forEach(r=>r.className='reel spin');
+    const tick=setInterval(()=>{reels.forEach(r=>{if(r.classList.contains('spin'))r.firstChild.textContent=Math.floor(Math.random()*10)});tone(300+Math.random()*200,.03,'square',.02)},60);
+    await sleep(700);
+    for(let i=0;i<6;i++){const r=reels[i];r.className='reel lock';r.firstChild.textContent=R.s[i];
+      if(i&&R.s[i]===R.s[i-1]){r.classList.add('hot');reels[i-1].classList.add('hot')}
+      tone(140+i*30,.12,'sawtooth',.07);await sleep(i===4&&R.hits.some(h=>h.r[0]!=='Common')?750:380)}
+    clearInterval(tick);if(!alive)return;$('cab').classList.remove('spinning');
+    if(mode==='daily'){
+      R.newIds=new Set(R.hits.filter(h=>!G.found[h.id]).map(h=>h.id));
+      R.hits.forEach(h=>G.found[h.id]=(G.found[h.id]||0)+1);
+      R.rw=slotReward(R,R.newIds.size);G.days[today]={n,ep:R.ep,rw:R.rw};grant(R.rw);
+    }
+    await reveal(R);busy=false;if(!alive)return;
+    if(mode==='daily')gameFinished();
+    refresh();
+  }
+
+  async function reveal(R){last=R;
+    $('tName').textContent=R.t[1];$('tName').style.color=R.t[2];
+    $('pct').textContent=(R.pct>=99?`Top ${(100-R.pct).toFixed(R.pct>=99.9?3:2)}% of all possible rolls`:`Better than ${Math.floor(R.pct)}% of all possible rolls`)+(mode==='free'?' · free spin':'');
+    $('meter').style.width='0';$('meter').style.background=R.t[2];$('bl').innerHTML='';$('epN').textContent='0';$('slotRw').innerHTML='';
+    $('res').classList.add('show');$('res').scrollIntoView({behavior:'smooth',block:'nearest'});
+    await sleep(150);if(!alive)return;$('meter').style.width=Math.max(2,R.pct)+'%';
+    if(!R.hits.length){$('bl').innerHTML='<li class="none">No badges this time. The reels owe you one.</li>';tone(110,.4,'sawtooth',.05)}
+    let ep=0;const notes=[523,587,659,784,880,988,1047,1175];
+    for(const [i,h] of [...R.hits].reverse().entries()){
+      if(!alive)return;
+      const li=document.createElement('li');
+      li.innerHTML=`${gem(h.r[2])}<div><div class="nm">${esc(h.name)}${R.newIds&&R.newIds.has(h.id)?'<span class="new">NEW</span>':''}</div><div class="ds">${esc(h.desc)} · <span style="color:${h.r[2]};font-weight:700">${h.r[0]}</span></div></div><div class="pts">+${h.ep}<small>${odds(h)}</small></div>`;
+      $('bl').prepend(li);
+      const lvl=RAR.length-RAR.indexOf(h.r);tone(notes[Math.min(7,i+lvl)],.18,'triangle',.08);
+      const tgt=ep+h.ep;for(let k=ep;k<=tgt;k+=Math.ceil(h.ep/8)){$('epN').textContent=k;await sleep(25)}ep=tgt;$('epN').textContent=ep;
+      await sleep(h.r[0]==='Common'?220:420)}
+    if(!alive)return;
+    if(R.rw)$('slotRw').innerHTML=rewardCard(R.rw);
+    if(R.pct>=90){chord(R.pct>=99.5?[523,659,784,1047,1319]:[523,659,784,1047]);confetti(R.pct>=99.5?260:120,R.t[2])}
+  }
+
+  function refresh(){
+    if(!alive)return;
+    const today=dkey(),done=G.days[today];
+    $('found').textContent=`${BD.filter(b=>G.found[b.id]).length}/${BD.length}`;
+    const go=$('go');
+    if(mode==='daily'&&done){go.disabled=true;go.textContent=`Next roll in ${untilMidnight()}`;$('sub').textContent='Today’s roll is in. Free spins are open.'}
+    else if(!busy){go.disabled=false;go.textContent=mode==='daily'?'Pull':'Free spin';$('sub').textContent=mode==='daily'?'Your one roll for today: pays coins':'Doesn’t pay or count toward badges'}
+    $('filt').innerHTML=['All','Found','Missing',...RAR.map(r=>r[0]).reverse()].map(f=>`<button aria-pressed="${f===filter}" data-f="${f}">${f}</button>`).join('');
+    const list=BD.slice().sort((a,b)=>a.ep-b.ep).filter(b=>filter==='All'||(filter==='Found'?G.found[b.id]:filter==='Missing'?!G.found[b.id]:b.r[0]===filter));
+    $('grid').innerHTML=list.map(b=>`<div class="bd ${G.found[b.id]?'':'lockd'}">${gem(b.r[2])}<span class="nm">${esc(b.name)}</span><span class="ds">${esc(b.desc)}</span><span class="rar" style="color:${b.r[2]}">${b.r[0]} · ${b.ep} pts</span><span class="od">${odds(b)}${G.found[b.id]?' · ×'+G.found[b.id]:''}</span></div>`).join('')||'<p class="none">Nothing here yet.</p>';
+    const days=Object.keys(G.days).sort().reverse();
+    const best=days.reduce((a,k)=>Math.max(a,G.days[k].ep),0);
+    $('stats').innerHTML=`<div class="stat"><b>${days.length}</b><span>rolls</span></div><div class="stat"><b>${best}</b><span>best points</span></div><div class="stat"><b>${days.reduce((a,k)=>a+((G.days[k].rw||{}).coins||0),0)}</b><span>coins won</span></div>`;
+    $('hist').innerHTML=days.length?days.slice(0,60).map(k=>{const R=score(G.days[k].n);return `<li><div><div class="n">${R.s}</div><div class="d">${fmtDay(k)} · ${R.hits.length} badge${R.hits.length===1?'':'s'}</div></div><div class="t" style="color:${R.t[2]}">${R.t[1]}<div class="d">${R.ep} pts</div></div></li>`}).join(''):'<li class="none">No daily rolls yet. Pull the lever.</li>';
+  }
+
+  $('go').onclick=pull;
+  const setMode=m=>{if(busy)return;mode=m;$('mDaily').setAttribute('aria-pressed',m==='daily');$('mFree').setAttribute('aria-pressed',m==='free');
+    const d=G.days[dkey()];if(m==='daily'&&d){setReels(score(d.n).s)}else setReels('??????');$('res').classList.remove('show');refresh()};
+  $('mDaily').onclick=()=>setMode('daily');$('mFree').onclick=()=>setMode('free');
+  $('filt').onclick=e=>{const b=e.target.closest('button');if(b){filter=b.dataset.f;refresh()}};
+  const tab=t=>{$('tColl').setAttribute('aria-selected',t==='c');$('tHist').setAttribute('aria-selected',t==='h');$('pColl').hidden=t!=='c';$('pHist').hidden=t!=='h'};
+  $('tColl').onclick=()=>tab('c');$('tHist').onclick=()=>tab('h');
+  $('share').onclick=()=>{if(!last)return;const sq={Mythic:'🟥',Legendary:'🟧',Epic:'🟪',Rare:'🟦',Uncommon:'🟩',Common:'⬜'};
+    copyText(`Petdle · Odds On · ${fmtDay(dkey())}\n${last.s} · ${last.t[1]} · ${last.ep} pts\n${last.hits.map(h=>sq[h.r[0]]).join('')||'(no badges)'}`,$('share'))};
+  const onKey=e=>{const t=e.target.closest?e.target:document.body;if(e.code==='Space'&&!t.closest('input,textarea,button')){e.preventDefault();pull()}};
+  document.addEventListener('keydown',onKey);
+  const iv=setInterval(refresh,30000);
+  setMode('daily');
+  const d=G.days[dkey()];if(d){const R=score(d.n);R.rw=d.rw;reveal(R)}
+  return ()=>{alive=false;document.removeEventListener('keydown',onKey);clearInterval(iv)};
+}
+
+// ===== src/games/word.js =====
+// ---------- game: Snackword (daily five-letter word) -> food ----------
+const WORDS=[...new Set(`about above abuse actor acute admit adopt adult after again agent agree ahead alarm album alert alien align alike alive allow alone along alter amber amend among ample angel anger angle angry ankle apart apple apply apron arena argue arise armor aroma arrow aside asset atlas audio audit avoid awake award aware awful
+bacon badge badly bagel baker balmy banjo basic basil basin batch beach beard beast began begin being belly below bench berry bingo birth black blade blame bland blank blast blaze bleak blend bless blimp blind blink bliss block blond blood bloom blown blues bluff blunt blurt blush board boast bonus boost booth boots bored bossy bound boxer brain brake brand brass brave bread break breed brick bride brief bring brink brisk broad broke brook broom broth brown brush buddy budge build built bulky bunch bunny burst buyer
+cabin cable cacao cadet camel candy canoe cargo carry carve catch cause cedar chain chair chalk champ chant chaos charm chart chase cheap cheat check cheek cheer chess chest chick chief child chill chimp china chirp choir chord chose chunk cider cigar cinch civic civil claim clamp clash clasp class clean clear clerk click cliff climb cling cloak clock clone close cloth cloud clown coach coast cobra cocoa colon color comet comic coral couch cough could count court cover crack craft crane crash crate crawl crazy cream creek crept crest crisp croak crowd crown crumb crush crust cubic curly curry curve cycle
+daily dairy daisy dance dandy dealt death debut decal decay decor delay delta demon dense depth derby devil diary digit diner dirty disco ditch diver dizzy dodge doing donor donut doubt dough dozen draft drain drama drank drawn dread dream dress dried drift drill drink drive drone drool droop drove drown drums dryer dusty dwarf
+eager eagle early earth easel eaten ebony eight elbow elder elect elite elves email ember empty enemy enjoy enter entry equal equip erase error erupt essay event every exact exile exist extra
+fable facet faint fairy faith false fancy fatal fault feast fence ferry fetch fever fiber field fiery fifth fifty fight final first fishy flair flake flame flank flare flash flask fleet flesh flick fling flint float flock flood floor flora flour fluff fluid fluke flung flush flute focal focus foggy folks force forge forth forty forum found frame frank fraud freak fresh fried frill frisk frock frost frown froze fruit fudge fully funky funny furry fuzzy
+gamer gauge gecko genie genre ghost giant giddy given giver glade gland glare glass gleam glide glint globe gloom glory gloss glove glued gnome goose gourd grace grade grain grand grant grape graph grasp grass grave gravy great greed green greet grief grill grime grind grins gripe groan groom gross group grove growl grown gruff grunt guard guava guess guest guide guild guilt guppy gusty
+habit hairy handy happy hardy harsh haste hasty hatch haunt haven heart heavy hedge hefty hello hence heron hippo hobby hoist holly honey honor horde horse hotel hound house hover human humid humor hurry husky hyena
+icing ideal idiom igloo image imply inbox index inner input irony issue itchy ivory jazzy jelly jewel jiffy joint joker jolly judge juice juicy jumbo jumpy kayak kebab khaki kiosk kitty knack knead kneel knife knock knoll known koala
+label lance large laser latch later laugh layer leafy leapt learn lease least leave ledge lemon lemur level lever light lilac limit linen liner lingo lions lived liver llama lobby local lodge lofty logic loopy loose lotus lover lower loyal lucky lumpy lunar lunch lunge lyric
+macaw magic major maker mango manor maple march marry marsh match mayor medal media melon mercy merit merry messy metal meter midst might mimic mince minor minty minus mirth misty mixer model moist molar money month moody moose moral mossy motel motor motto mound mount mourn mouse mouth movie muddy mummy munch mural music musty
+naive nanny nasty naval nerdy nerve never newer niche niece night ninja noble noise noisy north notch noted novel nudge nurse nutty nylon
+oasis ocean offer often olive omega onion onset opera orbit order organ other otter ought ounce outer owner oxide ozone
+paddy paint panda panel panic pansy pants paper party pasta paste patch pause peace peach pearl pecan pedal penny perch peril perky pesky petal phase phone photo piano picky piece piggy pilot pinch pinky pixel pizza place plaid plain plane plank plant plate plaza plead pleat pluck plumb plume plump plush poach point poise poker polar polka pooch poppy porch posse pouch pound power prank prawn press price pride prime print prior prism prize probe prone proof proud prove prowl prune puffy pulse punch pupil puppy purse pushy
+quack quail quake qualm query quest queue quick quiet quilt quirk quite quota quote
+rabid radar radio rainy raise rally ranch range rapid raven razor reach react ready realm rebel recap refer reign relax relay relic remix renew repay reply rerun resin retro rhino rhyme rider ridge rifle right rigid rinse ripen risen risky rival river roast robin robot rocky rodeo rogue roomy roost rough round route rowdy royal rugby ruler rumba rumor rusty
+sadly saint salad salon salsa salty sandy sassy satin sauce saucy sauna savor scale scalp scaly scarf scare scary scene scent scone scoop scoot scope score scout scrap scrub seize sense serve setup seven shade shady shaft shake shaky shall shame shape share shark sharp shave shawl sheep sheet shelf shell shift shine shiny shirt shock shore short shout shove shown showy shrub shrug sight silky silly since siren skate skill skirt skull skunk slate sleek sleep sleet slept slice slide slime slimy sling sloth slurp smack small smart smash smear smell smile smirk smoke snack snail snake snare sneak sniff snore snowy soapy sober solar solid solve sonic sorry sound south space spade spare spark spawn speak spear speed spell spend spice spicy spike spill spine spoke spoon sport spray spree sprig squad squid stack staff stage stain stair stake stale stalk stamp stand stare stark start stash state steak steam steel steep steer stern stick stiff still sting stink stock stomp stone stony stood stool stoop store stork storm story stout stove strap straw stray strip stuck study stuff stump stung stunt style sugar suite sunny super surge swamp swans swarm swear sweat sweep sweet swell swept swift swing swirl sword syrup
+table tabby tacky taffy taken tally talon tango tangy taper tardy taste tasty taunt teach teary teddy teeth tempo tense tenth thank theme there thick thief thing think third thorn those three threw throw thumb thump tiara tidal tiger tight timer tipsy tired title toast today token tonic tooth topaz topic torch total totem touch tough towel tower toxic track trade trail train trait tramp trash tread treat trend trial tribe trick tried troll troop trout truck truly trunk trust truth tulip tummy tuner tunic turbo tutor twang tweak tweet twice twirl twist
+udder ultra uncle under unfit unify union unite unity untie until upper upset urban usage usher usual utter vague valid value valve vapor vault vegan venom venue verse video vigor vinyl viola viper viral virus visit visor vital vivid vocal voice voter vowel
+wacky wafer wagon waist waltz waste watch water waver weary weave wedge weird whale wheat wheel where which while whiff whirl whisk white whole whose widen width wield windy wiser witch witty woken woman world worry worse worst worth would wound woven wrath wreck wrist write wrong wrote yacht yearn yeast yield young yours youth yummy zebra zesty zippy`.split(/\s+/))].filter(w=>/^[a-z]{5}$/.test(w));
+const WSET=new Set(WORDS);
+// fixed shuffle so the daily order isn't alphabetical; same for everyone
+const WORD_ORDER=(()=>{const a=WORDS.slice(),r=rng(20261208);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})();
+const wordOf=k=>WORD_ORDER[((dayNum(k)%WORD_ORDER.length)+WORD_ORDER.length)%WORD_ORDER.length];
+function judge(g,a){const r=Array(5).fill('a'),left={};
+  for(let i=0;i<5;i++){if(g[i]===a[i])r[i]='c';else left[a[i]]=(left[a[i]]||0)+1}
+  for(let i=0;i<5;i++)if(r[i]!=='c'&&left[g[i]]){r[i]='p';left[g[i]]--}
+  return r}
+const WORD_RW=[null,{sushi:2,cake:1},{sushi:1,cake:1},{pizza:2,cake:1},{pizza:1,rice:1},{rice:2},{apple:2}];
+function wordReward(won,n){
+  const rw={coins:10,xp:won?30:20,items:won?WORD_RW[n]:{berry:2}};
+  if(won&&n<=3&&!S.owned.h_grad)rw.cosm=['h_grad'];
+  return rw;
+}
+
+GAMES.push({id:'word',name:'Snackword',icon:'🔤',blurb:'Guess the five-letter word in six tries.',reward:'Food',
+  status(k){const d=gs('word').days[k];return d&&d.done?{done:1,line:d.won?`Solved in ${d.g.length}/6`:'Missed it'}:null},
+  mount:mountWord});
+
+function mountWord(el){
+  const G=gs('word'),k=dkey(),ans=wordOf(k);
+  const st=G.days[k]||{g:[]};
+  let cur='',busy=false;
+  el.innerHTML=`<section class="wgame"><p class="gintro">Guess today’s word in six tries. <span class="lg c">In place</span> <span class="lg p">Wrong spot</span> <span class="lg a">Not in word</span></p>
+  <div class="wgrid" id="wg" aria-live="polite"></div><p class="wmsg" id="wmsg" role="status"></p><div class="kb" id="kb"></div><div id="wEnd"></div></section>`;
+  const rows=['qwertyuiop','asdfghjkl','⏎zxcvbnm⌫'];
+  function keyState(){const m={};const rank={c:3,p:2,a:1};st.g.forEach(g=>judge(g,ans).forEach((r,i)=>{if((rank[r]||0)>(rank[m[g[i]]]||0))m[g[i]]=r}));return m}
+  function draw(flipRow=-1){
+    $('wg').innerHTML=Array.from({length:6},(_,r)=>{
+      const g=st.g[r],res=g?judge(g,ans):null,txt=g||(r===st.g.length?cur:'');
+      return `<div class="wrow" id="wr${r}">${Array.from({length:5},(_,i)=>`<div class="wt ${res?res[i]:''} ${txt[i]?'f':''} ${r===flipRow?'flip':''}" style="animation-delay:${i*.18}s">${txt[i]||''}</div>`).join('')}</div>`}).join('');
+    const ks=keyState();
+    $('kb').innerHTML=rows.map(r=>`<div class="kr">${[...r].map(c=>`<button class="key ${ks[c]||''} ${c==='⏎'||c==='⌫'?'wide':''}" data-key="${c}" aria-label="${c==='⏎'?'Enter':c==='⌫'?'Delete':c}">${c==='⏎'?'Enter':c}</button>`).join('')}</div>`).join('');
+  }
+  const msg=(t,ms=1600)=>{$('wmsg').textContent=t;if(ms)setTimeout(()=>{if($('wmsg')&&$('wmsg').textContent===t)$('wmsg').textContent=''},ms)};
+  const shake=()=>{const r=$('wr'+st.g.length);if(r){r.classList.remove('shake');void r.offsetWidth;r.classList.add('shake')}tone(140,.15,'sawtooth',.05)};
+  function end(fresh){
+    const won=st.g[st.g.length-1]===ans;
+    if(fresh){st.done=1;st.won=won;st.rw=wordReward(won,st.g.length);G.days[k]=st;grant(st.rw);gameFinished();
+      if(won){chord([523,659,784,1047]);confetti(100,'#2ee6c5')}else tone(160,.5,'sawtooth',.05)}
+    const sq={c:'🟩',p:'🟧',a:'⬛'};
+    $('wEnd').innerHTML=`<div class="res show"><div class="tier"><h2>${st.won?['','Genius!','Brilliant!','Great!','Nice!','Phew!','Just made it!'][st.g.length]:'So close'}</h2></div>
+      <p class="pct">${st.won?`Solved in ${st.g.length}/6.`:'The word was'} <b class="ans">${ans.toUpperCase()}</b></p>${rewardCard(st.rw)}
+      <div class="acts"><button class="btn" id="wShare">Copy result</button></div><p class="note">Next word in ${untilMidnight()}.</p></div>`;
+    $('wShare').onclick=()=>copyText(`Petdle · Snackword · ${fmtDay(k)}\n${st.won?st.g.length:'X'}/6\n${st.g.map(g=>judge(g,ans).map(r=>sq[r]).join('')).join('\n')}`,$('wShare'));
+  }
+  async function press(c){
+    if(st.done||busy)return;
+    if(c==='⌫'||c==='Backspace'){cur=cur.slice(0,-1);draw();return}
+    if(c==='⏎'||c==='Enter'){
+      if(cur.length<5){msg('Not enough letters');shake();return}
+      if(!WSET.has(cur)){msg('Not in the word list');shake();return}
+      st.g.push(cur);cur='';G.days[k]=st;save();busy=true;draw(st.g.length-1);
+      judge(st.g[st.g.length-1],ans).forEach((r,i)=>tone(r==='c'?784:r==='p'?587:330,.1,'triangle',.06,i*.18));
+      await sleep(1100);busy=false;
+      if(st.g[st.g.length-1]===ans||st.g.length===6){draw();end(true)}else draw();
+      return}
+    if(/^[a-z]$/i.test(c)&&cur.length<5){cur+=c.toLowerCase();draw();tone(500,.03,'square',.02)}
+  }
+  $('kb').onclick=e=>{const b=e.target.closest('[data-key]');if(b)press(b.dataset.key)};
+  const onKey=e=>{if(e.ctrlKey||e.metaKey||e.altKey||(e.target.closest&&e.target.closest('input,textarea')))return;if(e.key==='Enter'||e.key==='Backspace'||/^[a-z]$/i.test(e.key)){e.preventDefault();press(e.key)}};
+  document.addEventListener('keydown',onKey);
+  draw();if(st.done)end(false);
+  return ()=>document.removeEventListener('keydown',onKey);
+}
+
+// ===== src/games/fetch.js =====
+// ---------- game: Fetch (daily higher/lower number hunt) -> toys + soap ----------
+const FETCH_MAX=500,FETCH_TRIES=9;
+const fetchTarget=k=>1+Math.floor(daily(77,k)()*FETCH_MAX);
+const warmth=d=>d===0?['Found it!','#2ee6c5']:d<=5?['Scorching','#ff3d7f']:d<=20?['Hot','#ff8a00']:d<=60?['Warm','#ffc107']:d<=150?['Cool','#6cb8ff']:['Cold','#8a84a0'];
+const FETCH_RW=n=>n<=4?{console:1,bubble:1}:n<=6?{kite:1,soap:1}:n<=8?{yarn:1,soap:1}:{ball:1,soap:1};
+function fetchReward(won,n){
+  const rw={coins:10,xp:won?30:20,items:won?FETCH_RW(n):{ball:1}};
+  if(won&&n<=5&&!S.owned.a_bandana)rw.cosm=['a_bandana'];
+  return rw;
+}
+
+GAMES.push({id:'fetch',name:'Fetch',icon:'🦴',blurb:`Your pet buried a bone at a number from 1 to ${FETCH_MAX}. Dig it up in ${FETCH_TRIES} tries.`,reward:'Toys & soap',
+  status(k){const d=gs('fetch').days[k];return d&&d.done?{done:1,line:d.won?`Found in ${d.g.length}/${FETCH_TRIES}`:'Bone stayed buried'}:null},
+  mount:mountFetch});
+
+function mountFetch(el){
+  const G=gs('fetch'),k=dkey(),T=fetchTarget(k);
+  const st=G.days[k]||{g:[]};
+  el.innerHTML=`<section class="fgame"><p class="gintro">Your pet buried today’s bone somewhere from <b>1</b> to <b>${FETCH_MAX}</b>. Each dig tells you higher or lower, and how warm you are.</p>
+  <div class="field" id="field" aria-hidden="true"></div>
+  <div class="frange" id="frange"></div>
+  <form id="fForm" class="fform"><input id="fIn" type="number" inputmode="numeric" min="1" max="${FETCH_MAX}" placeholder="1–${FETCH_MAX}" aria-label="Your guess" autocomplete="off"><button class="go sm">Dig</button></form>
+  <p class="wmsg" id="fmsg" role="status"></p>
+  <ol class="flist" id="flist"></ol><div id="fEnd"></div></section>`;
+  function bounds(){let lo=1,hi=FETCH_MAX;for(const g of st.g){if(g<T)lo=Math.max(lo,g+1);else if(g>T)hi=Math.min(hi,g-1)}return [lo,hi]}
+  function draw(){
+    const [lo,hi]=bounds(),pc=v=>((v-1)/(FETCH_MAX-1))*100;
+    $('field').innerHTML=`<div class="dirt"><i class="zone" style="left:${pc(lo)}%;width:${Math.max(.6,pc(hi)-pc(lo))}%"></i>${st.g.map(g=>`<span class="hole" style="left:${pc(g)}%;background:${warmth(Math.abs(g-T))[1]}" title="${g}"></span>`).join('')}${st.done?`<span class="bone" style="left:${pc(T)}%">🦴</span>`:''}</div><div class="ends"><span>1</span><span>${FETCH_MAX}</span></div>`;
+    $('frange').innerHTML=st.done?'':`It’s between <b>${lo}</b> and <b>${hi}</b> · <b>${FETCH_TRIES-st.g.length}</b> digs left`;
+    $('flist').innerHTML=st.g.map((g,i)=>{const d=Math.abs(g-T),w=warmth(d);return `<li><span class="fn">${g}</span><span class="fw" style="background:${w[1]}">${w[0]}</span><span class="fd">${d===0?'🦴':g<T?'⬆ Higher':'⬇ Lower'}</span></li>`}).reverse().join('');
+    $('fForm').hidden=!!st.done;
+  }
+  function end(fresh){
+    const won=st.g[st.g.length-1]===T;
+    if(fresh){st.done=1;st.won=won;st.rw=fetchReward(won,st.g.length);G.days[k]=st;grant(st.rw);gameFinished();
+      if(won){chord([523,659,784,1047]);confetti(100,'#ff8a00')}else tone(160,.5,'sawtooth',.05);draw()}
+    $('fEnd').innerHTML=`<div class="res show"><div class="tier"><h2>${st.won?(st.g.length<=4?'Super sniffer!':'Good dog-gone job!'):'Still buried…'}</h2></div>
+      <p class="pct">${st.won?`Found the bone in ${st.g.length}/${FETCH_TRIES} digs.`:`The bone was at <b class="ans">${T}</b>.`}</p>${rewardCard(st.rw)}
+      <div class="acts"><button class="btn" id="fShare">Copy result</button></div><p class="note">A new bone gets buried in ${untilMidnight()}.</p></div>`;
+    const em={Scorching:'🟥',Hot:'🟧',Warm:'🟨',Cool:'🟦',Cold:'⬜','Found it!':'🦴'};
+    $('fShare').onclick=()=>copyText(`Petdle · Fetch · ${fmtDay(k)}\n${st.won?st.g.length:'X'}/${FETCH_TRIES}\n${st.g.map(g=>em[warmth(Math.abs(g-T))[0]]).join('')}`,$('fShare'));
+  }
+  $('fForm').onsubmit=e=>{
+    e.preventDefault();if(st.done)return;
+    const v=Math.round(Number($('fIn').value));
+    if(!v||v<1||v>FETCH_MAX){$('fmsg').textContent=`Pick a whole number from 1 to ${FETCH_MAX}.`;return}
+    if(st.g.includes(v)){$('fmsg').textContent='You already dug there.';return}
+    $('fmsg').textContent='';st.g.push(v);G.days[k]=st;save();$('fIn').value='';
+    const d=Math.abs(v-T);tone(d===0?1047:d<=20?784:d<=60?587:330,.12,'triangle',.07);
+    draw();
+    if(d===0||st.g.length>=FETCH_TRIES)end(true);else $('fIn').focus();
+  };
+  draw();if(st.done)end(false);else setTimeout(()=>$('fIn')&&$('fIn').focus({preventScroll:true}),50);
+}
+
+// ===== src/games/claw.js =====
+// ---------- game: Claw Crane (per-player luck + timing) -> toys, shop cosmetics, rare exclusive ----------
+// Each player gets their own random machine for the day (saved on first look, so reloading can't reroll it).
+// Two drops: aim the moving claw over a prize. Dead centre grips best; the edge of a slot usually slips.
+const CLAW_SLOTS=6,CLAW_DROPS=2,CLAW_JP=.1;
+// toy prizes and their weights; a 🎁 capsule holds one unowned shop hat or accessory worth up to 110 coins
+const CLAW_TOYS=[['ball',30],['yarn',24],['frisbee',18],['plush',18],['kite',10],['puzzle',8],['console',3],['guitar',2]];
+const CLAW_CAP=6,CLAW_CAP_MAX=110;
+const clawCaps=()=>COSM.filter(c=>!c.ex&&c.price>0&&c.price<=CLAW_CAP_MAX&&(c.slot==='hat'||c.slot==='acc')&&!S.owned[c.id]);
+// prize codes: an ITEMS id, 'c:<cosm id>', or 'jp' (the exclusive Prize plushie hat)
+function clawBoard(){
+  const caps=clawCaps(),pool=[...CLAW_TOYS,...(caps.length?[['cap',CLAW_CAP]]:[])],tot=pool.reduce((s,p)=>s+p[1],0);
+  const pick=()=>{let r=Math.random()*tot;for(const [id,w] of pool)if((r-=w)<0)return id;return 'ball'};
+  const b=Array.from({length:CLAW_SLOTS},()=>{const p=pick();return p==='cap'?'c:'+caps[Math.floor(Math.random()*caps.length)].id:p});
+  if(!S.owned.h_claw&&Math.random()<CLAW_JP)b[Math.floor(Math.random()*CLAW_SLOTS)]='jp';
+  return b;
+}
+const clawEmoji=p=>p==='jp'?'🐻':p.startsWith('c:')?'🎁':ITEMS[p].e;
+const clawName=p=>p==='jp'?'Prize plushie hat (exclusive)':p.startsWith('c:')?`${cosm(p.slice(2)).n} ${cosm(p.slice(2)).slot==='hat'?'hat':'accessory'}`:ITEMS[p].n;
+// grip chance from how far off the slot's centre the claw dropped (0 = dead centre, 1 = slot edge)
+const clawGrip=(off,p)=>clamp((.92-.72*Math.pow(off,1.5))*(p==='jp'?.6:1),0,1);
+const clawAim=off=>off<.25?'Dead centre!':off<.55?'Good aim.':'Right on the edge…';
+function clawReward(p){
+  if(!p)return {coins:10,xp:20,items:{ball:1}};
+  const rw={coins:10,xp:30};
+  if(p==='jp'){rw.cosm=['h_claw'];rw.items={plush:1}}
+  else if(p.startsWith('c:')){const id=p.slice(2);if(S.owned[id])rw.items={kite:1};else rw.cosm=[id]}
+  else rw.items={[p]:1};
+  return rw;
+}
+
+GAMES.push({id:'claw',name:'Claw Crane',icon:'🕹️',blurb:`Your own prize machine each day. Time the drop: ${CLAW_DROPS} tries to grab something.`,reward:'Toys & cosmetics',
+  status(k){const d=gs('claw').days[k];return d&&d.done?{done:1,line:d.won?`Grabbed ${clawEmoji(d.won)}`:'Came up empty'}:null},
+  mount:mountClaw});
+
+function mountClaw(el){
+  const G=gs('claw'),k=dkey();
+  const st=G.days[k]||(G.days[k]={board:clawBoard(),d:[]});save();
+  const W=100/CLAW_SLOTS,ctr=i=>(i+.5)*W,quick=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  el.innerHTML=`<section class="cgame"><p class="gintro">The claw slides back and forth. Tap <b>Drop</b> when it’s right over a prize. Dead centre grips best; near the edge it often slips. You get <b>${CLAW_DROPS}</b> drops.</p>
+  <div class="crane" id="crane"><div class="rail"></div>
+    <div class="claw" id="claw" style="left:50%"><i class="cable" id="cable"></i><span class="hand"><span class="held" id="held"></span><svg viewBox="0 0 40 30" aria-hidden="true"><rect x="14" y="0" width="12" height="8" rx="2" fill="#c9c3e0"/><path d="M16 8L6 26M24 8L34 26M20 8V28" stroke="#c9c3e0" stroke-width="4" stroke-linecap="round" fill="none"/></svg></span></div>
+    <div class="pile">${st.board.map((p,i)=>`<span class="prize ${p==='jp'?'jp':''}" id="cp${i}" style="left:${ctr(i)}%" title="${esc(clawName(p))}">${clawEmoji(p)}</span>`).join('')}</div>
+    <div class="chute">PRIZE</div></div>
+  <p class="cin">In the machine: ${[...new Set(st.board)].map(p=>`${clawEmoji(p)} ${esc(clawName(p))}`).join(' · ')}</p>
+  <button class="go" id="cDrop">Drop</button>
+  <p class="wmsg" id="cmsg" role="status"></p><div id="cEnd"></div></section>`;
+  const claw=$('claw'),cable=$('cable'),held=$('held');
+  let x=50,ph=.25,t0=0,raf=0,busy=false,gone=false;
+  // triangle wave with a speed that drifts, so the rhythm isn't perfectly predictable
+  const tri=p=>{p=((p%2)+2)%2;return p<1?p:2-p};
+  function tick(t){if(gone)return;const dt=t0?Math.min(.05,(t-t0)/1000):0;t0=t;
+    ph+=dt*(.42+.18*Math.sin(t/650));x=4+92*tri(ph);claw.style.left=x+'%';raf=requestAnimationFrame(tick)}
+  const wait=ms=>sleep(quick?Math.min(ms,80):ms);
+  const left=()=>CLAW_DROPS-st.d.length;
+  function btn(){const b=$('cDrop');b.style.display=st.done?'none':'';b.disabled=busy;b.textContent=busy?'…':`Drop (${left()} left)`}
+  async function drop(){
+    if(busy||st.done||gone)return;busy=true;cancelAnimationFrame(raf);btn();
+    const i=Math.min(CLAW_SLOTS-1,Math.floor(x/W)),off=Math.abs(x-ctr(i))/(W/2),p=st.board[i];
+    const ok=Math.random()<clawGrip(off,p);
+    st.d.push({x:Math.round(x*10)/10,i,ok:ok?1:0});if(ok)st.won=p;save();
+    $('cmsg').textContent=clawAim(off);tone(330,.1,'triangle',.06);
+    cable.style.height='var(--down)';await wait(650);if(gone)return;
+    held.textContent=clawEmoji(p);$('cp'+i).classList.add('up');tone(523,.08,'square',.05);
+    await wait(250);cable.style.height='';
+    if(!ok){await wait(300);if(gone)return;held.textContent='';const pr=$('cp'+i);pr.classList.remove('up');pr.classList.add('fall');setTimeout(()=>pr.classList.remove('fall'),700);
+      tone(196,.3,'sawtooth',.05);$('cmsg').textContent=`${clawAim(off)} The ${clawName(p)} slipped out!`}
+    await wait(ok?650:450);if(gone)return;
+    // carry the prize over to the chute
+    if(ok){claw.classList.add('home');claw.style.left='7%';await wait(700);held.textContent=''}
+    busy=false;
+    if(ok||!left())end(true);else{btn();t0=0;raf=requestAnimationFrame(tick)}
+  }
+  function end(fresh){
+    if(fresh){st.done=1;st.won=st.won||null;st.rw=clawReward(st.won);grant(st.rw);gameFinished();
+      if(st.won){chord([523,659,784,1047]);confetti(st.won==='jp'?160:90,'#ff8fb8')}}
+    btn();cancelAnimationFrame(raf);
+    if(st.won)$('cp'+st.d[st.d.length-1].i).classList.add('taken');
+    const slips=st.d.filter(d=>!d.ok).length;
+    $('cEnd').innerHTML=`<div class="res show"><div class="tier"><h2>${st.won==='jp'?'JACKPOT!':st.won?'Got it!':'So close…'}</h2></div>
+      <p class="pct">${st.won?`You grabbed the <b>${esc(clawName(st.won))}</b>${slips?` after ${slips} slip`:' on the first try'}.`:'Both drops slipped. Here’s a consolation ball.'}</p>${rewardCard(st.rw)}
+      <div class="acts"><button class="btn" id="cShare">Copy result</button></div><p class="note">The machine restocks in ${untilMidnight()}.</p></div>`;
+    $('cShare').onclick=()=>copyText(`Petdle · Claw Crane · ${fmtDay(k)}\n${st.d.map(d=>d.ok?clawEmoji(st.board[d.i]):'💨').join('')} ${st.won?`${clawEmoji(st.won)} grabbed${slips?` (slipped ${slips}×)`:' first try'}`:'came up empty'}`,$('cShare'));
+  }
+  $('cDrop').onclick=drop;
+  $('crane').onclick=drop;
+  if(st.done)end(false);
+  else if(st.won||!left())end(true); // left mid-drop: settle what was already rolled
+  else{btn();raf=requestAnimationFrame(tick)}
+  return ()=>{gone=true;cancelAnimationFrame(raf)};
+}
+
+// ===== src/main.js =====
+// ---------- navigation ----------
+let cleanup=null,curView='pet';
+function viewGames(el){
+  const k=dkey(),done=doneToday(k).length;
+  el.innerHTML=`<section class="hub"><div class="daily"><div><b>Today’s games</b><span>${done}/${GAMES.length}</span></div>
+    <div class="meter"><i style="width:${done/GAMES.length*100}%;background:var(--mint)"></i></div>
+    <p>${S.bonus[k]?'All done! Bonus claimed ✓ New games in '+untilMidnight()+'.':`Play all ${GAMES.length} for a +25 coin bonus.`}</p></div>
+    <div class="gcards">${GAMES.map(g=>{const s=g.status(k);return `<button class="gc ${s&&s.done?'done':''}" data-g="${g.id}"><span class="gi">${g.icon}</span><span class="gt"><b>${g.name}</b><small>${g.blurb}</small><span class="wins">Wins: ${g.reward}</span></span><span class="gs">${s&&s.done?'✓ '+esc(s.line):'Play'}</span></button>`}).join('')}</div>
+    <p class="note">Snackword and Fetch are the same for everyone each day, so you can compare results with friends.</p></section>`;
+  el.onclick=e=>{const b=e.target.closest('[data-g]');if(b)show('play',b.dataset.g)};
+}
+function viewPlay(el,id){
+  const g=GAMES.find(x=>x.id===id);
+  el.innerHTML=`<div class="playhead"><button class="back" data-go="games" aria-label="Back to games">←</button><h2>${g.icon} ${g.name}</h2><span class="wins">Wins: ${g.reward}</span></div><div id="gameBox"></div>`;
+  el.onclick=null;
+  return g.mount($('gameBox'));
+}
+function show(v,arg){
+  if(cleanup){try{cleanup()}catch(e){}cleanup=null}
+  curView=v;const el=$('view');el.onclick=null;el.scrollTop=0;
+  cleanup=({pet:viewPet,games:viewGames,shop:viewShop,stable:viewStable,play:viewPlay})[v](el,arg)||null;
+  document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===(v==='play'?'games':v)?'page':'false'));
+  window.scrollTo(0,0);updateChrome();
+}
+function updateChrome(){
+  $('coins').textContent=S.coins;$('streak').textContent=streak();
+  const left=GAMES.length-doneToday().length;
+  $('navGames').textContent=left||'';$('navGames').hidden=!left;
+  sim();$('navPet').hidden=!needsCare();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();if(b.dataset.go==='shop'&&b.closest('.drawer'))shopTab='supplies';show(b.dataset.go)}});
+setInterval(updateChrome,60000);
+show('pet');
+
+}
+</script>
+</body></html>

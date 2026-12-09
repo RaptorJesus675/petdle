@@ -1,0 +1,11 @@
+{
+  "name": "petdle",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A virtual pet you care for with rewards from daily puzzle games.",
+  "scripts": {
+    "stats": "node -e \"require('fs').mkdirSync('build',{recursive:true})\" && node scripts/stats.js",
+    "build": "npm run stats && node scripts/build.js",
+    "start": "node scripts/serve.js"
+  }
+}
