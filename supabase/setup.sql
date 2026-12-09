@@ -90,3 +90,16 @@ create or replace view public.stats_board with (security_invoker = true) as
   select t.*, p.name from public.stats t join public.profiles p using (user_id);
 
 grant select on public.daily_board, public.stats_board to anon, authenticated;
+
+-- Saves carry a revision number (data.rev). Refuse any save that isn't newer than the stored one,
+-- so a forgotten tab or an old device can't overwrite newer progress.
+create or replace function public.saves_guard() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if coalesce((new.data->>'rev')::int, 0) <= coalesce((old.data->>'rev')::int, 0) then
+    raise exception 'stale save' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+drop trigger if exists saves_guard on public.saves;
+create trigger saves_guard before update on public.saves for each row execute function public.saves_guard();

@@ -66,7 +66,7 @@ Every daily game has two rare finds, shown on the **Shop → Pet store → Rare 
 - **Goals** (Stable → Goals): 17 milestones (Zookeeper counts only the pet store species; Lucky find = your first rare or wild pet) paying Stardust, exclusive cosmetics or permanent perks.
 
 ## Accounts and leaderboards
-- **🏆 Ranks** tab: sign up with a player name, email and password; progress syncs to every device you sign in on (newest save wins; the first sign-in on a device with its own progress asks which to keep, and an empty save never replaces real progress).
+- **🏆 Ranks** tab: sign up with a player name, email and password; progress syncs to every device you sign in on (each save carries a revision number and the database refuses older ones, so a forgotten tab or old device can never overwrite newer play; a device that falls behind loads the newer save when you come back to it. The first sign-in on a device with its own progress asks which to keep, and an empty save never replaces real progress).
 - **Today** boards for Odds On, Snackword, Fetch, Nap Timer, Bubble Count, Hide & Seek and Pet Rumble (Claw Crane and Wild Friends are left out: Claw machines differ per player, and Wild Friends has no score). **All-time** boards: streak, Stardust earned, Legacy stars, badges, games played.
 - Backend: a free Supabase project. `supabase/setup.sql` creates the tables and rules (saves private, scores insert-only and range-checked, only today's/yesterday's games). The project URL and publishable key live in `src/cloud.js`; they're public by design.
 - Supabase Auth → Confirm email is off (the free plan sends very few emails), so there's no password-reset email: reset a player's password from the Supabase dashboard (Authentication → Users) if needed.

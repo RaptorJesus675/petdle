@@ -2370,10 +2370,12 @@ async function syncDown(){
     if(!mine){
       // first sign-in on this device: never let an empty save replace real progress
       if(hasProgress(S)&&hasProgress(cloud)&&(cloud.t||0)!==(S.t||0)){CL.busy=false;return chooseSave(cloud)}
-      if(hasProgress(S)&&!hasProgress(cloud)){S.linked=CL.user.id;save();await cloudPush();return}
+      if(hasProgress(S)&&!hasProgress(cloud)){S.linked=CL.user.id;S.rev=cloud.rev||0;save();await cloudPush();return}
       return adopt(cloud);
     }
-    if((cloud.t||0)>(S.t||0))return adopt(cloud);
+    // another device saved since this one last synced: load its save
+    if((cloud.rev||0)>(S.rev||0))return adopt(cloud);
+    CL.stale=false;
     if((S.t||0)>(cloud.t||0))await cloudPush();
     CL.err='';
   }catch(e){CL.err='Couldn’t reach the server. Your progress is saved on this device and will sync later.'}
@@ -2387,16 +2389,29 @@ function chooseSave(cloud){
   <div class="pick2"><button class="btn big" id="useCloud"><b>☁️ Account save</b><small>${summary(cloud)}</small></button>
   <button class="btn big" id="useLocal"><b>📱 This device</b><small>${summary(S)}</small></button></div></section>`;
   $('useCloud').onclick=()=>adopt(cloud);
-  $('useLocal').onclick=async()=>{S.linked=CL.user.id;save();await cloudPush();toast('This device’s progress is now on your account.');show('ranks')};
+  $('useLocal').onclick=async()=>{S.linked=CL.user.id;S.rev=cloud.rev||0;CL.stale=false;save();await cloudPush();toast('This device’s progress is now on your account.');show('ranks')};
 }
 // called by save(): push a few seconds after the last change
 // throttled: at most one push every few seconds, even if the game saves constantly
-function cloudDirty(){if(CL&&CL.user&&S.linked===CL.user.id&&!CL.pushT)CL.pushT=setTimeout(cloudPush,4000)}
+function cloudDirty(){if(CL&&CL.user&&!CL.stale&&S.linked===CL.user.id&&!CL.pushT)CL.pushT=setTimeout(cloudPush,4000)}
 async function cloudPush(){
-  clearTimeout(CL.pushT);CL.pushT=null;if(!CL.user||S.linked!==CL.user.id)return;
+  clearTimeout(CL.pushT);CL.pushT=null;if(!CL.user||S.linked!==CL.user.id||CL.stale)return;
   const uid=CL.user.id;
   try{
-    const {error}=await SB.from('saves').upsert({user_id:uid,data:S,updated_at:new Date().toISOString()});if(error)throw error;
+    // every save carries a revision number; the database refuses one that isn't newer than what it has,
+    // so a forgotten tab or an old device can never overwrite newer play
+    const rev=(S.rev||0)+1,data=Object.assign(JSON.parse(JSON.stringify(S)),{rev});
+    const {error}=await SB.from('saves').upsert({user_id:uid,data,updated_at:new Date().toISOString()});
+    if(error){
+      if(/stale save/.test(error.message||'')){
+        CL.stale=true;
+        // someone else played on another device: pick up their save (now if you're looking at this one, else when you come back)
+        if(!document.hidden){toast('Loading your newer progress from another device…');setTimeout(syncDown,900)}
+        return;
+      }
+      throw error;
+    }
+    S.rev=rev;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
     await SB.from('stats').upsert({user_id:uid,streak:streak(),dust:Math.floor(Math.max(0,(S.dustTotal||0)-(S.dustRare||0))),stars:S.stars||0,badges:Object.keys(gs('slots').found||{}).length,games:gamesFinished(),updated_at:new Date().toISOString()});
     S.sub=S.sub||{};let changed=false;
     for(const k of [dkey(),yday()])for(const g of BOARD_GAMES()){
