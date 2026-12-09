@@ -11,6 +11,9 @@ A virtual pet you care for with rewards from daily games. Each game can be playe
 | 🔤 Snackword | Guess the five-letter word in six tries. Same word for everyone each day. | Food: better haul for fewer guesses. Solve in ≤3: exclusive Scholar cap. |
 | 🦴 Fetch | Find the bone at a number from 1–500 in 9 digs, with higher/lower and warmth hints. Same for everyone each day. | Toys and soap. Win in ≤5: exclusive Fetch bandana. |
 | 🕹️ Claw Crane | A claw slides over six prizes; tap Drop to grab one. Dead centre grips best, the edges often slip. Two drops. Each player gets their own random machine each day. | One toy (Ball to Guitar), or a 🎁 capsule holding an unowned shop hat or accessory (up to 110 coins). About 1 day in 10 the machine has a 🐻 jackpot: grab it for the exclusive Prize plushie hat. Two slips: a consolation Ball. |
+| 😴 Nap Timer | Hold the bed to tuck your pet in; the screen goes dark and there's no clock. Let go when you think the target time (2–8 s) has passed. Three naps, same targets for everyone. | Energy treats (new 🥛 Warm milk +30 Energy, Bubble tea) by total error. Under 0.3 s off in total: exclusive Sleep mask. |
+| 🫧 Bubble Count | A tub of bubbles shows for 1.6 s, then the curtain closes: guess how many. Five tubs, 5–45 bubbles, same for everyone. Exact = 100, a quarter off = 0. | Soap and bath items by score (out of 500). 450+: exclusive Rubber duck hat. |
+| 🌳 Hide & Seek | Treats pop out of a 5×5 garden one at a time, then hide; tap every bush that had one. Rounds of 3–7 treats (25 total), same spots for everyone. | Pet XP (20 + 2 per treat found, up to 70) and a cookie or cake. All 25: exclusive Leaf crown. |
 | 🥊 Pet Rumble | Pick one of your pets as champion and battle the day's rival trainer's 3 pets in a row (same rival for everyone). Elements: 🔥 Spark beats 🌱 Sprout beats 💧 Splash beats 🔥 Spark. Moves: Tackle, element move, species signature (2 uses), Guard; 2 snacks heal. Rivals scale to your champion's strength. | 10/25/40/60 coins for 0–3 KOs, a treat, 15 + 15 per KO XP to the champion. Win all 3 with half HP left: exclusive Rumble medal. |
 
 Every game also gives 10+ coins and XP. Finishing all games in a day pays a 25-coin bonus.
@@ -37,6 +40,13 @@ Every game also gives 10+ coins and XP. Finishing all games in a day pays a 25-c
 - **Retirement + Legacy stars**: retire an Adult into the Hall of Fame for ⭐ stars (+5% Stardust each, forever).
 - **Room decor** (Workshop): up to 6 Stardust furnishings shown in the room, each with a small boost.
 - **Goals** (Stable → Goals): 16 milestones paying Stardust, exclusive cosmetics or permanent perks.
+
+## Accounts and leaderboards
+- **🏆 Ranks** tab: sign up with a player name, email and password; progress syncs to every device you sign in on (newest save wins; the first sign-in on a device with its own progress asks which to keep, and an empty save never replaces real progress).
+- **Today** boards for Odds On, Snackword, Fetch, Nap Timer, Bubble Count, Hide & Seek and Pet Rumble (Claw Crane is left out: every player's machine is different). **All-time** boards: streak, Stardust earned, Legacy stars, badges, games played.
+- Backend: a free Supabase project. `supabase/setup.sql` creates the tables and rules (saves private, scores insert-only and range-checked, only today's/yesterday's games). The project URL and publishable key live in `src/cloud.js`; they're public by design.
+- Supabase Auth → Confirm email is off (the free plan sends very few emails), so there's no password-reset email: reset a player's password from the Supabase dashboard (Authentication → Users) if needed.
+- Without a connection the game works exactly as before, on the device's own save.
 
 ## Files
 - `index.html` – the finished, self-contained app. Open it in a browser.

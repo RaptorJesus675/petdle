@@ -28,7 +28,7 @@ function mountFetch(el){
     $('field').innerHTML=`<div class="dirt"><i class="zone" style="left:${pc(lo)}%;width:${Math.max(.6,pc(hi)-pc(lo))}%"></i>${st.g.map(g=>`<span class="hole" style="left:${pc(g)}%;background:${warmth(Math.abs(g-T))[1]}" title="${g}"></span>`).join('')}${st.done?`<span class="bone" style="left:${pc(T)}%">🦴</span>`:''}</div><div class="ends"><span>1</span><span>${FETCH_MAX}</span></div>`;
     $('frange').innerHTML=st.done?'':`It’s between <b>${lo}</b> and <b>${hi}</b> · <b>${FETCH_TRIES-st.g.length}</b> digs left`;
     $('flist').innerHTML=st.g.map((g,i)=>{const d=Math.abs(g-T),w=warmth(d);return `<li><span class="fn">${g}</span><span class="fw" style="background:${w[1]}">${w[0]}</span><span class="fd">${d===0?'🦴':g<T?'⬆ Higher':'⬇ Lower'}</span></li>`}).reverse().join('');
-    $('fForm').hidden=!!st.done;
+    $('fForm').style.display=st.done?'none':'';
   }
   function end(fresh){
     const won=st.g[st.g.length-1]===T;

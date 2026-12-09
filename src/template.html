@@ -244,6 +244,29 @@ input{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--
 .chute{position:absolute;left:0;top:30px;width:34px;padding:6px 0;background:var(--cab);color:#fff;font:400 9px Bungee,sans-serif;writing-mode:vertical-rl;text-align:center;border-radius:0 8px 8px 0;opacity:.7}
 .cin{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}
 .cgame .go{max-width:440px;margin-left:auto;margin-right:auto}
+/* shared round strip (Nap Timer, Bubble Count, Hide & Seek) */
+.nrounds{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 auto 12px;max-width:440px}
+.nr{flex:1;min-width:64px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center;display:grid;gap:2px}
+.nr b{font:400 14px Bungee,sans-serif}.nr span{font-size:13px;font-weight:700;color:var(--mute)}.nr.on{border-color:var(--mint)}
+.ngame .go,.bgame .go,.sgame .go{max-width:440px;margin-left:auto;margin-right:auto}
+/* Nap Timer */
+.bed{position:relative;max-width:440px;margin:0 auto;border-radius:22px;border:4px solid var(--cab);background:linear-gradient(#cfe8ff,#fff3c9);color:#1d1631;padding:12px 16px 18px;text-align:center;user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer;transition:background .25s}
+.bed.dark{background:#05030c;color:#8a84a0}
+.bpet{width:150px;height:150px;margin:0 auto;transition:opacity .25s}.bed.dark .bpet{opacity:.12}
+.btarget{font-size:17px;margin:4px 0 0}.bhint{font-size:13px;opacity:.7;margin:4px 0 0;min-height:18px}
+/* Bubble Count */
+.tub{position:relative;max-width:440px;margin:0 auto;border-radius:20px 20px 60px 60px;border:5px solid #e8e4f5;background:linear-gradient(#bfe9ff,#7cc8f0);overflow:hidden;aspect-ratio:2/1}
+.tub svg{display:block;width:100%;height:100%}
+.curtain{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#ff8fb8 0 18px,#ff7aa8 18px 36px);transition:transform .2s}
+.curtain.open{transform:translateY(-101%)}
+/* Hide & Seek */
+.garden{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px;max-width:360px;margin:0 auto;background:#6aa84f;border:4px solid var(--cab);border-radius:18px;padding:8px}
+.bush{aspect-ratio:1;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7fd65a,#2e7d32);box-shadow:inset 0 -4px 0 #0003;display:grid;place-items:center;font-size:clamp(18px,6vw,28px);padding:0;transition:transform .1s}
+.bush:disabled{cursor:default}.bush:not(:disabled):active{transform:scale(.92)}
+.bush.peek{background:radial-gradient(circle at 35% 30%,#fff6c9,#ffd23f);animation:pop .3s}
+.bush.good{background:radial-gradient(circle at 35% 30%,#c9fff3,#2ee6c5)}
+.bush.bad{background:radial-gradient(circle at 35% 30%,#ffd0d0,#e53935);color:#fff}
+.bush.missed{background:radial-gradient(circle at 35% 30%,#fff,#ffc83d);opacity:.75}
 </style>
 
 <style>
@@ -340,10 +363,25 @@ input{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--
 .rmove{display:grid;gap:2px;text-align:left;border:0;border-radius:16px;padding:10px 12px;color:#fff;font:inherit;cursor:pointer;box-shadow:0 4px 0 #0004;min-height:56px}
 .rmove small{font-size:12px;opacity:.85}.rmove:disabled{opacity:.4;cursor:default}.rmove:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #0004}
 .rmove.tackle{background:#6b6488}.rmove.elem{background:#ff6a3d}.rmove.sig{background:#9b5cff}.rmove.guard{background:#3da2ff}.rmove.snack{background:#2ea86e;grid-column:1/-1}
+.rchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0 4px}
+.rchip{flex:none;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font:600 14px Rubik,sans-serif;cursor:pointer}
+.rchip[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.lb{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.lb li{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.lb li.me{border-color:var(--pink);box-shadow:0 0 0 3px #ff3d7f33}.lb .rk{font:400 18px Bungee,sans-serif;text-align:center}.lb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .sc{font-weight:700;color:var(--mint);white-space:nowrap}
+.acctcard{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.acctcard small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.acctcard.form{display:grid;gap:10px;justify-content:stretch}.acctcard label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.acctcard input{font:inherit;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.acctcard input:focus{outline:none;border-color:var(--pink)}.acctcard .note{margin:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;color:var(--ink);font:600 14px Rubik,sans-serif;padding:8px;border-radius:10px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 2px 0 #0003}
+.aerr{color:var(--pink);font-weight:600;margin:0;min-height:1em}
+.pick2{display:grid;gap:10px}.pick2 .btn.big{display:grid;gap:4px;text-align:left;padding:14px}.pick2 small{color:var(--mute)}
 .wag{animation:wag .8s ease-in-out infinite;transform-origin:150px 150px}@keyframes wag{50%{transform:rotate(-14deg)}}
 </style>
 
-<nav class="nav" aria-label="Main"><button data-go="pet"><span>🐾</span><span>Pet</span><i class="dot" id="navPet" hidden>!</i></button><button data-go="games"><span>🎲</span><span>Games</span><i class="dot" id="navGames" hidden></i></button><button data-go="shop"><span>🛍️</span><span>Shop</span></button><button data-go="stable"><span>🏡</span><span>Stable</span><i class="dot" id="navStable" hidden>✨</i></button></nav>
+<nav class="nav" aria-label="Main"><button data-go="pet"><span>🐾</span><span>Pet</span><i class="dot" id="navPet" hidden>!</i></button><button data-go="games"><span>🎲</span><span>Games</span><i class="dot" id="navGames" hidden></i></button><button data-go="shop"><span>🛍️</span><span>Shop</span></button><button data-go="stable"><span>🏡</span><span>Stable</span><i class="dot" id="navStable" hidden>✨</i></button><button data-go="ranks"><span>🏆</span><span>Ranks</span></button></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9"></canvas>

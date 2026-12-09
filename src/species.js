@@ -23,6 +23,8 @@ const HATS={
   h_star:'<path d="M100 18l8 18 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2z" fill="#ffd23f" stroke="#fff6" stroke-width="2"/><circle cx="70" cy="58" r="3" fill="#fff"/><circle cx="132" cy="50" r="2.5" fill="#fff"/><circle cx="124" cy="74" r="2" fill="#ffd23f"/>',
   h_explorer:'<path d="M64 84Q66 44 100 42Q134 44 136 84Z" fill="#d8c08a"/><rect x="64" y="70" width="72" height="8" fill="#8d5a3b"/><ellipse cx="100" cy="84" rx="56" ry="8" fill="#c9ae73"/><circle cx="100" cy="42" r="3" fill="#8d5a3b"/>',
   h_laurel:'<g fill="#4caf50">'+[-1,1].map(sd=>[0,1,2,3,4].map(i=>`<ellipse cx="${100+sd*(20+i*8)}" cy="${74-i*2+i*i*1.2}" rx="8" ry="4" transform="rotate(${sd*(30-i*14)} ${100+sd*(20+i*8)} ${74-i*2+i*i*1.2})"/>`).join('')).join('')+'</g><circle cx="100" cy="72" r="4" fill="#ffd23f"/>',
+  h_duck:'<g transform="translate(102 52)"><ellipse cx="-2" cy="10" rx="24" ry="14" fill="#ffd23f"/><path d="M-26 6Q-34-2-26-6Q-22 2-18 4Z" fill="#ffd23f"/><circle cx="10" cy="-8" r="13" fill="#ffd23f"/><path d="M21-9L32-5L21-1Z" fill="#ff8a00"/><circle cx="13" cy="-11" r="2.6" fill="#1d1631"/><path d="M-12 8Q-2 16 8 8" stroke="#e0b000" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>',
+  h_leaf:[-60,-35,-12,12,35,60].map((a,i)=>`<ellipse cx="100" cy="40" rx="8" ry="18" fill="${i%2?'#6cc04a':'#2e9d4f'}" transform="rotate(${a} 100 80)"/>`).join('')+'<path d="M60 80Q100 66 140 80" stroke="#5d8a2e" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="100" cy="68" r="5" fill="#ff3d7f"/>',
   h_halo:'<ellipse cx="100" cy="40" rx="32" ry="9" fill="none" stroke="#ffd23f" stroke-width="7"/><ellipse cx="100" cy="40" rx="32" ry="9" fill="none" stroke="#fff6" stroke-width="2"/>',
 };
 const ACCS={
@@ -33,6 +35,7 @@ const ACCS={
   a_monocle:'<circle cx="120" cy="108" r="14" fill="#fff" fill-opacity=".15" stroke="#c9a227" stroke-width="4"/><path d="M132 116Q140 140 128 160" stroke="#c9a227" stroke-width="2" fill="none"/>',
   a_medal:'<path d="M86 140L100 160L114 140" stroke="#ff3d7f" stroke-width="6" fill="none"/><circle cx="100" cy="166" r="11" fill="#ffd23f" stroke="#c9a227" stroke-width="2.5"/><path d="M100 159l2 4.5 5 .5-3.7 3.3 1 4.9-4.3-2.5-4.3 2.5 1-4.9-3.7-3.3 5-.5z" fill="#c9a227"/>',
   a_bandana:'<path d="M54 142Q100 160 146 142L140 156Q100 170 60 156Z" fill="#ff3d7f"/><path d="M84 156L100 182L116 156Z" fill="#ff3d7f"/><circle cx="92" cy="160" r="2" fill="#fff"/><circle cx="106" cy="164" r="2" fill="#fff"/>',
+  a_mask:'<path d="M52 104Q100 92 148 104" stroke="#3949ab" stroke-width="4" fill="none"/><path d="M64 100Q100 90 136 100Q140 118 120 120Q106 120 100 112Q94 120 80 120Q60 118 64 100Z" fill="#5c6bc0"/><path d="M72 108Q80 113 88 108M112 108Q120 113 128 108" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
   a_heart:'<path d="M128 156C120 148 116 158 128 166C140 158 136 148 128 156Z" fill="#ff3d7f" stroke="#fff" stroke-width="1.5"/>',
   a_stache:'<path d="M100 124Q90 114 80 120Q72 126 64 120Q68 134 84 131Q94 129 100 126Q106 129 116 131Q132 134 136 120Q128 126 120 120Q110 114 100 124Z" fill="#5d3a1a"/>',
   a_tie:'<path d="M94 148H106L104 154H96Z" fill="#1c5fd1"/><path d="M96 154L91 178L100 186L109 178L104 154Z" fill="#2f80ff"/>',

@@ -18,7 +18,7 @@ function viewPlay(el,id){
 function show(v,arg){
   if(cleanup){try{cleanup()}catch(e){}cleanup=null}
   curView=v;const el=$('view');el.onclick=null;el.scrollTop=0;
-  cleanup=({pet:viewPet,games:viewGames,shop:viewShop,stable:viewStable,play:viewPlay})[v](el,arg)||null;
+  cleanup=({pet:viewPet,games:viewGames,shop:viewShop,stable:viewStable,play:viewPlay,ranks:viewRanks})[v](el,arg)||null;
   document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===(v==='play'?'games':v)?'page':'false'));
   window.scrollTo(0,0);updateChrome();
 }
@@ -31,4 +31,4 @@ function updateChrome(){
 }
 document.addEventListener('click',e=>{const sb=e.target.closest('[data-stab]');if(sb){show('stable',sb.dataset.stab);return}const b=e.target.closest('[data-go]');if(b){e.preventDefault();if(b.dataset.go==='shop'&&b.closest('.drawer'))shopTab='supplies';show(b.dataset.go)}});
 setInterval(updateChrome,60000);
-show('pet');
+show('pet');cloudStart();

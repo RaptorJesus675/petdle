@@ -33,7 +33,7 @@ for(const p of S.pets)S.seen[p.species]=1;
 Object.defineProperty(S,'pet',{get(){return S.pets.find(p=>p.id===S.active)||null}});
 Object.defineProperty(S,'xp',{get(){const p=S.pet;return p?p.xp:S.bankXp},set(v){const p=S.pet;if(p)p.xp=v;else S.bankXp=v}});
 const gs=id=>S.games[id]||(S.games[id]={days:{}});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudDirty()};
 
 // ---------- items ----------
 const ITEMS={
@@ -47,6 +47,7 @@ const ITEMS={
   cookie:{n:'Cookie',e:'🍪',k:'food',full:8,fun:6,price:6},
   fish:{n:'Fish',e:'🐟',k:'food',full:20,price:12},
   boba:{n:'Bubble tea',e:'🧋',k:'food',full:10,energy:20,price:18},
+  milk:{n:'Warm milk',e:'🥛',k:'food',full:5,energy:30,price:20},
   ramen:{n:'Ramen',e:'🍜',k:'food',full:40,price:26},
   burger:{n:'Burger',e:'🍔',k:'food',full:45,fun:5,price:30},
   ball:{n:'Ball',e:'⚽',k:'toy',fun:15,energy:-5,price:10},
@@ -104,6 +105,8 @@ const COSM=[
   {id:'h_clover',slot:'hat',n:'Lucky clover',ex:'Roll Epic or better in Odds On'},
   {id:'h_grad',slot:'hat',n:'Scholar cap',ex:'Solve Snackword in 3 guesses or fewer'},
   {id:'h_claw',slot:'hat',n:'Prize plushie',ex:'Grab the 🐻 jackpot in Claw Crane'},
+  {id:'h_duck',slot:'hat',n:'Rubber duck',ex:'Score 450+ in Bubble Count'},
+  {id:'h_leaf',slot:'hat',n:'Leaf crown',ex:'Find all 25 treats in Hide & Seek'},
   {id:'a_bowtie',slot:'acc',n:'Bow tie',price:40},
   {id:'a_glasses',slot:'acc',n:'Glasses',price:60},
   {id:'a_scarf',slot:'acc',n:'Scarf',price:60},
@@ -119,6 +122,7 @@ const COSM=[
   {id:'a_ribbon',slot:'acc',n:'Collector ribbon',ex:'Goal: own 6 different species'},
   {id:'a_medal',slot:'acc',n:'Rumble medal',ex:'Beat all 3 Pet Rumble rivals with half your HP left'},
   {id:'a_bandana',slot:'acc',n:'Fetch bandana',ex:'Win Fetch in 5 guesses or fewer'},
+  {id:'a_mask',slot:'acc',n:'Sleep mask',ex:'Finish Nap Timer less than 0.3s off in total'},
   {id:'r_bedroom',slot:'room',n:'Bedroom',price:0},
   {id:'r_meadow',slot:'room',n:'Meadow',price:80},
   {id:'r_beach',slot:'room',n:'Beach',price:120},
