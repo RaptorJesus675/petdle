@@ -117,6 +117,7 @@ const COSM=[
   {id:'a_pearls',slot:'acc',n:'Pearls',price:90},
   {id:'a_moon',slot:'acc',n:'Moon pendant',dust:90},
   {id:'a_ribbon',slot:'acc',n:'Collector ribbon',ex:'Goal: own 6 different species'},
+  {id:'a_medal',slot:'acc',n:'Rumble medal',ex:'Beat all 3 Pet Rumble rivals with half your HP left'},
   {id:'a_bandana',slot:'acc',n:'Fetch bandana',ex:'Win Fetch in 5 guesses or fewer'},
   {id:'r_bedroom',slot:'room',n:'Bedroom',price:0},
   {id:'r_meadow',slot:'room',n:'Meadow',price:80},

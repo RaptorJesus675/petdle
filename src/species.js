@@ -31,6 +31,7 @@ const ACCS={
   a_scarf:'<path d="M50 140Q100 162 150 140L152 154Q100 176 48 154Z" fill="#e53935"/><path d="M124 152L132 184H116L112 156Z" fill="#c62828"/>',
   a_shades:'<g fill="#1d1631"><rect x="64" y="98" width="32" height="20" rx="8"/><rect x="104" y="98" width="32" height="20" rx="8"/><rect x="94" y="102" width="12" height="4"/></g><path d="M70 104h10M110 104h10" stroke="#fff" stroke-width="3" opacity=".5"/>',
   a_monocle:'<circle cx="120" cy="108" r="14" fill="#fff" fill-opacity=".15" stroke="#c9a227" stroke-width="4"/><path d="M132 116Q140 140 128 160" stroke="#c9a227" stroke-width="2" fill="none"/>',
+  a_medal:'<path d="M86 140L100 160L114 140" stroke="#ff3d7f" stroke-width="6" fill="none"/><circle cx="100" cy="166" r="11" fill="#ffd23f" stroke="#c9a227" stroke-width="2.5"/><path d="M100 159l2 4.5 5 .5-3.7 3.3 1 4.9-4.3-2.5-4.3 2.5 1-4.9-3.7-3.3 5-.5z" fill="#c9a227"/>',
   a_bandana:'<path d="M54 142Q100 160 146 142L140 156Q100 170 60 156Z" fill="#ff3d7f"/><path d="M84 156L100 182L116 156Z" fill="#ff3d7f"/><circle cx="92" cy="160" r="2" fill="#fff"/><circle cx="106" cy="164" r="2" fill="#fff"/>',
   a_heart:'<path d="M128 156C120 148 116 158 128 166C140 158 136 148 128 156Z" fill="#ff3d7f" stroke="#fff" stroke-width="1.5"/>',
   a_stache:'<path d="M100 124Q90 114 80 120Q72 126 64 120Q68 134 84 131Q94 129 100 126Q106 129 116 131Q132 134 136 120Q128 126 120 120Q110 114 100 124Z" fill="#5d3a1a"/>',

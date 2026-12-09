@@ -11,6 +11,7 @@ A virtual pet you care for with rewards from daily games. Each game can be playe
 | 🔤 Snackword | Guess the five-letter word in six tries. Same word for everyone each day. | Food: better haul for fewer guesses. Solve in ≤3: exclusive Scholar cap. |
 | 🦴 Fetch | Find the bone at a number from 1–500 in 9 digs, with higher/lower and warmth hints. Same for everyone each day. | Toys and soap. Win in ≤5: exclusive Fetch bandana. |
 | 🕹️ Claw Crane | A claw slides over six prizes; tap Drop to grab one. Dead centre grips best, the edges often slip. Two drops. Each player gets their own random machine each day. | One toy (Ball to Guitar), or a 🎁 capsule holding an unowned shop hat or accessory (up to 110 coins). About 1 day in 10 the machine has a 🐻 jackpot: grab it for the exclusive Prize plushie hat. Two slips: a consolation Ball. |
+| 🥊 Pet Rumble | Pick one of your pets as champion and battle the day's rival trainer's 3 pets in a row (same rival for everyone). Elements: 🔥 Spark beats 🌱 Sprout beats 💧 Splash beats 🔥 Spark. Moves: Tackle, element move, species signature (2 uses), Guard; 2 snacks heal. Rivals scale to your champion's strength. | 10/25/40/60 coins for 0–3 KOs, a treat, 15 + 15 per KO XP to the champion. Win all 3 with half HP left: exclusive Rumble medal. |
 
 Every game also gives 10+ coins and XP. Finishing all games in a day pays a 25-coin bonus.
 

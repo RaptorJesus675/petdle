@@ -318,6 +318,28 @@ input{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--
 .hall{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .hof{background:linear-gradient(#ffd23f22,transparent);border:2px solid #c9a227;border-radius:16px;padding:10px;display:grid;justify-items:center;text-align:center;gap:2px}
 .hof small{color:var(--mute);font-size:12px}
+.rteam{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rfoe{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px;display:grid;justify-items:center;text-align:center;gap:3px}
+.rfoe .mini{width:64px;height:64px}.rfoe small{color:var(--mute);font-size:12px}
+.etag{display:inline-block;color:#fff;font:700 11px Rubik,sans-serif;padding:2px 7px;border-radius:99px;vertical-align:middle}
+.rpick{display:grid;gap:8px}
+.rchamp{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px;color:var(--ink);font:inherit;cursor:pointer}
+.rchamp:hover,.rchamp:focus-visible{border-color:var(--pink)}.rchamp .mini{width:64px;height:64px}.rci{display:grid;gap:3px;justify-items:start}.rci small{color:var(--mute);font-size:13px}
+.arena{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(#8fd3ff 0 46%,#7ccf6a 46% 100%);padding:12px;display:grid;gap:4px;border:3px solid var(--line)}
+.rside{position:relative;display:flex;align-items:center;gap:10px}.rside.foe{justify-content:flex-end}.rside.me{justify-content:flex-start}
+.rpet{width:clamp(96px,30vw,150px);aspect-ratio:1;display:block;background:radial-gradient(ellipse at 50% 88%,#0003 0 30%,transparent 31%)}.rpet svg{width:100%;height:100%}
+.rside.me .rpet svg{transform:scaleX(-1)}
+.rside.hit .rpet{animation:rhit .4s}@keyframes rhit{20%,60%{transform:translateX(-8px);filter:brightness(2)}40%,80%{transform:translateX(8px)}}
+.rinfo{background:#fffe;color:#1d1631;border-radius:14px;padding:8px 10px;min-width:150px;max-width:55%;display:grid;gap:3px;box-shadow:0 3px 0 #0002}
+.rinfo small{font-size:12px;color:#5a5370}.hpb{height:9px;background:#0002;border-radius:9px;overflow:hidden}.hpb i{display:block;height:100%;transition:width .5s}
+.dmg{position:absolute;top:20%;left:50%;font:400 28px Bungee,sans-serif;color:#fff;text-shadow:0 3px 0 #ff3d7f;opacity:0;pointer-events:none}
+.dmg.show{animation:dmg .9s forwards}.dmg.heal{text-shadow:0 3px 0 #2ea86e}.dmg.miss{text-shadow:0 3px 0 #555}.dmg.crit{color:#ffd23f;font-size:36px}
+@keyframes dmg{0%{opacity:0;transform:translateY(10px)}20%{opacity:1}100%{opacity:0;transform:translateY(-36px)}}
+.rlog{min-height:3em;margin:10px 2px;font-weight:500}
+.rmoves{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rmove{display:grid;gap:2px;text-align:left;border:0;border-radius:16px;padding:10px 12px;color:#fff;font:inherit;cursor:pointer;box-shadow:0 4px 0 #0004;min-height:56px}
+.rmove small{font-size:12px;opacity:.85}.rmove:disabled{opacity:.4;cursor:default}.rmove:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #0004}
+.rmove.tackle{background:#6b6488}.rmove.elem{background:#ff6a3d}.rmove.sig{background:#9b5cff}.rmove.guard{background:#3da2ff}.rmove.snack{background:#2ea86e;grid-column:1/-1}
 .wag{animation:wag .8s ease-in-out infinite;transform-origin:150px 150px}@keyframes wag{50%{transform:rotate(-14deg)}}
 </style>
 
@@ -581,6 +603,7 @@ const COSM=[
   {id:'a_pearls',slot:'acc',n:'Pearls',price:90},
   {id:'a_moon',slot:'acc',n:'Moon pendant',dust:90},
   {id:'a_ribbon',slot:'acc',n:'Collector ribbon',ex:'Goal: own 6 different species'},
+  {id:'a_medal',slot:'acc',n:'Rumble medal',ex:'Beat all 3 Pet Rumble rivals with half your HP left'},
   {id:'a_bandana',slot:'acc',n:'Fetch bandana',ex:'Win Fetch in 5 guesses or fewer'},
   {id:'r_bedroom',slot:'room',n:'Bedroom',price:0},
   {id:'r_meadow',slot:'room',n:'Meadow',price:80},
@@ -685,6 +708,7 @@ const ACCS={
   a_scarf:'<path d="M50 140Q100 162 150 140L152 154Q100 176 48 154Z" fill="#e53935"/><path d="M124 152L132 184H116L112 156Z" fill="#c62828"/>',
   a_shades:'<g fill="#1d1631"><rect x="64" y="98" width="32" height="20" rx="8"/><rect x="104" y="98" width="32" height="20" rx="8"/><rect x="94" y="102" width="12" height="4"/></g><path d="M70 104h10M110 104h10" stroke="#fff" stroke-width="3" opacity=".5"/>',
   a_monocle:'<circle cx="120" cy="108" r="14" fill="#fff" fill-opacity=".15" stroke="#c9a227" stroke-width="4"/><path d="M132 116Q140 140 128 160" stroke="#c9a227" stroke-width="2" fill="none"/>',
+  a_medal:'<path d="M86 140L100 160L114 140" stroke="#ff3d7f" stroke-width="6" fill="none"/><circle cx="100" cy="166" r="11" fill="#ffd23f" stroke="#c9a227" stroke-width="2.5"/><path d="M100 159l2 4.5 5 .5-3.7 3.3 1 4.9-4.3-2.5-4.3 2.5 1-4.9-3.7-3.3 5-.5z" fill="#c9a227"/>',
   a_bandana:'<path d="M54 142Q100 160 146 142L140 156Q100 170 60 156Z" fill="#ff3d7f"/><path d="M84 156L100 182L116 156Z" fill="#ff3d7f"/><circle cx="92" cy="160" r="2" fill="#fff"/><circle cx="106" cy="164" r="2" fill="#fff"/>',
   a_heart:'<path d="M128 156C120 148 116 158 128 166C140 158 136 148 128 156Z" fill="#ff3d7f" stroke="#fff" stroke-width="1.5"/>',
   a_stache:'<path d="M100 124Q90 114 80 120Q72 126 64 120Q68 134 84 131Q94 129 100 126Q106 129 116 131Q132 134 136 120Q128 126 120 120Q110 114 100 124Z" fill="#5d3a1a"/>',
@@ -1622,6 +1646,135 @@ function mountClaw(el){
   else if(st.won||!left())end(true); // left mid-drop: settle what was already rolled
   else{btn();raf=requestAnimationFrame(tick)}
   return ()=>{gone=true;cancelAnimationFrame(raf)};
+}
+
+// ===== src/games/battle.js =====
+// ---------- game: Pet Rumble (daily turn-based battle vs a rival trainer's 3 pets) -> coins, treats, XP ----------
+// Element triangle: Spark beats Sprout, Sprout beats Splash, Splash beats Spark.
+const ELEM={spark:{n:'Spark',e:'🔥',beats:'sprout',move:'Ember Puff',c:'#ff6a3d'},splash:{n:'Splash',e:'💧',beats:'spark',move:'Bubble Burst',c:'#3da2ff'},sprout:{n:'Sprout',e:'🌱',beats:'splash',move:'Leaf Flurry',c:'#3ecf6e'}};
+const PET_ELEM={blob:'splash',cat:'spark',dog:'sprout',bunny:'sprout',bear:'sprout',frog:'splash',fuzzy:'spark',peepers:'splash',ghost:'spark',dragon:'spark',idol:'splash'};
+const SIG={blob:'Jelly Bounce',cat:'Pounce',dog:'Zoomies',bunny:'Thump',bear:'Bear Hug',frog:'Tongue Snap',fuzzy:'Fluff Storm',peepers:'Stare Down',ghost:'Boo!',dragon:'Hoard Slam',idol:'Encore'};
+const elemOf=sp=>PET_ELEM[sp]||'splash';
+const typeMult=(a,d)=>ELEM[a].beats===d?1.5:ELEM[d].beats===a?.67:1;
+const powerOf=xp=>Math.round(10+Math.sqrt(Math.max(0,xp)));
+const maxHp=p=>30+2*p;
+const RIVALS=['Rival Rory','Trainer Tam','Coach Kiki','Ace Ollie','Champ Juno','Captain Pip','Sly Sasha','Big Bo'];
+const FOE_NAMES=['Nibbles','Sparky','Puddle','Clover','Biscuit','Zap','Mossy','Bubbles','Waffles','Pickle','Gizmo','Sprinkles'];
+const FOE_SCALE=[.75,.9,1.05];
+const RUMBLE_SNACKS=2,RUMBLE_SIGS=2;
+
+function rumbleRival(k){
+  const r=daily(91,k),pick=a=>a[Math.floor(r()*a.length)];
+  const sp=Object.keys(SPECIES),cols=COSM.filter(c=>c.slot==='color'&&c.v),hats=COSM.filter(c=>c.slot==='hat');
+  const names=FOE_NAMES.slice();
+  return {name:pick(RIVALS),team:FOE_SCALE.map(sc=>{const s=pick(sp);const i=Math.floor(r()*names.length);
+    return {species:s,name:names.splice(i,1)[0],color:pick(cols).id,hat:r()<.4?pick(hats).id:null,acc:null,sc}})};
+}
+function rumbleReward(kos,flawless){
+  const rw={coins:[10,25,40,60][kos],xp:15+15*kos,items:kos>=3?{burger:1,cookie:1}:kos>=2?{cookie:1}:{berry:1}};
+  if(kos===3&&flawless&&!S.owned.a_medal)rw.cosm=['a_medal'];
+  return rw;
+}
+
+GAMES.push({id:'rumble',name:'Pet Rumble',icon:'🥊',blurb:'Pick a champion and battle today’s rival trainer and their 3 pets. Fire beats leaf, leaf beats water, water beats fire.',reward:'Coins, treats & XP',
+  status(k){const d=gs('rumble').days[k];return d&&d.done?{done:1,line:d.kos===3?'Beat the whole team!':`${d.kos}/3 knocked out`}:null},
+  mount:mountRumble});
+
+function mountRumble(el){
+  const G=gs('rumble'),k=dkey(),R=rumbleRival(k);
+  let st=G.days[k]||null,busy=false;
+  const foeStats=i=>{const f=R.team[i],P=Math.round(powerOf(st.cxp)*f.sc);return {P,hp:maxHp(P),el:elemOf(f.species)}};
+  const champ=()=>S.pets.find(p=>p.id===st.pick);
+  const elTag=e=>`<span class="etag" style="background:${ELEM[e].c}">${ELEM[e].e} ${ELEM[e].n}</span>`;
+
+  function pickScreen(){
+    const avail=S.pets.filter(p=>!p.trip);
+    el.innerHTML=`<section class="rgame"><p class="gintro"><b>${R.name}</b> challenges you! Pick one champion to fight all 3 of their pets in a row. HP carries over between fights, and you have ${RUMBLE_SNACKS} snacks to heal.</p>
+    <h3 class="sh">Today’s rival team</h3><div class="rteam">${R.team.map((f,i)=>`<div class="rfoe"><span class="mini">${petSVG(f)}</span><b>${f.name}</b><small>${SPECIES[f.species].n}</small>${elTag(elemOf(f.species))}</div>`).join('')}</div>
+    <h3 class="sh">Choose your champion</h3>${avail.length?`<div class="rpick">${avail.map(p=>{const e=elemOf(p.species),P=powerOf(p.xp),good=R.team.filter(f=>typeMult(e,elemOf(f.species))>1).length,bad=R.team.filter(f=>typeMult(elemOf(f.species),e)>1).length;
+      return `<button class="rchamp" data-champ="${p.id}"><span class="mini">${petSVG(p,{m:p.id===S.active?mood(p):80})}</span><span class="rci"><b>${esc(p.name)}</b>${elTag(e)}<small>Power ${P} · ${maxHp(P)} HP${p.id===S.active&&mood(p)>=70?' · 😊 Happy +10%':''}</small><small>${good?`Strong vs ${good}`:''}${good&&bad?' · ':''}${bad?`Weak vs ${bad}`:''}${!good&&!bad?'Even matchups':''}</small></span></button>`}).join('')}</div>
+      <p class="note">Pets grow stronger with XP. Your active pet fights 10% harder when it’s happy (mood 70%+).</p>`:'<p class="note">All your pets are away on trips. Come back when one is home!</p>'}</section>`;
+    el.onclick=e=>{const b=e.target.closest('[data-champ]');if(!b)return;const p=S.pets.find(x=>x.id===b.dataset.champ);if(!p||p.trip)return;
+      const P=powerOf(p.xp),happy=p.id===S.active&&mood(p)>=70;
+      st={pick:p.id,cxp:p.xp,P,happy:happy?1:0,hp:maxHp(P),max:maxHp(P),foe:0,fhp:0,snacks:RUMBLE_SNACKS,sigs:RUMBLE_SIGS,fsigs:1,guard:0,fguard:0,kos:0,log:[`${R.name} sends out ${R.team[0].name}!`],marks:[]};
+      st.fhp=foeStats(0).hp;G.days[k]=st;save();tone(523,.1,'square',.05);battle()};
+  }
+
+  function battle(){
+    const p=champ()||{name:'Champion',species:'blob'},f=R.team[st.foe],fs=foeStats(Math.min(st.foe,2)),pe=elemOf(p.species),fe=fs.el;
+    const bar=(v,m)=>{const pc=Math.max(0,v/m*100);return `<div class="hpb"><i style="width:${pc}%;background:${pc>50?'#2ee6c5':pc>20?'#ffc107':'#ff3d7f'}"></i></div><small>${Math.max(0,Math.ceil(v))}/${m} HP</small>`};
+    const moves=[['tackle','Tackle','Reliable hit',''],['elem',ELEM[pe].move,`${ELEM[pe].n} move · ${typeMult(pe,fe)>1?'super effective!':typeMult(pe,fe)<1?'not very effective':'normal'}`,''],
+      ['sig',SIG[p.species],`Big hit, can miss · ${st.sigs} left`,st.sigs?'':'disabled'],['guard','Guard','Halve the next hit, heal a little',''],['snack','Snack 🍪',`Heal 40% · ${st.snacks} left`,st.snacks&&st.hp<st.max?'':'disabled']];
+    el.innerHTML=`<section class="rgame"><div class="arena">
+      <div class="rside foe" id="rFoe"><div class="rinfo"><b>${f.name}</b> ${elTag(fe)}<small class="rnum">${st.foe+1}/3 · Power ${fs.P}</small>${bar(st.fhp,fs.hp)}</div><span class="rpet">${petSVG(f)}</span><span class="dmg" id="dFoe"></span></div>
+      <div class="rside me" id="rMe"><span class="rpet">${petSVG(p,{m:80})}</span><span class="dmg" id="dMe"></span><div class="rinfo"><b>${esc(p.name)}</b> ${elTag(pe)}${st.happy?'<small>😊 Happy +10%</small>':''}${bar(st.hp,st.max)}</div></div>
+    </div>
+    <p class="rlog" id="rLog" role="status">${st.log.slice(-2).map(esc).join('<br>')}</p>
+    <div class="rmoves">${moves.map(([id,n,d,dis])=>`<button class="rmove ${id}" data-mv="${id}" ${dis} ${id==='elem'?`style="background:${ELEM[pe].c}"`:''}><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+    <p class="note">${R.name}’s team: ${R.team.map((t,i)=>i<st.foe?'💫':i===st.foe?'⚔️':'⚪').join(' ')}</p></section>`;
+    el.onclick=e=>{const b=e.target.closest('[data-mv]');if(!b||b.disabled||busy)return;turn(b.dataset.mv)};
+  }
+
+  const wait=ms=>sleep(matchMedia('(prefers-reduced-motion:reduce)').matches?Math.min(ms,120):ms);
+  function hit(atkP,pow,aEl,dEl,guarded){
+    const crit=Math.random()<1/16,m=ELEM[aEl]&&ELEM[dEl]?typeMult(aEl,dEl):1;
+    const d=Math.max(1,Math.round(atkP*pow/10*m*(.85+Math.random()*.15)*(crit?1.5:1)*(guarded?.5:1)));
+    return {d,crit,m};
+  }
+  function float(id,txt,cls){const n=$(id);if(!n)return;n.textContent=txt;n.className='dmg show '+(cls||'');}
+  function shake(id){const n=$(id);if(n){n.classList.remove('hit');void n.offsetWidth;n.classList.add('hit')}}
+  async function act(who,mv){
+    // who: 'me' or 'foe'. Returns log lines.
+    const p=champ()||{species:'blob',name:'Champion'},f=R.team[st.foe],fs=foeStats(st.foe);
+    const me=who==='me',aEl=me?elemOf(p.species):fs.el,dEl=me?fs.el:elemOf(p.species);
+    const atkP=me?st.P*(st.happy?1.1:1):fs.P,aName=me?p.name:f.name,tgt=me?'rFoe':'rMe',dTgt=me?'dFoe':'dMe';
+    if(mv==='guard'){if(me){st.guard=1;st.hp=Math.min(st.max,st.hp+Math.round(st.max*.08))}else{st.fguard=1;st.fhp=Math.min(fs.hp,st.fhp+Math.round(fs.hp*.08))}
+      tone(440,.12,'triangle',.05);return `${aName} braces for impact! 🛡️`}
+    if(mv==='snack'){const h=Math.round(st.max*.4);st.hp=Math.min(st.max,st.hp+h);st.snacks--;chord([659,880],.15);float('dMe','+'+h,'heal');return `${aName} munches a snack and heals ${h} HP 🍪`}
+    const name=mv==='tackle'?'Tackle':mv==='elem'?ELEM[aEl].move:SIG[me?p.species:f.species];
+    const pow=mv==='tackle'?8:mv==='elem'?10:15,acc=mv==='tackle'?1:mv==='elem'?.95:.75,typed=mv!=='tackle';
+    if(mv==='sig'){if(me)st.sigs--;else st.fsigs--}
+    if(Math.random()>acc){tone(200,.15,'sine',.04);float(dTgt,'Miss','miss');return `${aName} used ${name}… but missed!`}
+    const guarded=me?st.fguard:st.guard;
+    const r=hit(atkP,pow,typed?aEl:'_',typed?dEl:'_',guarded);
+    if(me){st.fhp-=r.d;st.fguard=0}else{st.hp-=r.d;st.guard=0}
+    shake(tgt);float(dTgt,'-'+r.d,r.crit?'crit':'');tone(r.m>1?220:160,.12,'square',.06);
+    return `${aName} used ${name}!${r.crit?' Critical hit!':''}${typed&&r.m>1?' It’s super effective!':typed&&r.m<1?' Not very effective…':''}`+(guarded?' (guarded)':'');
+  }
+  function foeMove(){
+    const fs=foeStats(st.foe),low=st.fhp<fs.hp*.3,r=Math.random();
+    if(st.fsigs&&r<.18)return 'sig';
+    if(low&&!st.fguard&&r<.4)return 'guard';
+    return r<.7?'elem':'tackle';
+  }
+  async function turn(mv){
+    busy=true;$('rLog').innerHTML='';document.querySelectorAll('.rmove').forEach(b=>b.disabled=true);
+    const log=async line=>{st.log.push(line);$('rLog').innerHTML=st.log.slice(-2).map(esc).join('<br>');await wait(750)};
+    await log(await act('me',mv));
+    if(st.fhp<=0){st.kos++;st.marks.push('🟩');chord([523,659,784],.25);await log(`${R.team[st.foe].name} fainted! 💫`);
+      if(st.foe<2){st.foe++;st.fhp=foeStats(st.foe).hp;st.fguard=0;st.fsigs=1;st.log.push(`${R.name} sends out ${R.team[st.foe].name}!`);save();busy=false;battle();return}
+      return finish()}
+    save();battle();busy=true;document.querySelectorAll('.rmove').forEach(b=>b.disabled=true);await wait(350);
+    await log(await act('foe',foeMove()));
+    if(st.hp<=0){st.marks.push('🟥');await log(`${champ()?champ().name:'Your champion'} is out of energy… 😵`);return finish()}
+    save();busy=false;battle();
+  }
+  function finish(){
+    const fresh=!st.done;
+    if(fresh){st.done=1;const flawless=st.kos===3&&st.hp>=st.max*.5;st.rw=rumbleReward(st.kos,flawless);
+      const xp=st.rw.xp,p=champ();grant({...st.rw,xp:0});if(p)p.xp+=Math.round(xp*((SPECIES[p.species].xp)||1));
+      save();gameFinished();if(st.kos===3){chord([523,659,784,1047,1319],.5);confetti(150,'#ff3d7f')}}
+    busy=false;
+    const p=champ(),win=st.kos===3;
+    el.innerHTML=`<section class="rgame"><div class="res show"><div class="tier"><h2>${win?(st.rw.cosm?'Flawless champion!':'Rival defeated!'):st.kos?'Good fight!':'Tough rival…'}</h2></div>
+      <p class="pct">${p?esc(p.name):'Your champion'} knocked out <b>${st.kos}/3</b> of ${R.name}’s pets.${win?'':` ${R.team.slice(st.kos).map(t=>t.name).join(' and ')} ${3-st.kos>1?'are':'is'} still standing.`}</p>
+      ${rewardCard(st.rw)}<p class="note">XP goes to your champion${p?`, ${esc(p.name)}`:''}. Win all 3 with half your HP left for the exclusive Rumble medal.</p>
+      <div class="acts"><button class="btn" id="rShare">Copy result</button></div><p class="note">A new rival shows up in ${untilMidnight()}.</p></div></section>`;
+    $('rShare').onclick=e=>copyText(`Pet Rumble 🥊 ${fmtDay(k)}\n${st.kos}/3 KOs ${R.team.map((t,i)=>i<st.kos?'💫':'⚔️').join('')}\nhttps://raptorjesus675.github.io/petdle/`,e.target);
+  }
+
+  if(!S.pets.length){el.innerHTML='<section class="rgame"><p class="note">Hatch a pet first, then come back to battle!</p><button class="btn" data-go="pet">Get a pet</button></section>';return}
+  if(!st)pickScreen();else if(st.done)finish();else battle();
 }
 
 // ===== src/main.js =====
