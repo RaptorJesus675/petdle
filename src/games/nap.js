@@ -7,7 +7,7 @@ const napSq=e=>e<=.2?'🟩':e<=.6?'🟨':e<=1.2?'🟧':'🟥';
 const napTotal=st=>st.r.reduce((s,x,i)=>s+Math.abs(x-st.t[i]),0);
 function napReward(raw){
   const err=hasSpecies('sloth')?Math.max(0,raw-.5):raw; // Snoozle's perk: rewards only, not the mask or the leaderboard
-  const rw={coins:5,xp:err<=1.2?30:20,items:err<=.6?{milk:2,boba:1}:err<=1.5?{milk:1,boba:1}:err<=3?{milk:1}:{boba:1}};
+  const rw={coins:5,xp:raw<=1.2?30:20,items:err<=.6?{milk:2,boba:1}:err<=1.5?{milk:1,boba:1}:err<=3?{milk:1}:{boba:1}};
   if(raw<=.3&&!S.owned.a_mask)rw.cosm=['a_mask'];
   return rareRoll(rw,'nap',err<=1.2);
 }

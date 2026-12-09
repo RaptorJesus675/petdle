@@ -55,7 +55,10 @@ function claimTrip(p){
   const D=DEST[p.trip.d],loot=goalDone('m_exp10')?1.25:1;
   const rw={dust:(D.dust[0]+Math.random()*(D.dust[1]-D.dust[0]))*dustMult()*loot,items:{},cosm:[],xp:D.xp};
   for(let i=0;i<Math.round(D.rolls*loot);i++){const it=D.pool[Math.floor(Math.random()*D.pool.length)];rw.items[it]=(rw.items[it]||0)+1}
-  if(D.ex&&!S.owned.h_explorer&&Math.random()<D.ex)rw.cosm.push('h_explorer');
+  const g=findGame(p);
+  if(g){const extra=rw.dust*(RARE_TRIP-1);rw.dust+=extra;S.dustRare=(S.dustRare||0)+extra}
+  if(g){rw.rare=RARE_FX[g];for(let i=0;i<2;i++){const it=RARE_LOOT[g][Math.floor(Math.random()*2)];rw.items[it]=(rw.items[it]||0)+1}}
+  if(D.ex&&!S.owned.h_explorer&&Math.random()<D.ex*(g?2:1))rw.cosm.push('h_explorer');
   S.dust=(S.dust||0)+rw.dust;S.dustTotal=(S.dustTotal||0)+rw.dust;p.xp+=rw.xp;
   for(const [k,n] of Object.entries(rw.items))S.inv[k]=(S.inv[k]||0)+n;
   for(const c of rw.cosm)S.owned[c]=1;
@@ -99,7 +102,7 @@ const rewardText=r=>r.dust?`✨ ${r.dust}`:r.cosm?`✨ ${cosm(r.cosm).n} (exclus
 // ---------- panels ----------
 function tripsPanel(el){
   const now=Date.now(),used=travellers().length,slots=tripSlots();
-  el.innerHTML=`<p class="note">Send pets that are resting in the stable on a trip. They’re away the whole time (no work, no care) and come back with Stardust, items, XP and sometimes a rare Explorer hat. ${used}/${slots} trips going.</p>
+  el.innerHTML=`<p class="note">Send pets that are resting in the stable on a trip. They’re away the whole time (no work, no care) and come back with Stardust, items, XP and sometimes a rare Explorer hat. 🌟 Rare pets bring back 30% more Stardust, 2 extra treats from home, and have double the Explorer hat odds. ${used}/${slots} trips going.</p>
   <div class="dgrid">${Object.entries(DEST).map(([id,D])=>`<div class="dest"><span class="de">${D.e}</span><b>${D.n}</b><small>${tripHours(id)%1?tripHours(id).toFixed(1):tripHours(id)}h · ${D.min}+</small><small>✨ ${D.dust[0]}–${D.dust[1]} · ${D.rolls} items${D.ex?` · ${Math.round(D.ex*100)}% 🧭`:''}</small></div>`).join('')}</div>
   <div class="jlist">${S.pets.map(p=>{
     if(p.trip){const D=DEST[p.trip.d],left=p.trip.end-now,done=left<=0,pc=Math.min(100,(now-p.trip.start)/(p.trip.end-p.trip.start)*100);

@@ -30,15 +30,16 @@ Every daily game has two rare finds, shown on the **Shop → Pet store → Rare 
 | 🔤 Snackword | Storybook Bunny (letter print) | Hoot (owl): a miss still pays the food for a 6-guess solve |
 | 🦴 Fetch | Bonepatch Pup (bone print, paw trail) | Digby (mole): a miss still pays the toys for a 9-dig find |
 | 🕹️ Claw Crane | Plushie Cub (patchwork stitches) | Pinchy (crab): 1 extra drop |
-| 😴 Nap Timer | Starlit Blobby (starry coat, moon) | Snoozle (sloth): rewards count you 0.5 s closer |
-| 🫧 Bubble Count | Bubbly Froggy (bubble rings) | Puffle (pufferfish): rewards count your score 50 points higher |
-| 🌳 Hide & Seek | Mossy Fuzzy (leaf camo) | Peekaleon (chameleon): rewards count 3 more treats found |
-| 🥊 Pet Rumble | Blaze Dragonet (flame stripes) | Pebblet (golem): your champion earns 50% more XP, plus a cookie |
+| 😴 Nap Timer | Starlit Blobby (starry coat, moon) | Snoozle (sloth): energy treats count you 0.5 s closer |
+| 🫧 Bubble Count | Bubbly Froggy (bubble rings) | Puffle (pufferfish): bath items count your score 50 points higher |
+| 🌳 Hide & Seek | Mossy Fuzzy (leaf camo) | Peekaleon (chameleon): treats count 3 more found |
+| 🥊 Pet Rumble | Blaze Dragonet (flame stripes) | Pebblet (golem): +10 coins and a cookie every battle |
 | 🌾 Wild Friends | Aurora Boo (northern lights), wild-only | Lumoth (moth), wild-only: the heart zone is 30% wider |
 
-- Perks never change how a leaderboard game plays or what it scores: they only boost rewards (coins, items, XP), and never toward the exclusive cosmetics. Pinchy and Lumoth change play, but only in Claw Crane and Wild Friends, which have no leaderboard.
+- Perks never change how a leaderboard game plays or what it scores: they only boost coins and items (never XP or Stardust, which feed the all-time boards), and never toward the exclusive cosmetics. Pinchy and Lumoth change play, but only in Claw Crane and Wild Friends, which have no leaderboard.
 - One roll per finished game (not Wild Friends): 1.5%, or 5% for a great result (Great roll, Snackword in ≤3, Fetch in ≤5, any claw prize, Nap ≤1.2 s off, 300+ bubbles, 22+ treats, beating all 3 rivals). The find is picked from that game's two finds you don't currently own, so once you own both the game stops dropping them.
 - Finds join your stable straight away with a random name. They show a 🌟 Rare tag in the Stable, their variant name everywhere (care screen, Hall of Fame), and they keep their look when retired.
+- **Rare pet extras:** on the care screen a rare pet has its own floaty idle, a twirl every few seconds and a trail of its game's sparkle (🍀 🔤 🦴 🧸 ⭐ 🫧 🍃 🔥 ✨). At work it earns 25% more Stardust, and on trips it brings back 30% more Stardust, 2 extra treats themed to its game and double the Explorer hat odds. The extra Stardust is tracked in `S.dustRare` and left out of the Stardust leaderboard, so it only helps you.
 - Rare and wild pets sell for 10 coins plus 1 per 10 XP, so they can't be farmed for coins.
 
 ## Pets

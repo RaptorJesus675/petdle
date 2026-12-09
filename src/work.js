@@ -40,7 +40,7 @@ const workers=()=>S.pets.filter(p=>p.work);
 const gameBoost=()=>1+.25*doneToday().length;
 const placeMult=p=>p.id===S.active?.5+mood(p)/100:.8;
 // adult levels add +10% each; Legacy stars, goal perks and decor come in through dustMult()
-const workRate=p=>STAGE_RATE[stageOf(p.xp)[1]]*(1+.1*Math.max(0,adultLv(p.xp)-1))*(JOBS[p.species].mult||1)*(1+.15*lvl('beds'))*placeMult(p)*gameBoost()*dustMult();
+const workRate=p=>STAGE_RATE[stageOf(p.xp)[1]]*(1+.1*Math.max(0,adultLv(p.xp)-1))*(JOBS[p.species].mult||1)*(1+.15*lvl('beds'))*placeMult(p)*gameBoost()*dustMult()*(isFound(p)?RARE_WORK:1);
 function pending(p){if(!p.work)return {dust:0,h:0};const h=Math.min(capHours(),(Date.now()-p.work)/36e5);return {dust:workRate(p)*h,h}}
 const pendingAll=()=>workers().reduce((a,p)=>a+pending(p).dust,0);
 
@@ -51,12 +51,12 @@ function collect(pets){
     const {dust,h}=pending(p);if(dust<=0)continue;
     let d=dust;
     if(h>=1&&Math.random()<1/15){d*=3;out.golden.push(p.name)} // Golden shift
-    out.dust+=d;
+    out.dust+=d;if(isFound(p))out.rare=(out.rare||0)+d*(1-1/RARE_WORK);
     const drops=JOBS[p.species].drops;
     if(drops.length)for(let i=0;i<Math.floor(h);i++)if(Math.random()<.06+.04*lvl('magnet')){const it=drops[Math.floor(Math.random()*drops.length)];out.items[it]=(out.items[it]||0)+1}
     p.work=Date.now();
   }
-  S.dust=(S.dust||0)+out.dust;S.dustTotal=(S.dustTotal||0)+out.dust;
+  S.dust=(S.dust||0)+out.dust;S.dustTotal=(S.dustTotal||0)+out.dust;S.dustRare=(S.dustRare||0)+(out.rare||0);
   for(const [k,n] of Object.entries(out.items))S.inv[k]=(S.inv[k]||0)+n;
   save();return out;
 }

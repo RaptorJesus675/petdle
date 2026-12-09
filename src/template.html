@@ -405,6 +405,9 @@ input{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--
 .trust .zone::after{content:'❤️';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:14px}
 .trust .paw{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:24px;filter:drop-shadow(0 1px 0 #fff)}
 .mstat{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;max-width:440px;margin:8px auto 0;font-size:14px;font-weight:600}
+.stage:not(.asleep) .petwrap.rarepet:not(.hop):not(.chomp):not(.shake):not(.twirl){animation:rareidle 3.2s ease-in-out infinite}
+@keyframes rareidle{25%{transform:scale(var(--sc,1)) translateY(-4%) rotate(-3deg)}50%{transform:scale(var(--sc,1)) translateY(-6%)}75%{transform:scale(var(--sc,1)) translateY(-4%) rotate(3deg)}}
+.petwrap.twirl{animation:twirl .9s ease-in-out}@keyframes twirl{40%{transform:scale(var(--sc,1)) translateY(-16%) rotateY(180deg)}80%{transform:scale(var(--sc,1)) translateY(-4%) rotateY(360deg)}}
 .adoptw{display:grid;gap:8px;margin:10px 0}.adoptw label{font-weight:700}.adoptw .btn{justify-self:start}
 </style>
 

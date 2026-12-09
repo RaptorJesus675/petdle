@@ -41,7 +41,7 @@ function viewStable(el,arg){
       sendTrip(p,d);chord([523,784],.2);toast(`${p.name} set off for ${DEST[d].n} ${DEST[d].e}. Back in ${fmtLeft(p.trip.end-Date.now())}.`);render();return}
     if(b.dataset.unpack){const p=S.pets.find(x=>x.id===b.dataset.unpack);if(!p||!p.trip||p.trip.end>Date.now())return;const rw=claimTrip(p);
       dustBurst(b,14);chord([659,784,988,1319],.35);if(rw.cosm.length)confetti(160,'#ffd23f');
-      toast(`${p.name} brought back ✨ ${fmtDust(rw.dust)} · ${Object.entries(rw.items).map(([k,n])=>ITEMS[k].e+(n>1?'×'+n:'')).join(' ')}${rw.cosm.length?' · 🧭 Explorer hat!':''} · +${rw.xp} XP`);render();return}
+      toast(`${rw.rare?rw.rare+' ':''}${p.name} brought back ✨ ${fmtDust(rw.dust)} · ${Object.entries(rw.items).map(([k,n])=>ITEMS[k].e+(n>1?'×'+n:'')).join(' ')}${rw.cosm.length?' · 🧭 Explorer hat!':''} · +${rw.xp} XP`);render();return}
     if(b.dataset.goal){const g=claimGoal(b.dataset.goal);if(!g)return;dustBurst(b,10);chord([523,659,784,1047],.35);confetti(90,'#9b5cff');toast(`Goal complete: ${g[1]}! ${rewardText(g[4])}`);render();return}
     if(b.dataset.decor){const id=b.dataset.decor;S.decor=S.decor||[];if(S.decor.includes(id))S.decor=S.decor.filter(x=>x!==id);else if(S.decor.length<DECOR_MAX)S.decor.push(id);save();tone(660,.08,'triangle',.06);render();return}
     if(b.dataset.dbuyd){const id=b.dataset.dbuyd,d=DECOR[id];if((S.dust||0)<d.dust)return;S.dust-=d.dust;S.owned[id]=1;S.decor=S.decor||[];if(S.decor.length<DECOR_MAX)S.decor.push(id);save();chord([659,784,988],.3);toast(`${d.e} ${d.n} is in your room!`);render();return}

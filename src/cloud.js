@@ -77,7 +77,7 @@ async function cloudPush(){
   const uid=CL.user.id;
   try{
     const {error}=await SB.from('saves').upsert({user_id:uid,data:S,updated_at:new Date().toISOString()});if(error)throw error;
-    await SB.from('stats').upsert({user_id:uid,streak:streak(),dust:Math.floor(S.dustTotal||0),stars:S.stars||0,badges:Object.keys(gs('slots').found||{}).length,games:gamesFinished(),updated_at:new Date().toISOString()});
+    await SB.from('stats').upsert({user_id:uid,streak:streak(),dust:Math.floor(Math.max(0,(S.dustTotal||0)-(S.dustRare||0))),stars:S.stars||0,badges:Object.keys(gs('slots').found||{}).length,games:gamesFinished(),updated_at:new Date().toISOString()});
     S.sub=S.sub||{};let changed=false;
     for(const k of [dkey(),yday()])for(const g of BOARD_GAMES()){
       if(S.sub[k+g.id])continue;const sc=scoreOf(g.id,k);if(!sc)continue;

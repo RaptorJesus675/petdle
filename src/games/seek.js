@@ -9,7 +9,7 @@ function seekSpots(k,i){const r=daily(700+i,k),a=[...Array(SEEK_N*SEEK_N).keys()
 const seekScore=st=>st.taps.reduce((s,t,i)=>s+t.filter(c=>st.spots[i].includes(c)).length,0);
 function seekReward(raw){
   const sc=hasSpecies('chameleon')?Math.min(SEEK_MAX,raw+3):raw; // Peekaleon: rewards count 3 more treats (not the leaf crown or the leaderboard)
-  const rw={coins:5,xp:20+sc*2,items:sc>=22?{cake:1}:sc>=15?{cookie:2}:{cookie:1}};
+  const rw={coins:5,xp:20+raw*2,items:sc>=22?{cake:1}:sc>=15?{cookie:2}:{cookie:1}};
   if(raw===SEEK_MAX&&!S.owned.h_leaf)rw.cosm=['h_leaf'];
   return rareRoll(rw,'seek',raw>=22);
 }

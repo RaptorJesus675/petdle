@@ -21,7 +21,7 @@ function rumbleRival(k){
 }
 function rumbleReward(kos,flawless){
   const rw={coins:[10,25,40,60][kos],xp:15+15*kos,items:kos>=3?{burger:1,cookie:1}:kos>=2?{cookie:1}:{berry:1}};
-  if(hasSpecies('golem')){rw.xp=Math.round(rw.xp*1.5);rw.items.cookie=(rw.items.cookie||0)+1} // Pebblet: +50% champion XP and a cookie
+  if(hasSpecies('golem')){rw.coins+=10;rw.items.cookie=(rw.items.cookie||0)+1} // Pebblet: +10 coins and a cookie
   if(kos===3&&flawless&&!S.owned.a_medal)rw.cosm=['a_medal'];
   return rareRoll(rw,'rumble',kos===3);
 }

@@ -64,7 +64,7 @@ function viewPet(el){
     $('pLvl').textContent=`${P.variant?petKindName(P)+' 🌟':SPECIES[P.species].kind} · ${stageLabel(S.xp)} · ${S.xp} XP`+(nx?` · ${nx[0]-S.xp} to ${nx[1]}`:` · ${ADULT_XP+adultLv(S.xp)*ADULT_STEP-S.xp} to Lv ${adultLv(S.xp)+1}`);
     $('xpI').style.width=(nx?(S.xp-st[0])/(nx[0]-st[0])*100:100)+'%';
     const stage=$('stage');stage.className=`stage ${P.room} ${P.asleep?'asleep':''}`;
-    $('petWrap').style.setProperty('--sc',st[2]);
+    $('petWrap').style.setProperty('--sc',st[2]);$('petWrap').classList.toggle('rarepet',isFound(P));
     $('petWrap').innerHTML=petSVG(P,{m:mood(P),asleep:P.asleep});
     $('bubble').textContent=bubbleLine(P);
     $('decor').innerHTML=decorHTML();
@@ -81,7 +81,7 @@ function viewPet(el){
     updateChrome();
   }
   function fl(txt,cls=''){const s=document.createElement('span');s.className='float '+cls;s.textContent=txt;s.style.left=(40+Math.random()*20)+'%';$('fxl').append(s);setTimeout(()=>s.remove(),1300)}
-  function bounce(c='hop'){const w=$('petWrap');w.classList.remove('hop','chomp','shake');void w.offsetWidth;w.classList.add(c)}
+  function bounce(c='hop'){const w=$('petWrap');w.classList.remove('hop','chomp','shake','twirl');void w.offsetWidth;w.classList.add(c)}
   function openDrawer(kind){
     drawer=kind;const d=$('drawer');d.hidden=false;
     const list=Object.entries(ITEMS).filter(([id,it])=>it.k===kind&&S.inv[id]>0);
@@ -118,7 +118,8 @@ function viewPet(el){
   };
   render();
   const iv=setInterval(()=>{sim();render()},30000);
-  return ()=>clearInterval(iv);
+  let tk=0;const iv2=setInterval(()=>{const P=S.pet;if(!P||P.asleep||!isFound(P)||!$('petWrap'))return;tk++;fl(RARE_FX[findGame(P)]||'✨');if(tk%3===0)bounce('twirl')},3500);
+  return ()=>{clearInterval(iv);clearInterval(iv2)};
 }
 
 function hatchScreen(el){
