@@ -28,13 +28,16 @@ GAMES.push({id:'bubbles',name:'Bubble Count',icon:'🫧',blurb:'A tub of bubbles
 function mountBubbles(el){
   const G=gs('bubbles'),k=dkey(),tubs=BUB_RANGES.map((_,i)=>bubTub(k,i));
   const st=G.days[k]||{g:[],seen:0};st.n=tubs.map(t=>t.length);
-  el.innerHTML=`<section class="bgame"><p class="gintro">Each tub shows its bubbles for just a moment. Count fast, or just estimate. Exactly right scores 100; a quarter off scores nothing.</p>
+  el.innerHTML=`<section class="bgame" id="bGame"><p class="gintro">Each tub shows its bubbles for just a moment. Count fast, or just estimate. Exactly right scores 100; a quarter off scores nothing.</p>
   <div class="nrounds" id="bRounds"></div>
-  <div class="tub" id="tub"><svg viewBox="0 0 200 100" id="tubSvg" aria-hidden="true"></svg><div class="curtain" id="curtain"></div></div>
+  <div class="tub" id="tub"><svg viewBox="0 0 200 100" id="tubSvg" aria-hidden="true"></svg><div class="curtain" id="curtain"></div><span class="tubcap" id="tubCap" role="status"></span></div>
   <button class="go" id="bShow">Show tub 1</button>
   <form id="bForm" class="fform" style="display:none"><input id="bIn" type="number" inputmode="numeric" min="0" max="99" placeholder="How many?" aria-label="How many bubbles" autocomplete="off"><button class="go sm">Guess</button></form>
   <p class="wmsg" id="bmsg" role="status"></p><div id="bEnd"></div></section>`;
   let gone=false;
+  const cap=t=>{$('tubCap').textContent=t;$('tubCap').hidden=!t};
+  // close the curtain instantly (no slide) so the next tub is never seen before it's its turn
+  const snapShut=()=>{const c=$('curtain');c.classList.add('snap');c.classList.remove('open');void c.offsetWidth;c.classList.remove('snap')};
   const svg=i=>tubs[i].map(c=>`<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${c.rad.toFixed(1)}" fill="#ffffffaa" stroke="#9fd8ff" stroke-width="1.2"/><circle cx="${(c.x-c.rad*.35).toFixed(1)}" cy="${(c.y-c.rad*.35).toFixed(1)}" r="${(c.rad*.25).toFixed(1)}" fill="#fff"/>`).join('');
   function draw(){
     const i=st.g.length;
@@ -42,14 +45,19 @@ function mountBubbles(el){
     // before guessing, the tub stays covered; once a round is seen it can't be shown again
     $('bShow').style.display=!st.done&&st.seen<=i?'':'none';$('bShow').textContent=`Show tub ${i+1}`;
     $('bForm').style.display=st.done||st.seen<=i?'none':'';
+    $('bGame').classList.toggle('started',st.seen>0);
   }
   async function show(){
     const i=st.g.length;if(st.seen>i||gone)return;
-    st.seen=i+1;G.days[k]=st;save();draw();
-    $('tubSvg').innerHTML=svg(i);$('curtain').classList.add('open');tone(660,.08,'sine',.05);
+    st.seen=i+1;G.days[k]=st;save();
+    snapShut();$('bmsg').textContent='';draw();
+    $('tubSvg').innerHTML=svg(i);cap(`Tub ${i+1}: count fast!`);
+    $('tub').scrollIntoView({block:'nearest',behavior:'smooth'});
+    await sleep(60);$('curtain').classList.add('open');tone(660,.08,'sine',.05);
     await sleep(BUB_SHOW);if(gone)return;
-    $('curtain').classList.remove('open');tone(330,.08,'sine',.05);
-    $('bIn').focus();
+    $('curtain').classList.remove('open');cap('');tone(330,.08,'sine',.05);
+    // auto-focus only with a real keyboard: on phones the pop-up keyboard would push the tub off screen
+    if(matchMedia('(hover:hover)').matches)$('bIn').focus();
   }
   $('bShow').onclick=show;
   $('bForm').onsubmit=e=>{
@@ -57,21 +65,22 @@ function mountBubbles(el){
     const v=Math.round(Number($('bIn').value));
     if($('bIn').value===''||!(v>=0&&v<=99)){$('bmsg').textContent='Enter a number from 0 to 99.';return}
     const n=st.n[i],p=bubPts(v,n);st.g.push(v);G.days[k]=st;save();$('bIn').value='';
-    $('bmsg').textContent=v===n?`Exactly ${n}! +100`:`There were ${n}. +${p}`;
+    $('bmsg').textContent=v===n?`Exactly ${n}! +100`:`You said ${v}, there were ${n}. +${p}`;$('bIn').blur();
     tone(p===100?1047:p>=60?784:p>0?523:262,.15,'triangle',.07);
-    // flash the answer so players can calibrate
-    $('tubSvg').innerHTML=svg(i);$('curtain').classList.add('open');setTimeout(()=>{if(!gone&&!st.done)$('curtain').classList.remove('open')},900);
+    // show the answer (same tub, labelled) until the next tub is asked for, so players can calibrate
+    $('tubSvg').innerHTML=svg(i);cap(`Tub ${i+1} had ${n} bubbles`);$('curtain').classList.add('open');
     if(st.g.length>=BUB_RANGES.length)end(true);else draw();
   };
   function end(fresh){
     const pts=st.g.reduce((s,g,i)=>s+bubPts(g,st.n[i]),0);
     if(fresh){st.done=1;st.rw=bubReward(pts);G.days[k]=st;grant(st.rw);gameFinished();if(pts>=300){chord([523,659,784,1047]);confetti(80,'#9fd8ff')}}
-    draw();$('tubSvg').innerHTML=svg(BUB_RANGES.length-1);$('curtain').classList.add('open');
+    draw();$('tubSvg').innerHTML=svg(BUB_RANGES.length-1);cap(`Tub ${BUB_RANGES.length} had ${st.n[BUB_RANGES.length-1]} bubbles`);$('curtain').classList.add('open');
     $('bEnd').innerHTML=`<div class="res show"><div class="tier"><h2>${pts>=450?'Eagle eyes!':pts>=300?'Squeaky clean':pts>=150?'Splashy':'All a blur'}</h2></div>
       <p class="pct"><b>${pts}</b>/500 points. ${st.g.filter((g,i)=>g===st.n[i]).length} exact.</p>${rewardCard(st.rw)}
       <div class="acts"><button class="btn" id="bShare">Copy result</button></div><p class="note">The tub refills in ${untilMidnight()}.</p></div>`;
     $('bShare').onclick=()=>copyText(`Petdle · Bubble Count · ${fmtDay(k)}\n${st.g.map((g,i)=>bubSq(g,st.n[i])).join('')} ${pts}/500`,$('bShare'));
   }
+  cap('');
   if(st.done)end(false);else draw();
   return ()=>{gone=true};
 }
