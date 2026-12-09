@@ -1,5 +1,7 @@
 # Petdle
 
+**Play:** https://raptorjesus675.github.io/petdle/
+
 A virtual pet you care for with rewards from daily games. Each game can be played once a day and pays out a different kind of reward; you spend those rewards feeding, entertaining, washing and dressing up your pet.
 
 ## Daily games
@@ -40,6 +42,8 @@ Odds On has 113 badges and every number earns at least one. Coins depend on wher
 ## Commands
 - `npm run build` – recompute badge odds (~5 s) and rebuild `index.html`.
 - `npm start` – serve locally at http://localhost:5173.
+
+To update the live site, rebuild, commit and push to `main`; GitHub Pages republishes `index.html` within a minute or two.
 
 ## Adding a game
 Create `src/games/<name>.js` that pushes an entry onto `GAMES`, add it to `ORDER` in `scripts/build.js`, and rebuild. In `mount(el)`, render into `el`, store the day's state in `gs('<id>').days[dkey()]`, then on finish call `grant(reward)`, `gameFinished()` and show `rewardCard(reward)`. Return a cleanup function if you add global listeners.
