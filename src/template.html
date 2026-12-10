@@ -109,6 +109,32 @@ h1{font:400 clamp(30px,7vw,44px)/1.05 Bungee,sans-serif;margin:0;letter-spacing:
 .empty{margin:0;color:var(--mute)}
 .today{margin-top:16px;background:var(--cab);color:#fff;border-radius:18px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .today p{margin:2px 0 0;font-size:14px;color:#fffc}.today .btn{border-color:#fff;color:#fff}
+/* bond, wishes, tricks */
+.hearts{display:block;font-size:12px;letter-spacing:1px;line-height:1.3}.hearts.big{font-size:20px}
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.acts2 button{border:2px solid var(--cab);background:none;color:var(--ink);border-radius:14px;min-height:44px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+.acts2 button span{font-size:18px}
+.wish{display:flex;align-items:center;gap:10px;margin-top:12px;background:var(--bg);border:2px dashed var(--pink);border-radius:14px;padding:8px 12px;font-size:14px;line-height:1.35}
+.wish .we{font-size:28px;flex:none}.wish p{margin:0}.wish small{color:var(--mute)}.wish.done{border-style:solid;border-color:var(--mint)}
+.about h4{margin:14px 0 6px;font-size:14px}.about .mute,.tchip .mute{color:var(--mute);font-weight:400}
+.bondrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}.tchip{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px}
+.perks{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px}.perks li{color:var(--mute)}.perks li.on{color:var(--ink);font-weight:500}
+.tnote{font-size:13px;color:var(--mute);margin:0 0 10px}.tnote b{color:var(--ink)}
+.tlist{display:grid;gap:8px}
+.trick{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 10px}
+.trick .te{font-size:26px;text-align:center}.trick small{display:block;color:var(--mute);font-size:13px}.trick.lock{opacity:.55}
+.ltrack{position:relative;height:44px;border-radius:99px;background:var(--card);border:3px solid var(--cab);margin:10px 12px}
+.lbeat{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--line);border:2px solid var(--ink);transition:background .1s}
+.lbeat.on{background:#ffd23f;transform:scale(1.3)}.lbeat.ok{background:var(--mint)}.lbeat.miss{background:var(--pink)}
+.lcur{position:absolute;top:-5px;bottom:-5px;left:0;width:4px;margin-left:-2px;background:var(--pink);border-radius:2px}
+.go.ltap{margin-top:8px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.petwrap.t_sit{animation:tsit .9s ease-in-out}@keyframes tsit{30%,70%{transform:scale(calc(var(--sc,1)*1.1),calc(var(--sc,1)*.82))}}
+.petwrap.t_paw{animation:tpaw .9s ease-in-out}@keyframes tpaw{30%,65%{transform:scale(var(--sc,1)) translateY(-10%) rotate(-14deg)}}
+.petwrap.t_spin{animation:tspin .8s ease-in-out}@keyframes tspin{to{transform:scale(var(--sc,1)) rotate(360deg)}}
+.petwrap.t_roll{animation:troll 1.2s ease-in-out}@keyframes troll{50%{transform:scale(var(--sc,1)) translateX(-22%) rotate(-180deg)}100%{transform:scale(var(--sc,1)) rotate(-360deg)}}
+.petwrap.t_dance{animation:tdance 1.4s ease-in-out}@keyframes tdance{15%,45%,75%{transform:scale(var(--sc,1)) translateY(-8%) rotate(-10deg)}30%,60%,90%{transform:scale(var(--sc,1)) translateY(-8%) rotate(10deg)}}
+.petwrap.t_flop{animation:tflop 1.8s ease-in-out}@keyframes tflop{20%,75%{transform:scale(var(--sc,1)) rotate(-90deg)}}
 .hatchf{margin-top:16px}.hatchf label{font-weight:700;display:block;margin-bottom:6px}
 .row{display:flex;gap:10px}
 input{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:10px 14px;min-height:50px;flex:1;width:100%}
@@ -408,7 +434,7 @@ input{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--
 .trust .zone::after{content:'❤️';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:14px}
 .trust .paw{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:24px;filter:drop-shadow(0 1px 0 #fff)}
 .mstat{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;max-width:440px;margin:8px auto 0;font-size:14px;font-weight:600}
-.stage:not(.asleep) .petwrap.rarepet:not(.hop):not(.chomp):not(.shake):not(.twirl){animation:rareidle 3.2s ease-in-out infinite}
+.stage:not(.asleep) .petwrap.rarepet:not(.hop):not(.chomp):not(.shake):not(.twirl):not(.t_sit):not(.t_paw):not(.t_spin):not(.t_roll):not(.t_dance):not(.t_flop){animation:rareidle 3.2s ease-in-out infinite}
 @keyframes rareidle{25%{transform:scale(var(--sc,1)) translateY(-4%) rotate(-3deg)}50%{transform:scale(var(--sc,1)) translateY(-6%)}75%{transform:scale(var(--sc,1)) translateY(-4%) rotate(3deg)}}
 .petwrap.twirl{animation:twirl .9s ease-in-out}@keyframes twirl{40%{transform:scale(var(--sc,1)) translateY(-16%) rotateY(180deg)}80%{transform:scale(var(--sc,1)) translateY(-4%) rotateY(360deg)}}
 .adoptw{display:grid;gap:8px;margin:10px 0}.adoptw label{font-weight:700}.adoptw .btn{justify-self:start}

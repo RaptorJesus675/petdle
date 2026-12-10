@@ -40,7 +40,7 @@ const workers=()=>S.pets.filter(p=>p.work);
 const gameBoost=()=>1+.25*doneToday().length;
 const placeMult=p=>p.id===S.active?.5+mood(p)/100:.8;
 // adult levels add +10% each; Legacy stars, goal perks and decor come in through dustMult()
-const workRate=p=>STAGE_RATE[stageOf(p.xp)[1]]*(1+.1*Math.max(0,adultLv(p.xp)-1))*(JOBS[p.species].mult||1)*(1+.15*lvl('beds'))*placeMult(p)*gameBoost()*dustMult()*(isFound(p)?RARE_WORK:1);
+const workRate=p=>STAGE_RATE[stageOf(p.xp)[1]]*(1+.1*Math.max(0,adultLv(p.xp)-1))*(JOBS[p.species].mult||1)*(1+.15*lvl('beds'))*placeMult(p)*gameBoost()*dustMult()*(isFound(p)?RARE_WORK:1)*bondDust(p);
 function pending(p){if(!p.work)return {dust:0,h:0};const h=Math.min(capHours(),(Date.now()-p.work)/36e5);return {dust:workRate(p)*h,h}}
 const pendingAll=()=>workers().reduce((a,p)=>a+pending(p).dust,0);
 

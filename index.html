@@ -109,6 +109,32 @@ h1{font:400 clamp(30px,7vw,44px)/1.05 Bungee,sans-serif;margin:0;letter-spacing:
 .empty{margin:0;color:var(--mute)}
 .today{margin-top:16px;background:var(--cab);color:#fff;border-radius:18px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .today p{margin:2px 0 0;font-size:14px;color:#fffc}.today .btn{border-color:#fff;color:#fff}
+/* bond, wishes, tricks */
+.hearts{display:block;font-size:12px;letter-spacing:1px;line-height:1.3}.hearts.big{font-size:20px}
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.acts2 button{border:2px solid var(--cab);background:none;color:var(--ink);border-radius:14px;min-height:44px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+.acts2 button span{font-size:18px}
+.wish{display:flex;align-items:center;gap:10px;margin-top:12px;background:var(--bg);border:2px dashed var(--pink);border-radius:14px;padding:8px 12px;font-size:14px;line-height:1.35}
+.wish .we{font-size:28px;flex:none}.wish p{margin:0}.wish small{color:var(--mute)}.wish.done{border-style:solid;border-color:var(--mint)}
+.about h4{margin:14px 0 6px;font-size:14px}.about .mute,.tchip .mute{color:var(--mute);font-weight:400}
+.bondrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}.tchip{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px}
+.perks{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px}.perks li{color:var(--mute)}.perks li.on{color:var(--ink);font-weight:500}
+.tnote{font-size:13px;color:var(--mute);margin:0 0 10px}.tnote b{color:var(--ink)}
+.tlist{display:grid;gap:8px}
+.trick{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 10px}
+.trick .te{font-size:26px;text-align:center}.trick small{display:block;color:var(--mute);font-size:13px}.trick.lock{opacity:.55}
+.ltrack{position:relative;height:44px;border-radius:99px;background:var(--card);border:3px solid var(--cab);margin:10px 12px}
+.lbeat{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--line);border:2px solid var(--ink);transition:background .1s}
+.lbeat.on{background:#ffd23f;transform:scale(1.3)}.lbeat.ok{background:var(--mint)}.lbeat.miss{background:var(--pink)}
+.lcur{position:absolute;top:-5px;bottom:-5px;left:0;width:4px;margin-left:-2px;background:var(--pink);border-radius:2px}
+.go.ltap{margin-top:8px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.petwrap.t_sit{animation:tsit .9s ease-in-out}@keyframes tsit{30%,70%{transform:scale(calc(var(--sc,1)*1.1),calc(var(--sc,1)*.82))}}
+.petwrap.t_paw{animation:tpaw .9s ease-in-out}@keyframes tpaw{30%,65%{transform:scale(var(--sc,1)) translateY(-10%) rotate(-14deg)}}
+.petwrap.t_spin{animation:tspin .8s ease-in-out}@keyframes tspin{to{transform:scale(var(--sc,1)) rotate(360deg)}}
+.petwrap.t_roll{animation:troll 1.2s ease-in-out}@keyframes troll{50%{transform:scale(var(--sc,1)) translateX(-22%) rotate(-180deg)}100%{transform:scale(var(--sc,1)) rotate(-360deg)}}
+.petwrap.t_dance{animation:tdance 1.4s ease-in-out}@keyframes tdance{15%,45%,75%{transform:scale(var(--sc,1)) translateY(-8%) rotate(-10deg)}30%,60%,90%{transform:scale(var(--sc,1)) translateY(-8%) rotate(10deg)}}
+.petwrap.t_flop{animation:tflop 1.8s ease-in-out}@keyframes tflop{20%,75%{transform:scale(var(--sc,1)) rotate(-90deg)}}
 .hatchf{margin-top:16px}.hatchf label{font-weight:700;display:block;margin-bottom:6px}
 .row{display:flex;gap:10px}
 input{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:10px 14px;min-height:50px;flex:1;width:100%}
@@ -408,7 +434,7 @@ input{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--
 .trust .zone::after{content:'❤️';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:14px}
 .trust .paw{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:24px;filter:drop-shadow(0 1px 0 #fff)}
 .mstat{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;max-width:440px;margin:8px auto 0;font-size:14px;font-weight:600}
-.stage:not(.asleep) .petwrap.rarepet:not(.hop):not(.chomp):not(.shake):not(.twirl){animation:rareidle 3.2s ease-in-out infinite}
+.stage:not(.asleep) .petwrap.rarepet:not(.hop):not(.chomp):not(.shake):not(.twirl):not(.t_sit):not(.t_paw):not(.t_spin):not(.t_roll):not(.t_dance):not(.t_flop){animation:rareidle 3.2s ease-in-out infinite}
 @keyframes rareidle{25%{transform:scale(var(--sc,1)) translateY(-4%) rotate(-3deg)}50%{transform:scale(var(--sc,1)) translateY(-6%)}75%{transform:scale(var(--sc,1)) translateY(-4%) rotate(3deg)}}
 .petwrap.twirl{animation:twirl .9s ease-in-out}@keyframes twirl{40%{transform:scale(var(--sc,1)) translateY(-16%) rotateY(180deg)}80%{transform:scale(var(--sc,1)) translateY(-4%) rotateY(360deg)}}
 .adoptw{display:grid;gap:8px;margin:10px 0}.adoptw label{font-weight:700}.adoptw .btn{justify-self:start}
@@ -987,7 +1013,7 @@ function sim(){
   const P=S.pet;if(!P)return;
   const now=Date.now(),h=Math.min(72,(now-P.last)/36e5);P.last=now;if(h<=0)return;
   // Pantry (Workshop) slows every drain a little
-  const s=P.stats,rt=SPECIES[P.species].rates||{},pf=1-.06*((S.up&&S.up.pantry)||0),R=k=>k==='rest'?(rt[k]??1)*(1+decorFx('rest')):k==='poop'?(rt[k]??1):(rt[k]??1)*pf*(1-decorFx(k));
+  const s=P.stats,rt=SPECIES[P.species].rates||{},pf=1-.06*((S.up&&S.up.pantry)||0),R=k=>k==='rest'?(rt[k]??1)*(1+decorFx('rest')+(hasTrait(P,'sleepy')?.2:0)):k==='poop'?(rt[k]??1):(rt[k]??1)*pf*(1-decorFx(k));
   s.full-=5*h*R('full');s.fun-=4*h*R('fun');
   if(P.asleep){s.energy+=20*h*R('rest');if(s.energy>=100)P.asleep=false}else s.energy-=3*h*R('energy');
   if(R('poop')>0){P.poopT+=h*(P.asleep?.5:1)*R('poop');while(P.poopT>=4){P.poopT-=4;if(P.poops<4)P.poops++}}
@@ -1012,7 +1038,9 @@ function bubbleLine(P){
   const low=Object.entries(s).sort((a,b)=>a[1]-b[1])[0];
   if(low[1]<30)return {full:'I’m so hungry…',fun:'I’m bored. Play with me?',clean:'I feel icky. Bath time?',energy:'So… sleepy…'}[low[0]];
   if(P.poops)return 'Um… could you clean that up?';
-  const m=mood(P);
+  const m=mood(P),w=curWish(),slot=Math.floor(Date.now()/9e4);
+  if(w&&!w.done&&w.pid===P.id&&m>55&&slot%2===0)return wishSay(w);
+  if(m>80&&bondLv(P)>=1&&slot%3===0)return ['You’re my favorite person!','Stay with me a bit?','I missed you!'][Math.floor(slot/3)%3];
   if(m>80)return ['Best day ever!','I love you!','Did you play today’s games?','Wheee!','Life is good.'][Math.floor(Date.now()/9e4)%5];
   if(m>55)return 'Feeling pretty good.';
   return 'I could use some attention.';
@@ -1024,24 +1052,29 @@ function viewPet(el){
   if(!S.pet)return hatchScreen(el);
   let drawer=null;
   el.innerHTML=`<section class="petcard">
-  <div class="pethead"><div><h2 id="pName"></h2><div class="lvl" id="pLvl"></div></div><div class="phr"><div class="xp"><i id="xpI"></i></div>${S.pets.length>1?'<button class="btn sm" data-go="stable">Switch pet</button>':''}</div></div>
+  <div class="pethead"><div><h2 id="pName"></h2><div class="lvl" id="pLvl"></div><div class="hearts" id="pBond"></div></div><div class="phr"><div class="xp"><i id="xpI"></i></div>${S.pets.length>1?'<button class="btn sm" data-go="stable">Switch pet</button>':''}</div></div>
   <div class="stage" id="stage">
     <div class="bubble" id="bubble"></div>
     <div id="decor" aria-hidden="true"></div><div id="poops"></div>
     <button class="petbtn" id="petBtn" aria-label="Pat your pet"><div class="petwrap" id="petWrap"></div></button>
     <div id="fxl" aria-hidden="true"></div><div class="night" aria-hidden="true"></div>
   </div>
+  <div id="wish"></div>
   <div class="bars" id="bars"></div>
   <div class="acts4" role="group" aria-label="Care">
     <button data-k="food"><span>🍎</span>Feed</button><button data-k="toy"><span>⚽</span>Play</button><button data-k="care"><span>🧼</span>Wash</button><button data-k="sleep" id="slpB"><span>🌙</span>Sleep</button>
   </div>
+  <div class="acts2"><button data-k="tricks"><span>🎓</span>Tricks</button><button data-k="about"><span>💗</span>About</button></div>
   <div class="drawer" id="drawer" hidden></div>
   </section>
   <section class="today" id="today"></section><section class="today work" id="work"></section>`;
 
   function render(){
-    const P=S.pet,st=stageOf(S.xp),nx=STAGES[STAGES.indexOf(st)+1];
+    wishCheck();
+    const P=S.pet,st=stageOf(S.xp),nx=STAGES[STAGES.indexOf(st)+1],bl=bondLv(P);
     $('pName').textContent=P.name;
+    $('pBond').textContent=hearts(P);$('pBond').setAttribute('aria-label',`Bond: ${bl} of 5 hearts`);
+    $('wish').innerHTML=wishHTML();
     $('pLvl').textContent=`${P.variant?petKindName(P)+' 🌟':SPECIES[P.species].kind} · ${stageLabel(S.xp)} · ${S.xp} XP`+(nx?` · ${nx[0]-S.xp} to ${nx[1]}`:` · ${ADULT_XP+adultLv(S.xp)*ADULT_STEP-S.xp} to Lv ${adultLv(S.xp)+1}`);
     $('xpI').style.width=(nx?(S.xp-st[0])/(nx[0]-st[0])*100:100)+'%';
     const stage=$('stage');stage.className=`stage ${P.room} ${P.asleep?'asleep':''}`;
@@ -1062,9 +1095,13 @@ function viewPet(el){
     updateChrome();
   }
   function fl(txt,cls=''){const s=document.createElement('span');s.className='float '+cls;s.textContent=txt;s.style.left=(40+Math.random()*20)+'%';$('fxl').append(s);setTimeout(()=>s.remove(),1300)}
-  function bounce(c='hop'){const w=$('petWrap');w.classList.remove('hop','chomp','shake','twirl');void w.offsetWidth;w.classList.add(c)}
+  function bounce(c='hop'){const w=$('petWrap');w.classList.remove('hop','chomp','shake','twirl',...TRICK_ANIMS);void w.offsetWidth;w.classList.add(c)}
   function openDrawer(kind){
+    if(kind==='tricks'&&drawer==='tricks'&&lessonHold)return;
+    if(kind!=='tricks')lessonHold=false;
     drawer=kind;const d=$('drawer');d.hidden=false;
+    if(kind==='about'){d.innerHTML=aboutHTML(S.pet);return}
+    if(kind==='tricks'){d.innerHTML=tricksHTML(S.pet);return}
     const list=Object.entries(ITEMS).filter(([id,it])=>it.k===kind&&S.inv[id]>0);
     const title={food:'Feed',toy:'Play with',care:'Wash with'}[kind];
     d.innerHTML=`<div class="dh"><b>${title}…</b><button class="x" aria-label="Close">✕</button></div>`+(list.length?`<div class="inv">${list.map(([id,it])=>`<button data-use="${id}"><span class="e">${it.e}</span><span class="n">${it.n}</span><span class="c">×${S.inv[id]}</span><small>${effectText(it)}</small></button>`).join('')}</div>`
@@ -1076,7 +1113,15 @@ function viewPet(el){
     if(it.k==='food'&&s.full>=97)return toast(`${P.name} is too full to eat.`);
     if(it.k==='toy'&&s.energy<12)return toast(`${P.name} is too tired to play. Try a nap.`);
     S.inv[id]--;
-    for(const k of ['full','fun','clean','energy'])if(it[k])s[k]=clamp(s[k]+it[k]);
+    // personality: traits boost a stat, the favorite food counts double, the disliked toy half
+    const pe=pal(P),fav=it.k==='food'&&id===pe.fav,dis=it.k==='toy'&&id===pe.dis;
+    const mul={full:hasTrait(P,'glutton')?1.2:1,fun:it.k==='toy'&&hasTrait(P,'playful')?1.2:1,clean:hasTrait(P,'tidy')?1.2:1,energy:1};
+    if(fav){mul.full*=2;mul.fun*=2}if(dis)mul.fun*=.5;
+    for(const k of ['full','fun','clean','energy'])if(it[k])s[k]=clamp(s[k]+(it[k]>0?Math.round(it[k]*mul[k]):it[k]));
+    if(fav){if(!pe.kf){pe.kf=1;setTimeout(()=>toast(`😍 ${P.name} LOVES ${it.n}! You found their favorite food: it counts double.`),400)}setTimeout(()=>fl('😍','big'),300)}
+    if(dis){if(!pe.kd){pe.kd=1;setTimeout(()=>toast(`😒 ${P.name} doesn’t like the ${it.n.toLowerCase()}. It only gives half the fun.`),400)}setTimeout(()=>fl('😒','big'),300)}
+    if(!dis)addBond(P,1,true);if(fav)addBond(P,3);
+    wishEvent({food:'feed',toy:'play',care:'wash'}[it.k],id);
     if(it.k==='food'){P.poopT+=.5;S.xp+=2;bounce('chomp');tone(520,.08,'triangle',.08);tone(660,.08,'triangle',.08,.12)}
     if(it.k==='toy'){S.xp+=3;bounce('hop');chord([523,659,784],.25)}
     if(it.k==='toy'&&decorFx('toy'))s.fun=clamp(s.fun+Math.round(it.fun*decorFx('toy')));
@@ -1089,18 +1134,53 @@ function viewPet(el){
   el.onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.use)return use(b.dataset.use);
-    if(b.classList.contains('x')){drawer=null;$('drawer').hidden=true;return}
+    if(b.classList.contains('x')){if(lessonOn)return;drawer=null;lessonHold=false;$('drawer').hidden=true;return}
     if(b.classList.contains('poop')){sim();S.pet.poops=Math.max(0,S.pet.poops-1);S.pet.stats.clean=clamp(S.pet.stats.clean+8);S.xp+=1;save();tone(700,.08,'sine',.06);fl('✨');render();return}
     if(b.id==='petBtn'){sim();const P=S.pet;if(P.asleep){fl('💤');return}fl('❤️');bounce('hop');tone(880,.1,'triangle',.05);
-      if(Date.now()-(P.patT||0)>2e4){P.patT=Date.now();P.stats.fun=clamp(P.stats.fun+3*(SPECIES[P.species].pat||1));save();render()}return}
+      wishEvent('pat');
+      if(Date.now()-(P.patT||0)>2e4){P.patT=Date.now();P.stats.fun=clamp(P.stats.fun+3*(SPECIES[P.species].pat||1));addBond(P,hasTrait(P,'cuddly')?2:1,true);save()}render();return}
+    if(b.dataset.learn)return lesson(b.dataset.learn);
+    if(b.dataset.do)return perform(b.dataset.do,true);
+    if(b.id==='lback'){lessonHold=false;openDrawer('tricks');return}
+    if(b.classList.contains('ltap'))return;
     const k=b.dataset.k;if(!k)return;
-    if(k==='sleep'){sim();S.pet.asleep=!S.pet.asleep;save();render();toast(S.pet.asleep?`Lights out. ${S.pet.name} recharges while asleep.`:`Good morning, ${S.pet.name}!`);return}
-    if(drawer===k){drawer=null;$('drawer').hidden=true}else openDrawer(k);
+    if(k==='sleep'){sim();S.pet.asleep=!S.pet.asleep;if(S.pet.asleep)wishEvent('sleep');save();render();toast(S.pet.asleep?`Lights out. ${S.pet.name} recharges while asleep.`:`Good morning, ${S.pet.name}!`);return}
+    if(lessonOn)return;
+    if(drawer===k){drawer=null;lessonHold=false;$('drawer').hidden=true}else openDrawer(k);
   };
+  function perform(id,asked){
+    const P=S.pet,T=TRICKS.find(t=>t.id===id);if(!P||!T)return;
+    if(P.asleep){fl('💤');return}
+    bounce(T.a);fl(T.e,'big');chord([523,659,784],.25);
+    if(asked&&Date.now()-(P.patT||0)>2e4){sim();P.patT=Date.now();P.stats.fun=clamp(P.stats.fun+4);save();render()}
+  }
+  function lesson(id){
+    sim();const P=S.pet,T=TRICKS.find(t=>t.id===id),tr=treatFor();
+    if(lessonOn||!T)return;
+    if(P.asleep)return toast(`Shh, ${P.name} is sleeping.`);
+    if(lessonsLeft(P)<=0)return toast(`${P.name} has had enough lessons today. Back tomorrow!`);
+    if(P.stats.energy<LESSON_ENERGY+4)return toast(`${P.name} is too tired to learn. Try a nap.`);
+    if(!tr)return toast('You need a treat for lessons. Win food in Snackword or buy some in the shop.');
+    S.inv[tr]--;P.stats.energy=clamp(P.stats.energy-LESSON_ENERGY);P.stats.full=clamp(P.stats.full+ITEMS[tr].full);
+    const k=dkey();P.lessons={k,n:(P.lessons&&P.lessons.k===k?P.lessons.n:0)+1};save();render();
+    runLesson($('drawer'),P,T,r=>{
+      P.tricks=P.tricks||{};const was=stars(P,id),now=Math.min(MASTER,was+(r.pass?1:0)),mastered=now>=MASTER&&was<MASTER;P.tricks[id]=now;
+      addBond(P,r.pass?2:1);wishEvent('lesson');
+      const rw={xp:r.pass?10:4};if(mastered){rw.xp+=40;rw.coins=20}grant(rw);
+      if(r.pass){bounce(T.a);fl(T.e,'big');chord(mastered?[523,659,784,1047]:[659,784],.3)}else{bounce('shake');tone(300,.15,'triangle',.06)}
+      if(mastered){confetti(120,'#ffd23f');setTimeout(()=>toast(`🎓 ${P.name} learned ${T.n}! +20 coins, +50 XP`),500)}
+      const msg=mastered?`${T.e} Mastered! ${P.name} can do ${T.n} now. Tap “Show me” any time.`:r.pass?`Good lesson! ${r.hits}/${r.n} beats. ★ ${now}/${MASTER}`:`Not quite: ${r.hits}/${r.n} beats${r.strays>1?`, ${r.strays} extra taps`:''}. Hit ${Math.ceil(r.n*.75)} to earn a ★.`;
+      $('lsay').textContent=msg;
+      $('ltap').insertAdjacentHTML('afterend',`<div class="acts"><button class="btn sm" id="lback">Back to tricks (${lessonsLeft(P)} left today)</button></div>`);
+      save();render();
+    });
+  }
   render();
   const iv=setInterval(()=>{sim();render()},30000);
   let tk=0;const iv2=setInterval(()=>{const P=S.pet;if(!P||P.asleep||!isFound(P)||!$('petWrap'))return;tk++;fl(RARE_FX[findGame(P)]||'✨');if(tk%3===0)bounce('twirl')},3500);
-  return ()=>{clearInterval(iv);clearInterval(iv2)};
+  // pets that know tricks show off on their own now and then
+  const iv3=setInterval(()=>{const P=S.pet;if(!P||P.asleep||lessonOn||!$('petWrap')||mood(P)<55)return;const k=knownTricks(P);if(k.length&&Math.random()<.5)perform(pick(k).id,false)},24000);
+  return ()=>{clearInterval(iv);clearInterval(iv2);clearInterval(iv3);lessonOn=false;lessonHold=false};
 }
 
 function hatchScreen(el){
@@ -1222,7 +1302,7 @@ const workers=()=>S.pets.filter(p=>p.work);
 const gameBoost=()=>1+.25*doneToday().length;
 const placeMult=p=>p.id===S.active?.5+mood(p)/100:.8;
 // adult levels add +10% each; Legacy stars, goal perks and decor come in through dustMult()
-const workRate=p=>STAGE_RATE[stageOf(p.xp)[1]]*(1+.1*Math.max(0,adultLv(p.xp)-1))*(JOBS[p.species].mult||1)*(1+.15*lvl('beds'))*placeMult(p)*gameBoost()*dustMult()*(isFound(p)?RARE_WORK:1);
+const workRate=p=>STAGE_RATE[stageOf(p.xp)[1]]*(1+.1*Math.max(0,adultLv(p.xp)-1))*(JOBS[p.species].mult||1)*(1+.15*lvl('beds'))*placeMult(p)*gameBoost()*dustMult()*(isFound(p)?RARE_WORK:1)*bondDust(p);
 function pending(p){if(!p.work)return {dust:0,h:0};const h=Math.min(capHours(),(Date.now()-p.work)/36e5);return {dust:workRate(p)*h,h}}
 const pendingAll=()=>workers().reduce((a,p)=>a+pending(p).dust,0);
 
@@ -1338,7 +1418,8 @@ const decorHTML=()=>(S.decor||[]).map((id,i)=>`<span class="decor" style="${DECO
 const dustMult=()=>(1+.05*(S.stars||0))*(goalDone('m_dust1000')?1.1:1)*(1+decorFx('dust'));
 
 // ---- retirement ----
-const legacyFor=p=>p.xp>=ADULT_XP?1+Math.floor((p.xp-ADULT_XP)/800):0;
+// max bond (5 hearts) adds one more star
+const legacyFor=p=>p.xp>=ADULT_XP?1+Math.floor((p.xp-ADULT_XP)/800)+(bondLv(p)>=5?1:0):0;
 function retire(p){
   const n=legacyFor(p);if(!n)return 0;
   if(p.work)collect([p]);
@@ -1396,6 +1477,9 @@ const GOALS=[
   ['m_dust1000','Stardust storm','Earn 1,000 Stardust all-time',()=>[Math.floor(S.dustTotal||0),1000],{perk:'+10% Stardust, forever'}],
   ['m_species11','Zookeeper',`Own all ${Object.keys(SPECIES).filter(id=>!isRare(id)).length} pet store species (ever)`,()=>{const all=Object.keys(SPECIES).filter(id=>!isRare(id));return [all.filter(id=>(S.seen||{})[id]).length,all.length]},{dust:300}],
   ['m_rare','Lucky find','Find a rare pet in a daily game or befriend a wild one',()=>[Object.keys(S.finds||{}).length?1:0,1],{dust:50}],
+  ['m_wish10','Wish granter','Grant 10 of your pets’ daily wishes',()=>[S.wishes||0,10],{dust:40}],
+  ['m_tricks3','Trick star','Master 3 tricks with one pet',()=>[Math.max(0,...S.pets.map(p=>knownTricks(p).length)),3],{dust:50}],
+  ['m_bond5','Best friends','Reach 5 bond hearts with a pet',()=>[Math.max(0,...S.pets.map(bondLv)),5],{dust:75}],
   ['m_streak30','Devoted','Play 30 days in a row',()=>[streak(),30],{cosm:'h_laurel'}],
 ];
 const goalDone=id=>!!(S.claimed&&S.claimed[id]);
@@ -1459,7 +1543,7 @@ function viewStable(el,arg){
       const ret=!canRetire?'':confirmRetire===p.id?`<button class="btn sm gold" data-retire="${p.id}">Retire for ⭐ ${ls}? Tap to confirm</button><button class="btn sm" data-cancel="1">Not yet</button>`:`<button class="btn sm gold" data-askr="${p.id}">Retire · ⭐ ${ls}</button>`;
       const sell=on?'':confirmSell===p.id?`<button class="btn sm danger" data-sell="${p.id}">Sell for 🪙 ${v}? Tap to confirm</button><button class="btn sm" data-cancel="1">Keep</button>`:`<button class="btn sm" data-ask="${p.id}">Sell · 🪙 ${v}</button>`;
       return `<div class="sp ${on?'on':''}"><span class="mini big ${p.room}">${petSVG(p,{m:on?mood(p):80,asleep:on&&p.asleep})}</span>
-        <div class="spi"><b>${esc(p.name)}${isFound(p)?' <span class="rtag">🌟 Rare</span>':p.wild?' <span class="rtag w">🌾 Wild</span>':''}</b><small>${esc(petKindName(p))} (${sp.kind}) · ${stageLabel(p.xp)} · ${p.xp} XP</small>${sp.rare?`<small class="perk">${esc(sp.perk)}</small>`:''}<small>${on?'Active · mood '+Math.round(mood(p))+'%':'Resting in the stable'}${p.work?` · ${JOBS[p.species].e} working`:''}</small>
+        <div class="spi"><b>${esc(p.name)}${isFound(p)?' <span class="rtag">🌟 Rare</span>':p.wild?' <span class="rtag w">🌾 Wild</span>':''}</b><small>${esc(petKindName(p))} (${sp.kind}) · ${stageLabel(p.xp)} · ${p.xp} XP</small>${sp.rare?`<small class="perk">${esc(sp.perk)}</small>`:''}<small class="hearts" aria-label="Bond: ${bondLv(p)} of 5 hearts">${hearts(p)}</small><small>${on?'Active · mood '+Math.round(mood(p))+'%':'Resting in the stable'}${p.work?` · ${JOBS[p.species].e} working`:''}</small>
         <div class="acts">${on?'<span class="tag">★ Active</span><button class="btn sm" data-go="pet">Visit</button>':`<button class="btn sm" data-use="${p.id}">Bring out</button>`}${sell}${ret}</div></div></div>`}).join('')}</div>
     <div class="acts"><button class="btn" data-shop="pets">Adopt more pets</button></div>
     <p class="note">Selling returns half the adoption price plus 1 coin per 10 XP (rare and wild pets: 10 coins plus XP), and collects any Stardust it earned. Your active pet can’t be sold: bring out another first.</p>${hallSection()}`;
@@ -1506,6 +1590,172 @@ function viewStable(el,arg){
   };
   render();
   return ()=>clearInterval(iv);
+}
+
+// ===== src/bond.js =====
+// ---------- bond: personality + favorites, bond hearts, daily wish, tricks ----------
+
+// ---- personality: 2 traits, a favorite food and a toy it dislikes ----
+const TRAITS={
+  glutton:{n:'Foodie',e:'🍩',say:'Food fills 20% more'},
+  playful:{n:'Playful',e:'🎈',say:'Toys give 20% more fun'},
+  sleepy:{n:'Sleepyhead',e:'💤',say:'Sleep recharges 20% faster'},
+  tidy:{n:'Tidy',e:'🫧',say:'Baths clean 20% more'},
+  cuddly:{n:'Cuddly',e:'🤗',say:'Pats build bond twice as fast'},
+  showoff:{n:'Show-off',e:'🌟',say:'Tricks are easier to learn (wider timing)'},
+};
+const ofKind=k=>Object.keys(ITEMS).filter(id=>ITEMS[id].k===k);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+// rolled the first time a pet is looked at, so older saves get one too
+function pal(p){
+  if(!p.pers){p.pers={t:Object.keys(TRAITS).sort(()=>Math.random()-.5).slice(0,2),fav:pick(ofKind('food')),dis:pick(ofKind('toy')),kf:0,kd:0};p.bond=p.bond||0;save()}
+  return p.pers;
+}
+const hasTrait=(p,t)=>!!p&&pal(p).t.includes(t);
+
+// ---- bond hearts ----
+const BOND=[0,20,60,120,200,300];
+const BOND_PERK=['','Chats about you more','+5% Stardust at work','Tells you their favorite food','+10% Stardust at work','+1 Legacy star when they retire'];
+const BOND_CARE_CAP=20;   // bond from everyday care (pats, feeding, playing, washing) per pet per day
+const bondLv=p=>BOND.filter(x=>((p&&p.bond)||0)>=x).length-1;
+const bondDust=p=>bondLv(p)>=4?1.1:bondLv(p)>=2?1.05:1;
+const hearts=p=>{const l=bondLv(p);return '❤️'.repeat(l)+'🤍'.repeat(5-l)};
+function addBond(p,n,care){
+  if(!p||n<=0)return 0;
+  if(care){const k=dkey();if(!p.bd||p.bd.k!==k)p.bd={k,n:0};n=Math.min(n,BOND_CARE_CAP-p.bd.n);if(n<=0)return 0;p.bd.n+=n}
+  const before=bondLv(p);p.bond=(p.bond||0)+n;const after=bondLv(p);
+  if(after>before){
+    if(after>=3&&!pal(p).kf)p.pers.kf=1;
+    setTimeout(()=>{toast(`💗 ${p.name} now has ${after} bond heart${after>1?'s':''}: ${BOND_PERK[after].toLowerCase()}!`);chord([659,880,1047],.4)},700);
+  }
+  save();return n;
+}
+
+// ---- daily wish: one per day, for the pet that's out ----
+const FOODS=ofKind('food');
+const WISHES={
+  sweet:{e:'🍰',say:'I want something sweet!',ev:'feed',ids:['cake','cookie','berry','boba']},
+  hearty:{e:'🍜',say:'I could eat a big meal…',ev:'feed',ids:FOODS.filter(id=>ITEMS[id].full>=35)},
+  fishy:{e:'🐟',say:'I’m craving fish.',ev:'feed',ids:['fish','sushi']},
+  fresh:{e:'🥕',say:'Got any fruit or veggies?',ev:'feed',ids:['apple','carrot','berry']},
+  chase:{e:'⚽',say:'Throw something for me to chase!',ev:'play',ids:['ball','frisbee','kite']},
+  quiet:{e:'🧩',say:'Let’s play something quiet.',ev:'play',ids:['puzzle','yarn','plush']},
+  bath:{e:'🛁',say:'Can I have a bath today?',ev:'wash'},
+  pats:{e:'🤚',say:'Pat me lots! (10 pats)',ev:'pat',n:10},
+  nap:{e:'🌙',say:'Tuck me in for a nap?',ev:'sleep'},
+  hat:{e:'🎩',say:'I want to wear a hat!',check:p=>!!p.hat,ok:p=>!p.hat&&COSM.some(c=>c.slot==='hat'&&S.owned[c.id])},
+  trick:{e:'🎓',say:'Teach me a trick?',ev:'lesson',ok:p=>lessonsLeft(p)>0&&!!treatFor()},
+  game:{e:'🎮',check:(p,w)=>{const g=GAMES.find(x=>x.id===w.g),s=g&&g.status(dkey());return !!(s&&s.done)}},
+};
+const wishSay=w=>w.id==='game'?`Play ${(GAMES.find(g=>g.id===w.g)||{}).name||'a game'} for me today?`:WISHES[w.id].say;
+const wishIcon=w=>w.id==='game'?(GAMES.find(g=>g.id===w.g)||{}).icon||'🎮':WISHES[w.id].e;
+const wishPay=()=>{const r=S.wishRun;const y=new Date();y.setDate(y.getDate()-1);const run=r&&r.k===dkey(y)?r.n:0;return 10+5*Math.min(run,4)};
+function newWish(p){
+  const k=dkey(),has=ids=>ids.some(id=>S.inv[id]>0),left=GAMES.filter(g=>{const s=g.status(k);return !(s&&s.done)});
+  const opts=Object.keys(WISHES).filter(id=>{const W=WISHES[id];if(id==='game')return left.length;if(W.ids)return has(W.ids);return !W.ok||W.ok(p)});
+  const id=pick(opts.length?opts:['pats','nap','bath']);
+  S.wish={k,pid:p.id,id,g:id==='game'?pick(left).id:null,p:0,done:0};save();return S.wish;
+}
+// today's wish for the active pet; it moves to whichever pet is out until you've started on it
+function curWish(){
+  const p=S.pet;if(!p)return null;const w=S.wish;
+  if(!w||w.k!==dkey()||(!w.done&&!w.p&&w.pid!==p.id))return newWish(p);
+  return w;
+}
+function wishEvent(ev,id){
+  const w=curWish();if(!w||w.done||w.pid!==S.active)return;const W=WISHES[w.id];
+  if(W.ev!==ev||(W.ids&&!W.ids.includes(id)))return;
+  w.p=(w.p||0)+1;if(w.p>=(W.n||1))grantWish();else save();
+}
+// for wishes about state (wearing a hat, finishing a game): checked whenever the pet screen draws
+function wishCheck(){const w=curWish();if(w&&!w.done&&w.pid===S.active&&WISHES[w.id].check&&WISHES[w.id].check(S.pet,w))grantWish()}
+function grantWish(){
+  const w=S.wish,p=S.pet,coins=wishPay();w.done=1;
+  const y=new Date();y.setDate(y.getDate()-1);const r=S.wishRun;S.wishRun={k:dkey(),n:r&&r.k===dkey(y)?r.n+1:1};
+  S.wishes=(S.wishes||0)+1;
+  addBond(p,5);grant({coins,xp:15});
+  setTimeout(()=>{toast(`💭 Wish granted! ${p.name} is thrilled: +${coins} coins, +15 XP, +5 bond.`);confetti(90,'#ff8fb8');chord([784,988,1175],.35)},300);
+}
+function wishHTML(){
+  const w=curWish();if(!w)return '';
+  const p=S.pets.find(x=>x.id===w.pid)||S.pet,W=WISHES[w.id],run=S.wishRun&&S.wishRun.k===dkey()?S.wishRun.n:0;
+  if(w.done)return `<div class="wish done"><span class="we">💗</span><div><p><b>Wish granted</b>${run>1?` · ${run}-day streak`:''}</p><small>${esc(p.name)} will have a new wish tomorrow.</small></div></div>`;
+  return `<div class="wish"><span class="we">${wishIcon(w)}</span><div><p><b>${esc(p.name)}’s wish:</b> ${esc(wishSay(w))}${W.n?` <b>${w.p||0}/${W.n}</b>`:''}</p><small>Grant it for 🪙 ${wishPay()} · ⭐ 15 XP · 💗 5 bond${wishPay()<30?' · more each day in a row':''}</small></div></div>`;
+}
+
+// ---- tricks: daily lessons, tap the beats in time ----
+const TRICKS=[
+  {id:'sit',n:'Sit',e:'🪑',a:'t_sit',dur:2400,beats:[.25,.5,.75]},
+  {id:'paw',n:'High five',e:'✋',a:'t_paw',dur:2400,beats:[.2,.4,.75]},
+  {id:'spin',n:'Spin',e:'🌀',a:'t_spin',dur:2400,beats:[.15,.3,.45,.8]},
+  {id:'roll',n:'Roll over',e:'🔄',a:'t_roll',dur:2600,beats:[.2,.3,.55,.65,.85]},
+  {id:'dance',n:'Dance',e:'💃',a:'t_dance',dur:2800,beats:[.1,.25,.35,.5,.65,.75,.9]},
+  {id:'flop',n:'Play dead',e:'💫',a:'t_flop',dur:2400,beats:[.12,.2,.45,.53,.78,.86]},
+];
+const TRICK_ANIMS=TRICKS.map(t=>t.a);
+const LESSONS_PER_DAY=3,LESSON_ENERGY=6,MASTER=3;
+const stars=(p,id)=>((p.tricks||{})[id])||0;
+const knownTricks=p=>TRICKS.filter(t=>stars(p,t.id)>=MASTER);
+const lessonsLeft=p=>LESSONS_PER_DAY-(p.lessons&&p.lessons.k===dkey()?p.lessons.n:0);
+// a lesson's treat is the cheapest food you have
+const treatFor=()=>FOODS.filter(id=>S.inv[id]>0).sort((a,b)=>ITEMS[a].price-ITEMS[b].price)[0]||null;
+function tricksHTML(p){
+  const left=lessonsLeft(p),tr=treatFor();
+  return `<div class="dh"><b>🎓 Tricks</b><button class="x" aria-label="Close">✕</button></div>
+  <p class="tnote">Tap along with the beats. ${MASTER} good lessons master a trick. Each lesson uses one treat${tr?` (${ITEMS[tr].e} ${ITEMS[tr].n})`:''} and ${LESSON_ENERGY} Energy. <b>Lessons left today: ${left}/${LESSONS_PER_DAY}</b></p>
+  <div class="tlist">${TRICKS.map((t,i)=>{const s=stars(p,t.id),open=i===0||stars(p,TRICKS[i-1].id)>=MASTER;
+    const st='★'.repeat(s)+'☆'.repeat(MASTER-s);
+    const act=s>=MASTER?`<button class="btn sm" data-do="${t.id}">Show me</button>`:open?`<button class="btn sm" data-learn="${t.id}" ${left>0?'':'disabled'}>Practice</button>`:'';
+    return `<div class="trick ${open?'':'lock'}"><span class="te">${t.e}</span><div><b>${t.n}</b><small>${s>=MASTER?'Mastered ★★★':open?st:`🔒 Learn ${TRICKS[i-1].n} first`}</small></div>${act}</div>`}).join('')}</div>`;
+}
+let lessonOn=false,lessonHold=false;
+// runs one lesson inside box: a demo pass, then your pass. Calls done({hits,n,pass})
+// (a timer, not requestAnimationFrame, so a paused or hidden page can't leave a lesson stuck half-way)
+function runLesson(box,p,T,done){
+  lessonOn=true;lessonHold=true;
+  const win=hasTrait(p,'showoff')?190:140,dur=T.dur,beats=T.beats.map(f=>({t:f*dur,hit:0,shown:0}));let strays=0,phase='demo',t0=0;
+  box.innerHTML=`<div class="dh"><b>${T.e} Teaching ${esc(T.n)}</b></div><p class="tnote" id="lsay" aria-live="polite">Watch and listen first…</p>
+    <div class="ltrack" id="ltrack">${beats.map((b,i)=>`<i class="lbeat" id="lb${i}" style="left:${b.t/dur*100}%"></i>`).join('')}<span class="lcur" id="lcur"></span></div>
+    <button class="go ltap" id="ltap" disabled>Wait…</button>`;
+  const tap=()=>{
+    if(phase!=='go')return;const t=performance.now()-t0;
+    const b=beats.filter(b=>!b.hit&&Math.abs(b.t-t)<=win).sort((a,c)=>Math.abs(a.t-t)-Math.abs(c.t-t))[0];
+    if(b){b.hit=1;$('lb'+beats.indexOf(b)).classList.add('ok');tone(880,.08,'triangle',.07)}else{strays++;tone(200,.08,'square',.04)}
+  };
+  $('ltap').onpointerdown=e=>{e.preventDefault();tap()};
+  $('ltap').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)tap()}};
+  const start=ph=>{phase=ph;t0=performance.now();setTimeout(frame,16)};
+  function frame(){
+    const tr=$('ltrack');if(!tr){lessonOn=false;return}
+    const t=performance.now()-t0;$('lcur').style.left=Math.min(100,t/dur*100)+'%';
+    if(phase==='demo')beats.forEach((b,i)=>{if(!b.shown&&t>=b.t){b.shown=1;const d=$('lb'+i);d.classList.add('on');tone(660,.1,'triangle',.07);setTimeout(()=>d.classList.remove('on'),180)}});
+    if(t<dur+win)return setTimeout(frame,16);
+    if(phase==='demo'){
+      phase='wait';$('lsay').textContent='Your turn! Tap when the line reaches each dot.';const b=$('ltap');b.disabled=false;b.textContent='Tap!';b.focus();
+      setTimeout(()=>{if($('ltrack'))start('go')},900);return;
+    }
+    phase='end';lessonOn=false;
+    const hits=beats.filter(b=>b.hit).length,n=beats.length;
+    beats.forEach((b,i)=>{if(!b.hit)$('lb'+i).classList.add('miss')});
+    $('ltap').disabled=true;
+    done({hits,n,pass:hits>=Math.ceil(n*.75)&&strays<=1,strays});
+  }
+  setTimeout(()=>{if($('ltrack'))start('demo')},500);
+}
+
+// ---- About drawer: personality, likes, bond ----
+function aboutHTML(p){
+  const pe=pal(p),l=bondLv(p),nx=BOND[l+1],care=p.bd&&p.bd.k===dkey()?p.bd.n:0;
+  const like=(known,id,hint)=>known?`${ITEMS[id].e} ${ITEMS[id].n}`:`❓ <span class="mute">${hint}</span>`;
+  return `<div class="dh"><b>💗 About ${esc(p.name)}</b><button class="x" aria-label="Close">✕</button></div>
+  <div class="about">
+    <div class="bondrow"><span class="hearts big" aria-label="Bond: ${l} of 5 hearts">${hearts(p)}</span><small>${nx?`${Math.floor(p.bond||0)}/${nx} to the next heart`:'Best friends: max bond!'}</small></div>
+    <small class="mute">Bond grows from pats and care (up to ${BOND_CARE_CAP} a day, ${care} so far today), granted wishes, favorite food and trick lessons.</small>
+    <h4>Personality</h4><div class="tchips">${pe.t.map(t=>`<span class="tchip">${TRAITS[t].e} <b>${TRAITS[t].n}</b> · ${TRAITS[t].say}</span>`).join('')}</div>
+    <h4>Likes</h4><div class="tchips"><span class="tchip">😍 Favorite food: <b>${like(pe.kf,pe.fav,'try different foods, or reach 3 hearts')}</b></span><span class="tchip">😒 Dislikes: <b>${like(pe.kd,pe.dis,'try different toys')}</b></span></div>
+    <h4>Bond perks</h4><ul class="perks">${BOND_PERK.slice(1).map((t,i)=>`<li class="${l>i?'on':''}">${l>i?'✅':'🔒'} ${'❤️'.repeat(i+1)} ${t}</li>`).join('')}</ul>
+    ${knownTricks(p).length?`<h4>Tricks</h4><div class="tchips">${knownTricks(p).map(t=>`<span class="tchip">${t.e} ${t.n}</span>`).join('')}</div>`:''}
+  </div>`;
 }
 
 // ===== src/games/slots.js =====

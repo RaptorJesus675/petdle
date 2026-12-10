@@ -27,7 +27,8 @@ const decorHTML=()=>(S.decor||[]).map((id,i)=>`<span class="decor" style="${DECO
 const dustMult=()=>(1+.05*(S.stars||0))*(goalDone('m_dust1000')?1.1:1)*(1+decorFx('dust'));
 
 // ---- retirement ----
-const legacyFor=p=>p.xp>=ADULT_XP?1+Math.floor((p.xp-ADULT_XP)/800):0;
+// max bond (5 hearts) adds one more star
+const legacyFor=p=>p.xp>=ADULT_XP?1+Math.floor((p.xp-ADULT_XP)/800)+(bondLv(p)>=5?1:0):0;
 function retire(p){
   const n=legacyFor(p);if(!n)return 0;
   if(p.work)collect([p]);
@@ -85,6 +86,9 @@ const GOALS=[
   ['m_dust1000','Stardust storm','Earn 1,000 Stardust all-time',()=>[Math.floor(S.dustTotal||0),1000],{perk:'+10% Stardust, forever'}],
   ['m_species11','Zookeeper',`Own all ${Object.keys(SPECIES).filter(id=>!isRare(id)).length} pet store species (ever)`,()=>{const all=Object.keys(SPECIES).filter(id=>!isRare(id));return [all.filter(id=>(S.seen||{})[id]).length,all.length]},{dust:300}],
   ['m_rare','Lucky find','Find a rare pet in a daily game or befriend a wild one',()=>[Object.keys(S.finds||{}).length?1:0,1],{dust:50}],
+  ['m_wish10','Wish granter','Grant 10 of your pets’ daily wishes',()=>[S.wishes||0,10],{dust:40}],
+  ['m_tricks3','Trick star','Master 3 tricks with one pet',()=>[Math.max(0,...S.pets.map(p=>knownTricks(p).length)),3],{dust:50}],
+  ['m_bond5','Best friends','Reach 5 bond hearts with a pet',()=>[Math.max(0,...S.pets.map(bondLv)),5],{dust:75}],
   ['m_streak30','Devoted','Play 30 days in a row',()=>[streak(),30],{cosm:'h_laurel'}],
 ];
 const goalDone=id=>!!(S.claimed&&S.claimed[id]);

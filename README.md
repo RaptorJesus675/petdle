@@ -47,6 +47,10 @@ Every daily game has two rare finds, shown on the **Shop → Pet store → Rare 
 - **Pet store** (Shop → Pet store): Bunny 120, Froggy 120, Kitty 150, Puppy 150, Cub 180, Fuzzy 200, Peepers 220, Boo 260, Dragonet 400, Idol 500. Each species has a perk, e.g. Boo never poops, Dragonet earns 50% more XP, Puppy gets double fun from pats. Nine more species can't be bought: see Rare finds.
 - **Stable**: all your pets. One is active; the rest rest in the stable and their needs don't drop. Sell any non-active pet for half its price plus 1 coin per 10 XP.
 - Species art lives in `src/species.js`; all species share one frame so every hat and accessory fits.
+- **Personality**: every pet rolls 2 traits (Foodie, Playful, Sleepyhead, Tidy, Cuddly, Show-off), each a small boost, plus a hidden favorite food (counts double) and a disliked toy (half the fun). You find them by trying things; the 💗 About button on the care screen shows what you know.
+- **Bond hearts** (0–5 per pet): from pats and care (up to 20 a day), granted wishes, favorite food and trick lessons. Perks: chattier at 1, +5% Stardust at work at 2, reveals the favorite food at 3, +10% Stardust at 4, +1 Legacy star on retirement at 5.
+- **Daily wish**: the pet that's out asks for one thing a day (a kind of food or toy, a bath, 10 pats, a nap, a hat, a trick lesson or a specific daily game). Granting it pays 10 coins (+5 per day in a row, up to 30), 15 XP and 5 bond.
+- **Tricks** (🎓 on the care screen): Sit, High five, Spin, Roll over, Dance, Play dead, learned in order. A lesson is a short tap-along rhythm (watch once, then tap the beats); it uses the cheapest food you have as a treat and 6 Energy, 3 per pet per day. 3 good lessons master a trick (+20 coins, +40 XP); known tricks can be shown off and the pet performs them on its own.
 - Four needs (0–100) that drop in real time, even with the app closed (capped at 72 h): Food −5/h, Fun −4/h, Energy −3/h awake (+20/h asleep), Clean −1.5/h plus −4/h per uncleaned poop. It poops about every 4 h; tap a poop to clean it.
 - Care: Feed (food items), Play (toys, cost energy), Wash (soap, bubble bath), Sleep/Wake, and tap the pet for a pat.
 - Shop: buy supplies, colors, hats, accessories and rooms with coins. Exclusives can only be won.
@@ -63,7 +67,7 @@ Every daily game has two rare finds, shown on the **Shop → Pet store → Rare 
 - **Adult levels**: XP past Adult keeps leveling (every 400 XP), +10% job earnings per level.
 - **Retirement + Legacy stars**: retire an Adult into the Hall of Fame for ⭐ stars (+5% Stardust each, forever).
 - **Room decor** (Workshop): up to 6 Stardust furnishings shown in the room, each with a small boost.
-- **Goals** (Stable → Goals): 17 milestones (Zookeeper counts only the pet store species; Lucky find = your first rare or wild pet) paying Stardust, exclusive cosmetics or permanent perks.
+- **Goals** (Stable → Goals): 20 milestones (Zookeeper counts only the pet store species; Lucky find = your first rare or wild pet) paying Stardust, exclusive cosmetics or permanent perks.
 
 ## Accounts and leaderboards
 - **🏆 Ranks** tab: sign up with a player name, email and password; progress syncs to every device you sign in on (each save carries a revision number and the database refuses older ones, so a forgotten tab or old device can never overwrite newer play; a device that falls behind loads the newer save when you come back to it. The first sign-in on a device with its own progress asks which to keep, and an empty save never replaces real progress).
@@ -82,6 +86,7 @@ Every daily game has two rare finds, shown on the **Shop → Pet store → Rare 
 - `src/shop.js` – shop: supplies, style, pet store.
 - `src/work.js` – jobs, Stardust, Workshop upgrades.
 - `src/idle.js` – trips, retirement, decor, goals, adult levels.
+- `src/bond.js` – personality traits and favorites, bond hearts, daily wish, tricks lessons.
 - `src/stable.js` – stable: pets, jobs, trips, Workshop and goals tabs.
 - `src/games/*.js` – one file per daily game. Each calls `GAMES.push({id,name,icon,blurb,reward,status,mount})`.
 - `src/main.js` – navigation between Pet, Games and Shop.
