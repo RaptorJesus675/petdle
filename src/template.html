@@ -58,7 +58,7 @@ h1{font:400 clamp(30px,7vw,44px)/1.05 Bungee,sans-serif;margin:0;letter-spacing:
 .lvl{color:var(--mute);font-size:14px}
 .xp{width:110px;height:10px;border-radius:9px;background:var(--line);overflow:hidden;flex:none}.xp i{display:block;height:100%;background:var(--pink);transition:width .6s}
 .stage{position:relative;height:clamp(240px,62vw,320px);border-radius:18px;overflow:hidden;border:3px solid var(--cab)}
-.r_bedroom{background:linear-gradient(#ffe7a8 0 70%,#c98a5a 70%);}
+.r_bedroom{background:linear-gradient(#0000 calc(70% - 10px),#fff4d6 calc(70% - 10px) calc(70% - 8px),#e0a874 calc(70% - 8px) 70%,#0000 70%),linear-gradient(#0000 70%,#5a321833 70%,#0000 calc(70% + 14px)),repeating-linear-gradient(#0000 0 16px,#7a4a2a40 16px 18px) 0 100%/100% 30% no-repeat,linear-gradient(#d69a68,#c08050) 0 100%/100% 30% no-repeat,linear-gradient(#a0603014,#0000 30%) 0 0/100% 70% no-repeat,repeating-linear-gradient(90deg,#ffe2a0 0 18px,#ffebb8 18px 36px) 0 0/100% 70% no-repeat}
 .r_meadow{background:radial-gradient(circle at 82% 18%,#fff6a0 0 26px,transparent 28px),linear-gradient(#9fdcff 0 68%,#6fcf6a 68%)}
 .r_beach{background:radial-gradient(circle at 18% 20%,#ffe066 0 24px,transparent 26px),linear-gradient(#8fd3ff 0 52%,#2f9fe0 52% 64%,#f4d79b 64%)}
 .r_arcade{background:repeating-linear-gradient(90deg,#ff3d7f22 0 2px,transparent 2px 40px),linear-gradient(#2b1d55 0 70%,#120c26 70%)}
@@ -356,7 +356,20 @@ input{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--
 .r_observatory{background:radial-gradient(#fff 1px,transparent 1.5px) 0 0/28px 28px,radial-gradient(ellipse at 50% 100%,#5b3fa8 0 30%,transparent 31%),linear-gradient(#0d0a2b 0 72%,#3a2f68 72%)}
 .tabs.scroll{flex-wrap:wrap;gap:4px 10px}.tabs.scroll button{font-size:16px;white-space:nowrap;flex:none}
 .cnt{font:500 13px Rubik,sans-serif;color:var(--mute);margin-left:6px}
-.decor{position:absolute;font-size:clamp(26px,7vw,38px);z-index:1;filter:drop-shadow(0 3px 0 #0003);pointer-events:none}
+.stage{--floor:30%}.stage.r_meadow{--floor:32%}.stage.r_beach{--floor:36%}.stage.r_forest{--floor:34%}.stage.r_space{--floor:20%}.stage.r_observatory{--floor:28%}
+#roomart .win{position:absolute;left:50%;top:6%;height:36%;transform:translateX(-50%)}
+#roomart .rug{position:absolute;left:50%;bottom:2%;width:min(70%,330px);height:20%;transform:translateX(-50%)}
+.decor{position:absolute;pointer-events:none;display:block}.decor svg{width:100%;height:100%;display:block;overflow:visible}
+.decor.dk-wall{top:7%}@media (max-width:520px){.decor.dk-wall{top:18%}}.decor.dk-wall.l{left:13%}.decor.dk-wall.r{right:13%}
+.decor.dk-back{bottom:calc(var(--floor) - 4%)}.decor.dk-back.l{left:2%}.decor.dk-back.r{right:2%}
+.decor.dk-front{bottom:1%;z-index:2}.decor.dk-front.l{left:0}.decor.dk-front.r{right:0}
+.dthumb{height:64px;display:grid;place-items:center}.dthumb svg{max-height:64px;max-width:90px;height:64px;width:auto}
+.dswim{animation:dswim 6s ease-in-out infinite}.dswim2{animation:dswim 4.4s ease-in-out infinite reverse}
+@keyframes dswim{50%{transform:translateX(-14px)}}
+.dbub{animation:dbub 2.4s linear infinite}@keyframes dbub{to{transform:translateY(-8px);opacity:0}}
+.drops{animation:drops 1.1s linear infinite}@keyframes drops{from{transform:translateY(-6px);opacity:0}30%{opacity:1}to{transform:translateY(6px);opacity:0}}
+.dglow{animation:dglow 3s ease-in-out infinite}@keyframes dglow{50%{opacity:.32}}
+.dscreen{animation:dscreen 2.2s steps(2) infinite}@keyframes dscreen{50%{fill:#ff8fb8}}
 .btn.gold{border-color:#c9a227;color:#c9a227}
 .tag.soft{background:var(--line);color:var(--ink)}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:10px 0}

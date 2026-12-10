@@ -48,7 +48,7 @@ function viewPet(el){
   <div class="pethead"><div><h2 id="pName"></h2><div class="lvl" id="pLvl"></div><div class="hearts" id="pBond"></div></div><div class="phr"><div class="xp"><i id="xpI"></i></div>${S.pets.length>1?'<button class="btn sm" data-go="stable">Switch pet</button>':''}</div></div>
   <div class="stage" id="stage">
     <div class="bubble" id="bubble"></div>
-    <div id="decor" aria-hidden="true"></div><div id="poops"></div>
+    <div id="roomart" aria-hidden="true"></div><div id="decor" aria-hidden="true"></div><div id="poops"></div>
     <button class="petbtn" id="petBtn" aria-label="Pat your pet"><div class="petwrap" id="petWrap"></div></button>
     <div id="fxl" aria-hidden="true"></div><div class="night" aria-hidden="true"></div>
   </div>
@@ -74,7 +74,7 @@ function viewPet(el){
     $('petWrap').style.setProperty('--sc',st[2]);$('petWrap').classList.toggle('rarepet',isFound(P));
     $('petWrap').innerHTML=petSVG(P,{m:mood(P),asleep:P.asleep});
     $('bubble').textContent=bubbleLine(P);
-    $('decor').innerHTML=decorHTML();
+    $('roomart').innerHTML=roomArtHTML(P.room);$('decor').innerHTML=decorHTML();
     $('poops').innerHTML=Array.from({length:P.poops},(_,i)=>`<button class="poop" style="left:${[10,78,22,66][i]}%" data-i="${i}" aria-label="Clean up poop">💩</button>`).join('');
     $('bars').innerHTML=[['full','Food','#ff8a00'],['fun','Fun','#ff3d7f'],['clean','Clean','#2f80ff'],['energy','Energy','#1fbf8f']].map(([k,l,c])=>{const v=Math.round(P.stats[k]);return `<div class="bar ${v<30?'low':''}"><span>${l}</span><div class="track" role="meter" aria-label="${l}" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><i style="width:${v}%;background:${c}"></i></div><b>${v}</b></div>`}).join('');
     $('slpB').innerHTML=P.asleep?'<span>☀️</span>Wake':'<span>🌙</span>Sleep';
